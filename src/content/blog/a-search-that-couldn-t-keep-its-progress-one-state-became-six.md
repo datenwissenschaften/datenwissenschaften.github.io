@@ -56,13 +56,13 @@ Its finding was that the search treated the whole garden as one state and, once 
 
 The lab also replayed the stored movie from power-on before shipping. That matters. A finer state is only safe if the run built from it still wins when played from the start, frame for frame.
 
-![Before and after: one state for the whole garden against one state per hole](/blog/a-search-that-couldn-t-keep-its-progress-one-state-became-six/gravel-walk-states.svg)
+![Before and after: one state for the whole garden against one state per hole](/blog/a-search-that-couldn-t-keep-its-progress-one-state-became-six/gravel-walk-states.png)
 
 ## What happened in the next turn
 
 The next turn started at 10:00 UTC. Within it, the search sank four Gravel Walk holes in a row, each as its own piece of the run.
 
-![Frames spent on each Gravel Walk hole in the first turn after the change](/blog/a-search-that-couldn-t-keep-its-progress-one-state-became-six/gravel-walk-holes.svg)
+![Frames spent on each Gravel Walk hole in the first turn after the change](/blog/a-search-that-couldn-t-keep-its-progress-one-state-became-six/gravel-walk-holes.png)
 
 The run went from 6 pieces to 10. Frames went up as well, from 18,753 to 21,095, and that is the right direction here. The run now reaches further, so it is longer. A lower frame count would have meant a shorter, unfinished run.
 
