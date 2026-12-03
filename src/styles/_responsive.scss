@@ -58,6 +58,10 @@
     padding-top: 70px;
   }
 
+  .hero h1 {
+    font-size: clamp(1.75rem, 8.6vw, 3.4rem);
+  }
+
   .hero-visual {
     min-height: 480px;
   }
