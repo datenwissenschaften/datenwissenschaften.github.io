@@ -25,3 +25,9 @@
 # Operating systems
 .DS_Store
 Thumbs.db
+
+# The chat service's Python environment and caches
+/chat/.venv/
+__pycache__/
+/chat/.pytest_cache/
+/chat/.ruff_cache/

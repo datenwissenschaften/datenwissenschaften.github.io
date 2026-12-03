@@ -38,6 +38,32 @@ jobs:
       - name: Check prerendered SEO output
         run: npm run check:seo
 
+  check-ask:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chat
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.13.0
+
+      - name: Lint
+        run: uv run --locked ruff check
+
+      - name: Format
+        run: uv run --locked ruff format --check
+
+      - name: Types
+        run: uv run --locked pyright
+
+      - name: Tests
+        run: uv run --locked pytest -q
+
   deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -71,5 +97,23 @@ jobs:
         uses: dokku/github-action@v1.7.0
         with:
           git_remote_url: ${{ secrets.DOKKU_DOCS_GIT_REMOTE_URL }}
+          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+          branch: main
+
+  deploy-ask:
+    needs: [check, check-ask]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ask.datenwissenschaften.com: Dokku builds chat/Dockerfile, which indexes the site's own build (chat/).
+      - name: Push to Dokku
+        uses: dokku/github-action@v1.7.0
+        with:
+          git_remote_url: ${{ secrets.DOKKU_ASK_GIT_REMOTE_URL }}
           ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
           branch: main

@@ -1,0 +1,27 @@
+{
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  },
+  "healthchecks": {
+    "web": [
+      {
+        "type": "listening",
+        "name": "port listening check",
+        "attempts": 12,
+        "wait": 5,
+        "timeout": 5
+      },
+      {
+        "type": "startup",
+        "name": "Ask startup",
+        "description": "Wait until both languages' page indexes are open and the app answers health checks",
+        "path": "/health",
+        "attempts": 30,
+        "timeout": 5,
+        "wait": 2
+      }
+    ]
+  }
+}
