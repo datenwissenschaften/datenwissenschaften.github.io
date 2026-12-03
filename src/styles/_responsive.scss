@@ -69,6 +69,7 @@
 
   .split-heading,
   .approach-grid,
+  .agents-grid,
   .about-profile,
   .contact-grid,
   .case-overview {
@@ -143,6 +144,10 @@
   .case-evidence-grid,
   .case-repo-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .agents-image {
+    order: -1;
   }
 
   .is-featured .oss-body {
@@ -307,6 +312,7 @@
   }
 
   .section,
+  .agents-section,
   .approach-section,
   .process-section,
   .principles-section {

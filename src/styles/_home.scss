@@ -966,6 +966,43 @@
   margin-top: 0;
 }
 
+.agents-section {
+  padding-block: 120px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-elevated);
+}
+
+.agents-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(50px, 7vw, 100px);
+  align-items: center;
+}
+
+.agents-copy h2 {
+  font-size: clamp(2.4rem, 4vw, 4.3rem);
+}
+
+.agents-copy > p:not(.eyebrow) {
+  margin-block: 30px 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.agents-copy .project-actions {
+  margin-top: 38px;
+}
+
+.agents-image {
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.agents-image img {
+  width: 100%;
+  height: auto;
+}
+
 .cta-band {
   position: relative;
   color: #120b08;
