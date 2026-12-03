@@ -97,7 +97,7 @@ const en = {
         group: 'Analytics agent',
         value: 'Self-service analytics without handing a model the data.',
         text: 'Questions in plain language: Claude writes read-only SQL, a second agent reviews it, and DuckDB runs it within guards and a daily budget.',
-        usage: 'It powers “Ask me anything” over the speedrun data, on the web and in Discord.',
+        usage: 'It powers “Ask me anything” on the RetroSpeedLab site, docs and stream, and the chat on this site.',
         imageAlt: 'A robot detective at a desk answers a visitor’s question while a second robot checks the answer and a coin jar keeps the costs',
       },
       'spark-data-quality': {
@@ -171,7 +171,7 @@ const de: typeof en = {
         group: 'Analytics-Agent',
         value: 'Self-Service-Analytics, ohne einem Modell die Daten zu überlassen.',
         text: 'Fragen in normaler Sprache: Claude schreibt lesendes SQL, ein zweiter Agent prüft es, und DuckDB führt es innerhalb fester Schutzregeln und eines Tagesbudgets aus.',
-        usage: 'Es beantwortet „Ask me anything“ zu den Speedrun-Daten, im Web und in Discord.',
+        usage: 'Es beantwortet „Ask me anything“ auf der RetroSpeedLab-Website, in den Docs und im Stream, und den Chat auf dieser Website.',
         imageAlt: 'Ein Roboter-Detektiv am Schreibtisch beantwortet die Frage eines Besuchers, während ein zweiter Roboter die Antwort prüft und eine Spardose die Kosten im Blick behält',
       },
       'spark-data-quality': {
