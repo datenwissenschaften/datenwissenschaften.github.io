@@ -85,15 +85,15 @@ const meta: Record<PageKey, Localized<PageMeta>> = {
   },
   'case-study': {
     en: {
-      title: 'Open-Source Data & AI Case Studies | Dr. Franke',
+      title: 'AI Agents Running a Product: RetroSpeedLab | Dr. Franke',
       description:
-        'Six open-source repositories, Retro Speedlab, a live AI research lab, and the book From Data Scientist to AI Strategist: inspectable evidence.',
+        'How AI agents maintain, operate and improve RetroSpeedLab while its owner keeps every decision: the agents, the controls, the stack and public numbers.',
       name: 'Case studies',
     },
     de: {
-      title: 'Open-Source-Fallstudien zu Daten & KI | Dr. Franke',
+      title: 'KI-Agenten betreiben ein Produkt: RetroSpeedLab | Dr. Franke',
       description:
-        'Sechs Open-Source-Repositories, das öffentliche KI-Labor Retro Speedlab und das Buch From Data Scientist to AI Strategist: nachprüfbare Belege.',
+        'Wie KI-Agenten RetroSpeedLab warten, betreiben und verbessern, während der Inhaber jede Entscheidung behält: Agenten, Kontrollen, Stack und öffentliche Zahlen.',
       name: 'Fallstudien',
     },
   },

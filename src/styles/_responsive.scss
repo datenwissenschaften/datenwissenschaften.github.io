@@ -142,7 +142,7 @@
   }
 
   .case-evidence-grid,
-  .case-repo-grid {
+  .case-activity-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -354,9 +354,18 @@
   .case-gallery,
   .case-system-section,
   .case-evidence,
-  .case-repo-section,
   .oss-section {
     padding-block: 90px;
+  }
+
+  .case-activity,
+  .case-control {
+    padding-bottom: 90px;
+  }
+
+  .case-control-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
 
   .oss-grid {
@@ -366,18 +375,6 @@
   .oss-body,
   .is-featured .oss-body {
     padding: 26px 22px;
-  }
-
-  .case-disciplines {
-    padding-bottom: 90px;
-  }
-
-  .case-discipline-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .case-discipline-grid article {
-    padding: 28px 22px;
   }
 
   .case-gallery-grid {
@@ -396,12 +393,11 @@
   }
 
   .case-evidence-grid,
-  .case-repo-grid {
+  .case-activity-grid {
     grid-template-columns: 1fr;
   }
 
-  .case-evidence-grid article,
-  .case-repo {
+  .case-evidence-grid article {
     min-height: 240px;
   }
 

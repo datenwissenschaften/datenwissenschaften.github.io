@@ -1,27 +1,46 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import ArrowIcon from '../components/ArrowIcon.vue'
 import PageIntro from '../components/PageIntro.vue'
-import labImage from '../assets/img/speedlab/lab.webp'
-import methodImage from '../assets/img/speedlab/method.webp'
 import bookImage from '../assets/img/book.avif'
-import { SITE_URL, useContent } from '../i18n'
-import { GITHUB_URL, SPEEDLAB_URL } from '../content/site'
-import content from '../content/case-study'
+import { SITE_URL, useContent, useLocale } from '../i18n'
+import { CALENDLY_URL, SPEEDLAB_URL } from '../content/site'
+import content, { STEWARD_URL, SUITE_DOCS_URL, agentRepositories, screenshots } from '../content/case-study'
+import openSourceContent, { repositories } from '../content/open-source'
 import { PERSON_ID, useCollectionSchema } from '../seo'
 
 const c = useContent(content)
+const openSource = useContent(openSourceContent)
+const { locale, path } = useLocale()
 const pad = (index: number) => String(index + 1).padStart(2, '0')
+const count = computed(() => new Intl.NumberFormat(locale.value))
+const banner = (name: string) => {
+  const repository = repositories.find((candidate) => candidate.name === name)
+  if (!repository) throw new Error(`No open-source repository named ${name}`)
+  return repository.banner
+}
+// Screenshots are captured at this size; the banners are 1280 × 512.
+const SCREENSHOT = { width: 1600, height: 1000 }
 const BOOK_URL =
   'https://www.amazon.com/Data-Scientist-AI-Strategist-Future-Proof-ebook/dp/B0H4WWDQ69?utm_source=datenwissenschaften&utm_medium=referral&utm_campaign=case-study'
 
 useCollectionSchema('case-study', (url) => [
-  ...c.value.repos.items.map((repo) => ({
+  {
+    '@type': 'CreativeWork',
+    '@id': `${url}#retrospeedlab`,
+    url: `${url}#retrospeedlab`,
+    name: 'RetroSpeedLab',
+    description: c.value.problem.lead,
+    sameAs: SPEEDLAB_URL,
+  },
+  ...agentRepositories.map((name) => ({
     '@type': 'SoftwareSourceCode',
-    '@id': `${url}#${repo.name}`,
-    url: `${url}#${repo.name}`,
-    name: repo.name,
-    description: repo.description,
-    codeRepository: `${GITHUB_URL}/${repo.name}`,
+    '@id': `${SITE_URL}${path('open-source', name)}`,
+    url: `${SITE_URL}${path('open-source', name)}`,
+    name,
+    description: c.value.agents.items[name].text,
+    codeRepository: `https://github.com/datenwissenschaften/${name}`,
   })),
   {
     '@type': 'Book',
@@ -33,13 +52,6 @@ useCollectionSchema('case-study', (url) => [
     author: { '@id': PERSON_ID },
     inLanguage: 'en',
   },
-  {
-    '@type': 'CreativeWork',
-    '@id': `${url}#retro-speedlab`,
-    url: `${url}#retro-speedlab`,
-    name: 'Retro Speedlab',
-    sameAs: SPEEDLAB_URL,
-  },
 ])
 </script>
 
@@ -47,54 +59,198 @@ useCollectionSchema('case-study', (url) => [
   <div>
     <PageIntro :title="c.intro.title" :accent="c.intro.accent" :copy="c.intro.copy" />
 
-    <section class="case-repo-section">
+    <section id="retrospeedlab" class="wrap case-overview">
+      <aside class="case-facts">
+        <p class="eyebrow">{{ c.problem.factsEyebrow }}</p>
+        <dl>
+          <div v-for="fact in c.problem.facts" :key="fact.term"><dt>{{ fact.term }}</dt><dd>{{ fact.value }}</dd></div>
+          <div><dt>{{ c.problem.statusTerm }}</dt><dd><span class="status-dot" /> {{ c.problem.statusValue }}</dd></div>
+        </dl>
+      </aside>
+
+      <div class="case-narrative">
+        <p class="eyebrow">{{ c.problem.eyebrow }}</p>
+        <h2>{{ c.problem.heading }}</h2>
+        <p class="case-lead">{{ c.problem.lead }}</p>
+        <p v-for="(paragraph, index) in c.problem.paragraphs" :key="index">{{ paragraph }}</p>
+        <figure class="case-gallery-image case-banner">
+          <img
+            :src="banner('retro-speedlab-suite')"
+            :alt="openSource.repos.items['retro-speedlab-suite'].imageAlt"
+            width="1280"
+            height="512"
+            loading="lazy"
+          />
+        </figure>
+        <div class="case-link-row">
+          <a class="button button-primary" :href="SPEEDLAB_URL" target="_blank" rel="noopener noreferrer">{{ c.problem.visit }}</a>
+          <a class="text-link" :href="SUITE_DOCS_URL" target="_blank" rel="noopener noreferrer">{{ c.problem.docs }}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap case-activity">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="eyebrow">{{ c.activity.eyebrow }}</p>
+          <h2>{{ c.activity.heading[0] }}<br />{{ c.activity.heading[1] }}</h2>
+        </div>
+        <p>{{ c.activity.copy }}</p>
+      </div>
+      <dl class="case-activity-grid">
+        <div v-for="item in c.activity.items" :key="item.label">
+          <dt>{{ item.label }}</dt>
+          <dd>{{ count.format(item.value) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="oss-section">
       <div class="wrap">
         <div class="section-heading split-heading">
           <div>
-            <p class="eyebrow">{{ c.repos.eyebrow }}</p>
-            <h2>{{ c.repos.heading[0] }}<br />{{ c.repos.heading[1] }}</h2>
+            <p class="eyebrow">{{ c.agents.eyebrow }}</p>
+            <h2>{{ c.agents.heading[0] }}<br />{{ c.agents.heading[1] }}</h2>
           </div>
-          <p>{{ c.repos.copy }}</p>
+          <p>{{ c.agents.copy }}</p>
         </div>
 
-        <div class="case-repo-grid">
-          <article
-            v-for="repository in c.repos.items"
-            :id="repository.name"
-            :key="repository.name"
-            class="case-repo"
-            :class="{ 'is-speedlab': repository.speedlab }"
-          >
-            <RouterLink
-              v-if="repository.speedlab"
-              class="case-repo-group"
-              :to="{ hash: '#retro-speedlab' }"
-            >
-              {{ c.repos.speedlabLink }}
-            </RouterLink>
-            <span v-else class="case-repo-group">{{ repository.group }}</span>
-            <h3>
-              <a
-                :href="`${GITHUB_URL}/${repository.name}`"
-                target="_blank"
-                rel="noopener noreferrer"
-              >{{ repository.name }} <span aria-hidden="true">↗</span></a>
-            </h3>
-            <p>{{ repository.description }}</p>
-            <div class="case-repo-meta">
-              <span>{{ repository.stack.join(' · ') }}</span>
-              <span>{{ repository.license }}</span>
+        <div class="oss-grid">
+          <article v-for="name in agentRepositories" :key="name" class="oss-repo">
+            <div class="oss-banner">
+              <img :src="banner(name)" :alt="openSource.repos.items[name].imageAlt" width="1280" height="512" loading="lazy" />
+            </div>
+            <div class="oss-body">
+              <span class="oss-group">{{ c.agents.items[name].group }}</span>
+              <h3>{{ c.agents.items[name].title }}</h3>
+              <p class="case-agent-text">{{ c.agents.items[name].text }}</p>
+              <RouterLink class="text-link" :to="path('open-source', name)">{{ c.agents.more }} <ArrowIcon /></RouterLink>
             </div>
           </article>
         </div>
+      </div>
+    </section>
 
+    <section class="wrap case-control">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="eyebrow">{{ c.control.eyebrow }}</p>
+          <h2>{{ c.control.heading[0] }}<br />{{ c.control.heading[1] }}</h2>
+        </div>
+        <p>{{ c.control.copy }}</p>
+      </div>
+      <div class="case-control-grid">
+        <div>
+          <ul class="case-points">
+            <li v-for="point in c.control.points" :key="point.name"><strong>{{ point.name }}</strong> {{ point.text }}</li>
+          </ul>
+          <div class="case-link-row">
+            <a class="text-link" :href="STEWARD_URL" target="_blank" rel="noopener noreferrer">{{ c.control.console }}</a>
+          </div>
+        </div>
+        <figure class="case-gallery-image">
+          <img :src="screenshots.console" :alt="c.control.screenshot.alt" v-bind="SCREENSHOT" loading="lazy" />
+        </figure>
+      </div>
+    </section>
+
+    <section class="case-system-section">
+      <div class="wrap">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="eyebrow">{{ c.flow.eyebrow }}</p>
+            <h2>{{ c.flow.heading[0] }}<br />{{ c.flow.heading[1] }}</h2>
+          </div>
+          <p>{{ c.flow.copy }}</p>
+        </div>
+
+        <div class="speedlab-system" :aria-label="c.flow.ariaLabel">
+          <div class="system-head">
+            <span>{{ c.flow.head }}</span>
+            <span><i /> {{ c.flow.operational }}</span>
+          </div>
+          <ol class="system-stages">
+            <li
+              v-for="(stage, index) in c.flow.stages"
+              :key="index"
+              :class="{ 'decision-stage': index === 3 }"
+              :style="{ '--stage': index }"
+            >
+              <div class="stage-top">
+                <span class="stage-number">{{ pad(index) }}</span>
+                <div class="stage-cogs" aria-hidden="true"><i>⚙</i><i>⚙</i></div>
+              </div>
+              <div class="data-channel" aria-hidden="true"><i /><i /><i /></div>
+              <strong>{{ stage.title }}</strong>
+              <small>{{ stage.tools }}</small>
+              <div v-if="index === 3" class="decision-gate" :aria-label="c.flow.gateAria">
+                <span>{{ c.flow.gatePass }}</span><span>{{ c.flow.gateFail }}</span>
+              </div>
+              <em v-else>{{ stage.result }}</em>
+            </li>
+          </ol>
+          <div class="system-foot">
+            <span v-for="item in c.flow.foot" :key="item">{{ item }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap case-gallery">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="eyebrow">{{ c.gallery.eyebrow }}</p>
+          <h2>{{ c.gallery.heading[0] }}<br />{{ c.gallery.heading[1] }}</h2>
+        </div>
+        <p>{{ c.gallery.copy }}</p>
+      </div>
+      <div class="case-gallery-grid">
+        <figure v-for="item in c.gallery.items" :key="item.key">
+          <div class="case-gallery-image">
+            <img :src="screenshots[item.key]" :alt="item.alt" v-bind="SCREENSHOT" loading="lazy" />
+          </div>
+          <figcaption>
+            <span>{{ item.label }}</span>
+            <p>{{ item.caption }}</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap case-evidence">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="eyebrow">{{ c.stack.eyebrow }}</p>
+          <h2>{{ c.stack.heading[0] }}<br />{{ c.stack.heading[1] }}</h2>
+        </div>
+        <p>{{ c.stack.copy }}</p>
+      </div>
+      <div class="case-evidence-grid">
+        <article v-for="(item, index) in c.stack.items" :key="item.title">
+          <span>{{ pad(index) }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.text }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="case-closing">
+      <div class="wrap">
+        <p class="eyebrow">{{ c.takeaways.eyebrow }}</p>
+        <h2>{{ c.takeaways.heading }}<br /><em>{{ c.takeaways.accent }}</em></h2>
+        <p>{{ c.takeaways.copy }}</p>
+        <ul class="case-takeaways">
+          <li v-for="item in c.takeaways.items" :key="item">{{ item }}</li>
+        </ul>
         <div class="case-link-row">
           <a
-            class="text-link"
-            :href="GITHUB_URL"
+            class="button case-button-light"
+            :href="CALENDLY_URL"
             target="_blank"
-            rel="noopener noreferrer"
-          >{{ c.repos.allRepos }}</a>
+            rel="noopener"
+            :aria-label="c.takeaways.bookAria"
+          >{{ c.takeaways.book }}</a>
+          <RouterLink class="case-plain-link" :to="path('open-source')">{{ c.takeaways.openSource }}</RouterLink>
         </div>
       </div>
     </section>
@@ -137,173 +293,6 @@ useCollectionSchema('case-study', (url) => [
           </figure>
         </div>
       </article>
-    </section>
-
-    <section id="retro-speedlab" class="wrap case-overview">
-      <aside class="case-facts">
-        <p class="eyebrow">{{ c.overview.factsEyebrow }}</p>
-        <dl>
-          <div v-for="fact in c.overview.facts" :key="fact.term"><dt>{{ fact.term }}</dt><dd>{{ fact.value }}</dd></div>
-          <div><dt>{{ c.overview.statusTerm }}</dt><dd><span class="status-dot" /> {{ c.overview.statusValue }}</dd></div>
-        </dl>
-      </aside>
-
-      <div class="case-narrative">
-        <p class="eyebrow">{{ c.overview.eyebrow }}</p>
-        <h2>{{ c.overview.heading }}</h2>
-        <p class="case-lead">{{ c.overview.lead }}</p>
-        <p v-for="(paragraph, index) in c.overview.paragraphs" :key="index">{{ paragraph }}</p>
-        <div class="case-link-row">
-          <a
-            class="button button-primary"
-            :href="SPEEDLAB_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ c.overview.visitLab }}</a>
-          <a
-            class="text-link"
-            href="https://www.retrospeedlab.com/tech-stack"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ c.overview.engineersPage }}</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap case-disciplines">
-      <div class="section-heading split-heading">
-        <div>
-          <p class="eyebrow">{{ c.disciplines.eyebrow }}</p>
-          <h2>{{ c.disciplines.heading[0] }}<br />{{ c.disciplines.heading[1] }}</h2>
-        </div>
-        <p>{{ c.disciplines.copy }}</p>
-      </div>
-
-      <div class="case-discipline-grid">
-        <article v-for="discipline in c.disciplines.items" :key="discipline.label">
-          <span>{{ discipline.label }}</span>
-          <h3>{{ discipline.title }}</h3>
-          <p class="case-discipline-lead">{{ discipline.lead }}</p>
-          <ul>
-            <li v-for="concept in discipline.concepts" :key="concept.name">
-              <strong>{{ concept.name }}</strong> {{ concept.text }}
-            </li>
-          </ul>
-          <p class="case-discipline-value"><strong>{{ c.disciplines.valueLabel }}</strong> {{ discipline.value }}</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="wrap case-gallery">
-      <div class="section-heading split-heading">
-        <div>
-          <p class="eyebrow">{{ c.gallery.eyebrow }}</p>
-          <h2>{{ c.gallery.heading[0] }}<br />{{ c.gallery.heading[1] }}</h2>
-        </div>
-        <p>{{ c.gallery.copy }}</p>
-      </div>
-      <div class="case-gallery-grid">
-        <figure>
-          <div class="case-gallery-image">
-            <img :src="labImage" :alt="c.gallery.lab.alt" width="1309" height="1348" loading="lazy" />
-          </div>
-          <figcaption>
-            <span>{{ c.gallery.lab.label }}</span>
-            <p>{{ c.gallery.lab.caption }}</p>
-          </figcaption>
-        </figure>
-        <figure>
-          <div class="case-gallery-image">
-            <img :src="methodImage" :alt="c.gallery.method.alt" width="1309" height="1348" loading="lazy" />
-          </div>
-          <figcaption>
-            <span>{{ c.gallery.method.label }}</span>
-            <p>{{ c.gallery.method.caption }}</p>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="case-system-section">
-      <div class="wrap">
-        <div class="section-heading split-heading">
-          <div>
-            <p class="eyebrow">{{ c.system.eyebrow }}</p>
-            <h2>{{ c.system.heading[0] }}<br />{{ c.system.heading[1] }}</h2>
-          </div>
-          <p>{{ c.system.copy }}</p>
-        </div>
-
-        <div class="speedlab-system" :aria-label="c.system.ariaLabel">
-          <div class="system-head">
-            <span>{{ c.system.head }}</span>
-            <span><i /> {{ c.system.operational }}</span>
-          </div>
-          <ol class="system-stages">
-            <li
-              v-for="(stage, index) in c.system.stages"
-              :key="index"
-              :class="{ 'decision-stage': index === 3 }"
-              :style="{ '--stage': index }"
-            >
-              <div class="stage-top">
-                <span class="stage-number">{{ pad(index) }}</span>
-                <div class="stage-cogs" aria-hidden="true"><i>⚙</i><i>⚙</i></div>
-              </div>
-              <div class="data-channel" aria-hidden="true"><i /><i /><i /></div>
-              <strong>{{ stage.title }}</strong>
-              <small>{{ stage.tools }}</small>
-              <div v-if="index === 3" class="decision-gate" :aria-label="c.system.gateAria">
-                <span>{{ c.system.gatePass }}</span><span>{{ c.system.gateFail }}</span>
-              </div>
-              <em v-else>{{ stage.result }}</em>
-            </li>
-          </ol>
-          <div class="system-foot">
-            <span v-for="item in c.system.foot" :key="item">{{ item }}</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap case-evidence">
-      <div class="section-heading split-heading">
-        <div>
-          <p class="eyebrow">{{ c.evidence.eyebrow }}</p>
-          <h2>{{ c.evidence.heading[0] }}<br />{{ c.evidence.heading[1] }}</h2>
-        </div>
-        <p>{{ c.evidence.copy }}</p>
-      </div>
-
-      <div class="case-evidence-grid">
-        <article v-for="(item, index) in c.evidence.items" :key="index">
-          <span>{{ pad(index) }}</span>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.text }}</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="case-closing">
-      <div class="wrap">
-        <p class="eyebrow">{{ c.closing.eyebrow }}</p>
-        <h2>{{ c.closing.heading }}<br /><em>{{ c.closing.accent }}</em></h2>
-        <p>{{ c.closing.copy }}</p>
-        <div class="case-link-row">
-          <a
-            class="button case-button-light"
-            href="https://www.retrospeedlab.com/tech-stack"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ c.closing.engineersPage }}</a>
-          <a
-            class="case-plain-link"
-            :href="`${GITHUB_URL}/retro-speedlab-core`"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ c.closing.engine }}</a>
-        </div>
-      </div>
     </section>
   </div>
 </template>

@@ -10,7 +10,7 @@ The site is available in English (/en) and German (/de). The initial call is fre
 - [Services](https://www.datenwissenschaften.com/en/services): Data & AI strategy, applied machine learning, data platforms, MLOps & delivery; how engagements work; contracts & compliance (DPA, NDA, EU invoicing)
 - [Selected work](https://www.datenwissenschaften.com/en/work): Roles in automotive (CARIAD, Cognizant Mobility), healthcare, digital publishing and media
 - [About](https://www.datenwissenschaften.com/en/about): Background, doctorate, experience and toolkit
-- [Case studies](https://www.datenwissenschaften.com/en/case-study): Open-source repositories including Knotbase (self-hosted website chatbot), the book "From Data Scientist to AI Strategist" and Retro Speedlab, a live AI research lab
+- [Case study: AI agents running a product](https://www.datenwissenschaften.com/en/case-study): How AI agents maintain, operate and improve RetroSpeedLab while its owner approves every change in an approval console: the maintainer, server actions through ops-gate, the experiment lab and Ask me anything, with public activity numbers; also the book "From Data Scientist to AI Strategist"
 - [Open source](https://www.datenwissenschaften.com/en/open-source): Seven public repositories behind RetroSpeedLab, a game studio run by AI agents: engineering standards for coding agents (Kanso), an AI maintainer (repo-steward), A/B test statistics, root access for agents (ops-gate), an analytics agent and Spark data quality
 - [Contact](https://www.datenwissenschaften.com/en/contact): Email martin.franke@datenwissenschaften.com or book a call
 - [Imprint & privacy](https://www.datenwissenschaften.com/en/imprint)
@@ -37,6 +37,6 @@ The site is available in English (/en) and German (/de). The initial call is fre
 
 - [Automotive machine learning on Azure Databricks](https://www.datenwissenschaften.com/en/work#automotive-ai): Role, methods and outcomes at CARIAD and Cognizant Mobility, 2019–2026.
 - [Churn prediction in digital publishing](https://www.datenwissenschaften.com/en/work#digital-publishing): Reported 28% improvement in marketing ROI at Social Media Interactive and Social Sweethearts, 2017–2018.
-- [Retro Speedlab](https://www.datenwissenschaften.com/en/case-study#retro-speedlab): Public research lab with open-source code, documentation and verifiable runs.
+- [RetroSpeedLab](https://www.datenwissenschaften.com/en/case-study#retrospeedlab): A product run by AI agents, with open-source code, public documentation and activity counted by its public API.
 - [How to start a project](https://www.datenwissenschaften.com/en/services#getting-started): What the initial call covers and how an engagement is scoped.
 - [So beginnt ein Projekt](https://www.datenwissenschaften.com/de/leistungen#getting-started): Ablauf des Erstgesprächs und Planung des ersten Projektschritts.
