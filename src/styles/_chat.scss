@@ -1,0 +1,212 @@
+/* Ask me anything: the launcher and the chat window */
+.chat {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+}
+
+.chat-launcher {
+  gap: 0;
+  min-height: 48px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.chat-window {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(440px, calc(100vw - 32px));
+  height: min(640px, calc(100dvh - 120px));
+  border: 1px solid var(--line-strong);
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    var(--bg-elevated);
+  background-size: 38px 38px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.chat-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chat-head .eyebrow {
+  margin-bottom: 8px;
+}
+
+.chat-head h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.04em;
+}
+
+.chat-close {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chat-close:hover {
+  color: var(--text);
+}
+
+.chat-log {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  margin: 0;
+  padding: 22px 24px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.chat-intro {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.chat-intro p,
+.chat-answer,
+.chat-thinking {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.chat-intro button {
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-exchange {
+  display: grid;
+  gap: 12px;
+}
+
+.chat-question {
+  justify-self: end;
+  max-width: 85%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+  text-align: left;
+}
+
+.chat-answer {
+  color: var(--text);
+}
+
+.chat-markdown p,
+.chat-markdown ul,
+.chat-markdown ol {
+  margin: 0 0 10px;
+  text-align: left;
+}
+
+.chat-markdown a {
+  border-bottom: 1px solid var(--accent);
+}
+
+.chat-sources {
+  margin-top: 14px;
+}
+
+.chat-sources .eyebrow {
+  margin-bottom: 8px;
+}
+
+.chat-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-book {
+  min-height: 44px;
+  margin-top: 16px;
+}
+
+.chat-form {
+  display: grid;
+  gap: 10px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.chat-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.chat-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  resize: none;
+}
+
+.chat-form textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.chat-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chat-actions small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chat-actions .button {
+  min-height: 44px;
+}
+
+.chat button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .chat {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+// The proof of work runs invisibly; the widget never takes space in the window.
+.chat-window altcha-widget {
+  display: none;
+}

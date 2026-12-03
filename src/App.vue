@@ -5,6 +5,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import footerLogo from './assets/img/logo-white.webp'
 import headerLogo from './assets/img/logo.webp'
 import headerWordmark from './assets/img/logo-white-text.webp'
+import ChatLauncher from './components/ChatLauncher.vue'
 import { BLOG_PATH } from './blog'
 import siteContent, { EMAIL } from './content/site'
 import { LANGUAGE_COOKIE, useContent, useLocale, type Locale } from './i18n'
@@ -133,5 +134,7 @@ function toggleTheme() {
         <span>© {{ new Date().getFullYear() }} Dr. Franke Datenwissenschaften OÜ</span>
       </div>
     </footer>
+
+    <ChatLauncher />
   </div>
 </template>
