@@ -3,7 +3,7 @@
 set -eu
 
 readonly OWNER=https://github.com/datenwissenschaften
-readonly REPOSITORIES="experimentation-toolkit agentic-data-analyst"
+readonly REPOSITORIES="experimentation-toolkit agentic-data-analyst repo-steward ops-gate kanso"
 readonly PULL_SECONDS=600
 
 pull() {
