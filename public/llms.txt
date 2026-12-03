@@ -10,7 +10,7 @@ The site is available in English (/en) and German (/de). The initial call is fre
 - [Services](https://www.datenwissenschaften.com/en/services): Data & AI strategy, applied machine learning, data platforms, MLOps & delivery; how engagements work; contracts & compliance (DPA, NDA, EU invoicing)
 - [Selected work](https://www.datenwissenschaften.com/en/work): Roles in automotive (CARIAD, Cognizant Mobility), healthcare, digital publishing and media
 - [About](https://www.datenwissenschaften.com/en/about): Background, doctorate, experience and toolkit
-- [Case studies](https://www.datenwissenschaften.com/en/case-study): Open-source repositories, the book "From Data Scientist to AI Strategist" and Retro Speedlab, a live AI research lab
+- [Case studies](https://www.datenwissenschaften.com/en/case-study): Open-source repositories including Knotbase (self-hosted website chatbot), the book "From Data Scientist to AI Strategist" and Retro Speedlab, a live AI research lab
 - [Contact](https://www.datenwissenschaften.com/en/contact): Email martin.franke@datenwissenschaften.com or book a call
 - [Imprint & privacy](https://www.datenwissenschaften.com/en/imprint)
 
