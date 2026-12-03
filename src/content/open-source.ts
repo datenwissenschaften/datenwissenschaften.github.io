@@ -14,15 +14,15 @@ const DOCS = 'https://docs.datenwissenschaften.com'
 // The banners are 1280 × 512. A link is null until the repository has one.
 export const repositories = [
   { name: 'retro-speedlab-suite', banner: suiteBanner, pypi: null, docs: 'https://docs.retrospeedlab.com/' },
-  { name: 'kanso', banner: kansoBanner, pypi: `${PYPI}/kanso-runner/`, docs: `${GITHUB}/kanso/blob/main/skills/kanso/SKILL.md` },
-  { name: 'repo-steward', banner: stewardBanner, pypi: `${PYPI}/repo-steward/`, docs: null },
+  { name: 'kanso', banner: kansoBanner, pypi: `${PYPI}/kanso-runner/`, docs: `${DOCS}/kanso/` },
+  { name: 'repo-steward', banner: stewardBanner, pypi: `${PYPI}/repo-steward/`, docs: `${DOCS}/repo-steward/` },
   {
     name: 'experimentation-toolkit',
     banner: experimentationBanner,
     pypi: `${PYPI}/experimentation-toolkit/`,
     docs: `${DOCS}/experimentation-toolkit/`,
   },
-  { name: 'ops-gate', banner: opsGateBanner, pypi: `${PYPI}/ops-gate/`, docs: null },
+  { name: 'ops-gate', banner: opsGateBanner, pypi: `${PYPI}/ops-gate/`, docs: `${DOCS}/ops-gate/` },
   { name: 'agentic-data-analyst', banner: analystBanner, pypi: `${PYPI}/agentic-data-analyst/`, docs: `${DOCS}/agentic-data-analyst/` },
   {
     name: 'spark-data-quality',
