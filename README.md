@@ -34,7 +34,7 @@ npm run check:seo
 as `/blog/<slug>/<file>`. Headings start at `##`, since the title is the page's H1. The build renders the Markdown
 (raw HTML off), prerenders the index and every post with `BlogPosting` JSON-LD, adds them to the sitemap and writes
 `/blog/rss.xml`. Without a post there is no blog page, nav link or feed. Approved articles arrive as commits from the
-Retro Speedlab backend after the owner's approval in Discord.
+RetroSpeedLab backend once the owner approves them.
 
 ## SEO audits
 

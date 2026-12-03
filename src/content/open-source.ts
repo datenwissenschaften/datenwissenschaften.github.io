@@ -9,6 +9,7 @@ import dataQualityBanner from '../assets/img/open-source/spark-data-quality.webp
 
 const GITHUB = 'https://github.com/datenwissenschaften'
 const PYPI = 'https://pypi.org/project'
+const DOCS = 'https://docs.datenwissenschaften.com'
 
 // The banners are 1280 × 512. A link is null until the repository has one.
 export const repositories = [
@@ -19,10 +20,10 @@ export const repositories = [
     name: 'experimentation-toolkit',
     banner: experimentationBanner,
     pypi: `${PYPI}/experimentation-toolkit/`,
-    docs: `${GITHUB}/experimentation-toolkit/blob/main/docs/statistical-methods.md`,
+    docs: `${DOCS}/experimentation-toolkit/`,
   },
   { name: 'ops-gate', banner: opsGateBanner, pypi: `${PYPI}/ops-gate/`, docs: null },
-  { name: 'agentic-data-analyst', banner: analystBanner, pypi: null, docs: null },
+  { name: 'agentic-data-analyst', banner: analystBanner, pypi: `${PYPI}/agentic-data-analyst/`, docs: `${DOCS}/agentic-data-analyst/` },
   {
     name: 'spark-data-quality',
     banner: dataQualityBanner,
@@ -61,7 +62,7 @@ const en = {
         group: 'The product',
         value: 'A whole product run by agents, open to inspect.',
         text: 'Games, speedrun AI, website, stream, data platform and the automated developers, in one public monorepo.',
-        usage: 'It is RetroSpeedLab: agents wrote its 24 original 8-bit games, an AI speedruns them live on Twitch, and automated developers fix, review and merge the code while a human decides from Discord.',
+        usage: 'It is RetroSpeedLab: agents wrote its 24 original 8-bit games, an AI speedruns them live on Twitch, and automated developers fix, review and merge the code while the owner decides in an approval console.',
         imageAlt: 'Robots at work in a pixel-art game studio, drawing levels, playing an arcade cabinet and filming, while a human relaxes on the sofa',
       },
       kanso: {
@@ -74,7 +75,7 @@ const en = {
       'repo-steward': {
         group: 'AI maintainer',
         value: 'A repository that maintains itself while a human decides.',
-        text: 'An AI maintainer harness: requests arrive in Discord, Claude Code writes, Codex reviews the exact commit, and only a green, approved pull request merges.',
+        text: 'An AI maintainer harness: requests arrive from an approval console, Claude Code writes, Codex reviews the exact commit, and only a green, approved pull request merges.',
         usage: 'The maintainer runs on it: it keeps the search, the stream, the website and the lakehouse running, fixes error alerts and works the suite’s plans.',
         imageAlt: 'Two AI maintainers at a workbench: one tends the branches, the other reviews and gives a thumbs up, and the CI light is green',
       },
@@ -89,7 +90,7 @@ const en = {
         group: 'Production access',
         value: 'Agents repair production without a root shell.',
         text: 'Allowlisted root commands for agents: reads run at once, repairs within a rate limit, and destructive steps only with a human’s signed, single-use approval.',
-        usage: 'The maintainer keeps the servers healthy through it, and the owner approves destructive steps in Discord.',
+        usage: 'The maintainer keeps the servers healthy through it, and the owner approves destructive steps in the approval console.',
         imageAlt: 'An AI agent waits at a gate that opens only for a signed approval',
       },
       'agentic-data-analyst': {
@@ -135,7 +136,7 @@ const de: typeof en = {
         group: 'Das Produkt',
         value: 'Ein ganzes Produkt, betrieben von Agenten und offen einsehbar.',
         text: 'Spiele, Speedrun-KI, Website, Stream, Datenplattform und die automatisierten Entwickler in einem öffentlichen Monorepo.',
-        usage: 'Es ist RetroSpeedLab: Agenten haben die 24 eigenen 8-Bit-Spiele geschrieben, eine KI speedrunt sie live auf Twitch, und automatisierte Entwickler beheben, prüfen und mergen den Code, während ein Mensch über Discord entscheidet.',
+        usage: 'Es ist RetroSpeedLab: Agenten haben die 24 eigenen 8-Bit-Spiele geschrieben, eine KI speedrunt sie live auf Twitch, und automatisierte Entwickler beheben, prüfen und mergen den Code, während der Inhaber in einer Freigabekonsole entscheidet.',
         imageAlt: 'Roboter bei der Arbeit in einem Pixel-Art-Spielestudio: Sie zeichnen Level, spielen an einem Arcade-Automaten und filmen, während ein Mensch auf dem Sofa entspannt',
       },
       kanso: {
@@ -148,7 +149,7 @@ const de: typeof en = {
       'repo-steward': {
         group: 'KI-Maintainer',
         value: 'Ein Repository, das sich selbst pflegt, während ein Mensch entscheidet.',
-        text: 'Ein Harness für einen KI-Maintainer: Anfragen kommen über Discord, Claude Code schreibt, Codex prüft genau diesen Commit, und nur ein grüner, freigegebener Pull Request wird gemergt.',
+        text: 'Ein Harness für einen KI-Maintainer: Anfragen kommen aus einer Freigabekonsole, Claude Code schreibt, Codex prüft genau diesen Commit, und nur ein grüner, freigegebener Pull Request wird gemergt.',
         usage: 'Der Maintainer läuft darauf: Er hält Suche, Stream, Website und Lakehouse am Laufen, behebt Fehlermeldungen und arbeitet die Pläne der Suite ab.',
         imageAlt: 'Zwei KI-Maintainer an einer Werkbank: Einer pflegt die Branches, der andere prüft und zeigt den Daumen hoch, und das CI-Licht ist grün',
       },
@@ -163,7 +164,7 @@ const de: typeof en = {
         group: 'Produktionszugriff',
         value: 'Agenten reparieren die Produktion ohne Root-Shell.',
         text: 'Freigegebene Root-Befehle für Agenten: Lesende laufen sofort, Reparaturen innerhalb eines Rate-Limits und destruktive Schritte nur mit der signierten, einmaligen Freigabe eines Menschen.',
-        usage: 'Der Maintainer hält die Server darüber gesund, und der Inhaber gibt destruktive Schritte in Discord frei.',
+        usage: 'Der Maintainer hält die Server darüber gesund, und der Inhaber gibt destruktive Schritte in der Freigabekonsole frei.',
         imageAlt: 'Ein KI-Agent wartet an einem Tor, das sich nur mit einer signierten Freigabe öffnet',
       },
       'agentic-data-analyst': {
