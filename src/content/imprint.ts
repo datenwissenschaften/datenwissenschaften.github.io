@@ -116,7 +116,10 @@ const en = {
       },
       {
         title: 'Chat assistant',
-        paragraphs: ['The pages load a chat assistant provided by Knotbase (knotbase.io), our own product. When the assistant is loaded, technical information such as the visitor’s IP address is transmitted to knotbase.io. Messages a visitor types into the chat assistant are processed to generate answers.'],
+        paragraphs: [
+          'The “Ask me anything” chat window loads only when a visitor opens it and sets no cookie. Before a question is sent, the browser solves a small proof-of-work puzzle (ALTCHA) that keeps automated requests out. The question, the page language and the puzzle’s solution go to our own service at ask.datenwissenschaften.com, which runs on our server. It uses the visitor’s IP address, held in memory for at most one hour, to limit how many questions one visitor or network can ask.',
+          'To write an answer, the service sends the question together with passages from this website’s pages to the Claude API of Anthropic, PBC (USA), which processes them under its commercial terms. Questions are not logged; an answer is kept in memory for up to 24 hours so the same question can be answered again without the model. Please do not enter personal data into the chat.',
+        ],
       },
       {
         title: 'External services',
@@ -131,7 +134,7 @@ const en = {
     ] as Principle[],
     thanks: 'Thank you for entrusting Dr. Franke Datenwissenschaften OÜ with your data. We are committed to maintaining high standards of data protection and privacy.',
     effective: 'Effective date: 11 December 2023',
-    reviewed: 'Last reviewed: 11 November 2026',
+    reviewed: 'Last reviewed: 3 December 2026',
     rights: 'All rights reserved.',
   },
 }
@@ -250,7 +253,10 @@ const de: typeof en = {
       },
       {
         title: 'Chat-Assistent',
-        paragraphs: ['Auf den Seiten wird ein Chat-Assistent von Knotbase (knotbase.io) geladen, unserem eigenen Produkt. Beim Laden des Assistenten werden technische Informationen wie Ihre IP-Adresse an knotbase.io übermittelt. Nachrichten, die Sie in den Chat-Assistenten eingeben, werden verarbeitet, um Antworten zu erzeugen.'],
+        paragraphs: [
+          'Das Chatfenster „Fragen Sie mich“ wird erst geladen, wenn Sie es öffnen, und setzt kein Cookie. Bevor eine Frage gesendet wird, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, Proof of Work), die automatisierte Anfragen fernhält. Die Frage, die Sprache der Seite und die Lösung der Aufgabe gehen an unseren eigenen Dienst unter ask.datenwissenschaften.com, der auf unserem Server läuft. Er nutzt Ihre IP-Adresse, die höchstens eine Stunde im Arbeitsspeicher bleibt, um zu begrenzen, wie viele Fragen ein Besucher oder ein Netzwerk stellen kann.',
+          'Um eine Antwort zu schreiben, sendet der Dienst die Frage zusammen mit Abschnitten der Seiten dieser Website an die Claude API von Anthropic, PBC (USA), die sie nach ihren gewerblichen Bedingungen verarbeitet. Fragen werden nicht protokolliert; eine Antwort bleibt bis zu 24 Stunden im Arbeitsspeicher, damit dieselbe Frage ohne das Modell erneut beantwortet werden kann. Bitte geben Sie im Chat keine personenbezogenen Daten ein.',
+        ],
       },
       {
         title: 'Externe Dienste',
@@ -265,7 +271,7 @@ const de: typeof en = {
     ],
     thanks: 'Vielen Dank, dass Sie der Dr. Franke Datenwissenschaften OÜ Ihre Daten anvertrauen. Wir legen großen Wert auf einen hohen Standard bei Datenschutz und Privatsphäre.',
     effective: 'Gültig ab: 11. Dezember 2023',
-    reviewed: 'Zuletzt überprüft: 11. November 2026',
+    reviewed: 'Zuletzt überprüft: 3. Dezember 2026',
     rights: 'Alle Rechte vorbehalten.',
   },
 }
