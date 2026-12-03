@@ -145,6 +145,16 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .is-featured .oss-body {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 34px;
+  }
+
+  .is-featured .oss-value {
+    margin-bottom: 22px;
+  }
+
   .site-footer {
     grid-template-columns: 1.5fr 1fr 1fr;
   }
@@ -338,8 +348,18 @@
   .case-gallery,
   .case-system-section,
   .case-evidence,
-  .case-repo-section {
+  .case-repo-section,
+  .oss-section {
     padding-block: 90px;
+  }
+
+  .oss-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oss-body,
+  .is-featured .oss-body {
+    padding: 26px 22px;
   }
 
   .case-disciplines {

@@ -10,6 +10,7 @@ const views = {
   about: () => import('./views/AboutView.vue'),
   contact: () => import('./views/ContactView.vue'),
   'case-study': () => import('./views/CaseStudyView.vue'),
+  'open-source': () => import('./views/OpenSourceView.vue'),
   imprint: () => import('./views/ImprintView.vue'),
 } satisfies Record<PageKey, unknown>
 

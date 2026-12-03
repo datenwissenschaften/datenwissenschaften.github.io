@@ -11,6 +11,7 @@ The site is available in English (/en) and German (/de). The initial call is fre
 - [Selected work](https://www.datenwissenschaften.com/en/work): Roles in automotive (CARIAD, Cognizant Mobility), healthcare, digital publishing and media
 - [About](https://www.datenwissenschaften.com/en/about): Background, doctorate, experience and toolkit
 - [Case studies](https://www.datenwissenschaften.com/en/case-study): Open-source repositories including Knotbase (self-hosted website chatbot), the book "From Data Scientist to AI Strategist" and Retro Speedlab, a live AI research lab
+- [Open source](https://www.datenwissenschaften.com/en/open-source): Seven public repositories behind RetroSpeedLab, a game studio run by AI agents: engineering standards for coding agents (Kanso), an AI maintainer (repo-steward), A/B test statistics, root access for agents (ops-gate), an analytics agent and Spark data quality
 - [Contact](https://www.datenwissenschaften.com/en/contact): Email martin.franke@datenwissenschaften.com or book a call
 - [Imprint & privacy](https://www.datenwissenschaften.com/en/imprint)
 
@@ -21,6 +22,7 @@ The site is available in English (/en) and German (/de). The initial call is fre
 - [Projekte](https://www.datenwissenschaften.com/de/projekte)
 - [Über mich](https://www.datenwissenschaften.com/de/ueber-mich)
 - [Fallstudien](https://www.datenwissenschaften.com/de/fallstudien)
+- [Open Source](https://www.datenwissenschaften.com/de/open-source)
 - [Kontakt](https://www.datenwissenschaften.com/de/kontakt)
 - [Impressum & Datenschutz](https://www.datenwissenschaften.com/de/impressum)
 
