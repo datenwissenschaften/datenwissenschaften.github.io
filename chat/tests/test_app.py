@@ -24,7 +24,7 @@ def test_a_question_with_a_solved_proof_is_answered(client: TestClient) -> None:
     reply = ask(client, "What does ops-gate give agents?", solved(client), "203.0.113.7")
 
     assert reply["outcome"] == "answered"
-    assert reply["pages"] == [{"title": "Open source", "url": f"{SITE}/en/open-source"}]
+    assert reply["pages"] == [{"title": "Case studies", "url": f"{SITE}/en/case-study"}]
 
 
 def test_a_question_without_a_valid_proof_is_refused(client: TestClient) -> None:

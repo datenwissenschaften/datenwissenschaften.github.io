@@ -11,7 +11,7 @@
 		X-Frame-Options DENY
 		-Server
 	}
-	redir / https://www.datenwissenschaften.com/en/open-source 302
+	redir / https://www.datenwissenschaften.com/en/case-study#open-source 302
 	root * /srv
 	file_server {
 		hide .git

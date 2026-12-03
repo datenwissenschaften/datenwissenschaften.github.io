@@ -24,8 +24,8 @@ async def test_an_english_question_cites_the_english_page_without_the_booking_li
     shown = await desk.ask("What does ops-gate give agents?", "de", VISITOR)
 
     assert shown.language == "en"
-    assert [page.url for page in shown.pages] == ["https://www.datenwissenschaften.com/en/open-source"]
-    assert shown.text.startswith("From [Open source](https://www.datenwissenschaften.com/en/open-source)")
+    assert [page.url for page in shown.pages] == ["https://www.datenwissenschaften.com/en/case-study"]
+    assert shown.text.startswith("From [Case studies](https://www.datenwissenschaften.com/en/case-study)")
     assert shown.book_call is None
 
 

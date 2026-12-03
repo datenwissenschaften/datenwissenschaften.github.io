@@ -97,20 +97,6 @@ const meta: Record<PageKey, Localized<PageMeta>> = {
       name: 'Fallstudien',
     },
   },
-  'open-source': {
-    en: {
-      title: 'Open-Source AI Agents & Data Tools | Dr. Franke',
-      description:
-        'Seven open-source repositories behind RetroSpeedLab, a game studio run by AI agents: agent standards, an AI maintainer, A/B statistics and data quality.',
-      name: 'Open source',
-    },
-    de: {
-      title: 'Open Source: KI-Agenten & Daten-Tools | Dr. Franke',
-      description:
-        'Sieben Open-Source-Repositories hinter RetroSpeedLab, einem von KI-Agenten betriebenen Spielestudio: Standards, KI-Maintainer, A/B-Tests und Datenqualität.',
-      name: 'Open Source',
-    },
-  },
   imprint: {
     en: {
       title: 'Imprint & Privacy | Dr. Franke Datenwissenschaften',
@@ -132,7 +118,6 @@ const pageTypes: Partial<Record<PageKey, string>> = {
   contact: 'ContactPage',
   work: 'CollectionPage',
   'case-study': 'CollectionPage',
-  'open-source': 'CollectionPage',
 }
 
 const ogLocales: Record<Locale, string> = { en: 'en_GB', de: 'de_DE' }
@@ -151,7 +136,7 @@ const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c')
 
 // Collection markup lives with its lazy-loaded page, so its content stays out of the home bundle.
 export function useCollectionSchema(
-  page: 'work' | 'case-study' | 'open-source',
+  page: 'work' | 'case-study',
   items: (url: string, locale: Locale) => object[],
 ) {
   const { locale } = useLocale()
@@ -316,7 +301,7 @@ function structuredData(page: PageKey, locale: Locale) {
     })
   }
 
-  if (page === 'work' || page === 'case-study' || page === 'open-source') {
+  if (page === 'work' || page === 'case-study') {
     webPage.mainEntity = { '@id': `${url}#items` }
   }
 

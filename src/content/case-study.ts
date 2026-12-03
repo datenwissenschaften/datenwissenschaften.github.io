@@ -32,7 +32,7 @@ export const screenshots = {
 
 type Screenshot = keyof typeof screenshots
 
-// The repositories the agents run on; their cards on the open-source page are the link targets.
+// The repository each agent runs on, in the order of the agent sections.
 export const agentRepositories = ['repo-steward', 'ops-gate', 'experimentation-toolkit', 'agentic-data-analyst'] as const
 
 type AgentRepository = (typeof agentRepositories)[number]
@@ -95,7 +95,7 @@ const en = {
     eyebrow: 'What the agents do',
     heading: ['Four agents.', 'One job each, hard limits.'],
     copy: 'Every agent runs on an open-source part that other teams can use on their own repositories, servers and data.',
-    more: 'On the open-source page',
+    source: 'Open source:',
     items: {
       'repo-steward': {
         group: 'repo-steward · kanso-runner',
@@ -268,7 +268,7 @@ const de: typeof en = {
     eyebrow: 'Was die Agenten tun',
     heading: ['Vier Agenten.', 'Je eine Aufgabe, feste Grenzen.'],
     copy: 'Jeder Agent läuft auf einem Open-Source-Baustein, den andere Teams für eigene Repositories, Server und Daten nutzen können.',
-    more: 'Auf der Open-Source-Seite',
+    source: 'Open Source:',
     items: {
       'repo-steward': {
         group: 'repo-steward · kanso-runner',

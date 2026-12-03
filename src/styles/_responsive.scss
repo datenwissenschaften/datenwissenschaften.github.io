@@ -154,16 +154,6 @@
     order: -1;
   }
 
-  .is-featured .oss-body {
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding: 34px;
-  }
-
-  .is-featured .oss-value {
-    margin-bottom: 22px;
-  }
-
   .site-footer {
     grid-template-columns: 1.5fr 1fr 1fr;
   }
@@ -358,7 +348,8 @@
   .case-gallery,
   .case-system-section,
   .case-evidence,
-  .oss-section {
+  .oss-section,
+  .oss-pieces-section {
     padding-block: 90px;
   }
 
@@ -375,9 +366,18 @@
     grid-template-columns: 1fr;
   }
 
-  .oss-body,
-  .is-featured .oss-body {
+  .oss-body {
     padding: 26px 22px;
+  }
+
+  .oss-pieces > li {
+    grid-template-columns: 96px 1fr;
+    gap: 12px 18px;
+    align-items: start;
+  }
+
+  .oss-pieces .oss-links {
+    grid-column: 2;
   }
 
   .case-gallery-grid {

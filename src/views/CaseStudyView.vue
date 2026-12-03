@@ -1,24 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import ArrowIcon from '../components/ArrowIcon.vue'
+import OpenSourcePieces from '../components/OpenSourcePieces.vue'
 import PageIntro from '../components/PageIntro.vue'
 import bookImage from '../assets/img/book.avif'
 import { SITE_URL, useContent, useLocale } from '../i18n'
-import { CALENDLY_URL, SPEEDLAB_URL } from '../content/site'
+import { CALENDLY_URL, GITHUB_URL, SPEEDLAB_URL } from '../content/site'
 import content, { SUITE_DOCS_URL, agentRepositories, screenshots } from '../content/case-study'
 import openSourceContent, { repositories } from '../content/open-source'
 import { PERSON_ID, useCollectionSchema } from '../seo'
 
 const c = useContent(content)
 const openSource = useContent(openSourceContent)
-const { locale, path } = useLocale()
+const { locale } = useLocale()
 const pad = (index: number) => String(index + 1).padStart(2, '0')
 const count = computed(() => new Intl.NumberFormat(locale.value))
-const banner = (name: string) => {
-  const repository = repositories.find((candidate) => candidate.name === name)
-  if (!repository) throw new Error(`No open-source repository named ${name}`)
-  return repository.banner
+const repository = (name: string) => {
+  const found = repositories.find((candidate) => candidate.name === name)
+  if (!found) throw new Error(`No open-source repository named ${name}`)
+  return found
 }
 // Screenshots are captured at this size; the banners are 1280 × 512.
 const SCREENSHOT = { width: 1600, height: 1000 }
@@ -34,13 +33,15 @@ useCollectionSchema('case-study', (url) => [
     description: c.value.problem.lead,
     sameAs: SPEEDLAB_URL,
   },
-  ...agentRepositories.map((name) => ({
+  ...repositories.map(({ name, banner }) => ({
     '@type': 'SoftwareSourceCode',
-    '@id': `${SITE_URL}${path('open-source', name)}`,
-    url: `${SITE_URL}${path('open-source', name)}`,
+    '@id': `${url}#${name}`,
+    url: `${url}#${name}`,
     name,
-    description: c.value.agents.items[name].text,
-    codeRepository: `https://github.com/datenwissenschaften/${name}`,
+    description: openSource.value.items[name].line,
+    image: `${SITE_URL}${banner}`,
+    codeRepository: `${GITHUB_URL}/${name}`,
+    license: 'https://opensource.org/licenses/MIT',
   })),
   {
     '@type': 'Book',
@@ -75,8 +76,8 @@ useCollectionSchema('case-study', (url) => [
         <p v-for="(paragraph, index) in c.problem.paragraphs" :key="index">{{ paragraph }}</p>
         <figure class="case-gallery-image case-banner">
           <img
-            :src="banner('retro-speedlab-suite')"
-            :alt="openSource.repos.items['retro-speedlab-suite'].imageAlt"
+            :src="repository('retro-speedlab-suite').banner"
+            :alt="openSource.items['retro-speedlab-suite'].imageAlt"
             width="1280"
             height="512"
             loading="lazy"
@@ -118,13 +119,17 @@ useCollectionSchema('case-study', (url) => [
         <div class="oss-grid">
           <article v-for="name in agentRepositories" :key="name" class="oss-repo">
             <div class="oss-banner">
-              <img :src="banner(name)" :alt="openSource.repos.items[name].imageAlt" width="1280" height="512" loading="lazy" />
+              <img :src="repository(name).banner" :alt="openSource.items[name].imageAlt" width="1280" height="512" loading="lazy" />
             </div>
             <div class="oss-body">
               <span class="oss-group">{{ c.agents.items[name].group }}</span>
               <h3>{{ c.agents.items[name].title }}</h3>
               <p class="case-agent-text">{{ c.agents.items[name].text }}</p>
-              <RouterLink class="text-link" :to="path('open-source', name)">{{ c.agents.more }} <ArrowIcon /></RouterLink>
+              <p class="case-agent-source">
+                {{ c.agents.source }} <strong>{{ name }}</strong> ·
+                <a :href="repository(name).docs" target="_blank" rel="noopener noreferrer">{{ openSource.links.docs }}</a> ·
+                <a :href="`${GITHUB_URL}/${name}`" target="_blank" rel="noopener noreferrer">{{ openSource.links.github }}</a>
+              </p>
             </div>
           </article>
         </div>
@@ -224,6 +229,8 @@ useCollectionSchema('case-study', (url) => [
       </div>
     </section>
 
+    <OpenSourcePieces />
+
     <section class="case-closing">
       <div class="wrap">
         <p class="eyebrow">{{ c.takeaways.eyebrow }}</p>
@@ -240,7 +247,7 @@ useCollectionSchema('case-study', (url) => [
             rel="noopener"
             :aria-label="c.takeaways.bookAria"
           >{{ c.takeaways.book }}</a>
-          <RouterLink class="case-plain-link" :to="path('open-source')">{{ c.takeaways.openSource }}</RouterLink>
+          <a class="case-plain-link" href="#open-source">{{ c.takeaways.openSource }}</a>
         </div>
       </div>
     </section>
