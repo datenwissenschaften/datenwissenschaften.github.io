@@ -1,4 +1,4 @@
-/* Open source */
+/* Open source: the agents' repositories and the list of every piece */
 .oss-section {
   padding-block: 140px;
   background: var(--bg-elevated);
@@ -16,17 +16,12 @@
   flex-direction: column;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  scroll-margin-top: 104px;
   transition: background 0.25s ease;
 }
 
 .oss-repo:hover,
 .oss-repo:focus-within {
   background: var(--surface);
-}
-
-.oss-repo.is-featured {
-  grid-column: 1 / -1;
 }
 
 .oss-banner {
@@ -52,22 +47,12 @@
   padding: 34px;
 }
 
-.oss-detail {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.oss-group,
-.oss-usage strong {
+.oss-group {
+  color: var(--muted);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-}
-
-.oss-group {
-  color: var(--muted);
 }
 
 .oss-body h3 {
@@ -76,35 +61,12 @@
   overflow-wrap: anywhere;
 }
 
-.oss-value {
-  margin-bottom: 22px;
-  font-family: 'Manrope Variable', 'Manrope', sans-serif;
-  font-size: 1.12rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.4;
-  text-align: left;
-}
-
-.oss-detail p {
-  margin-bottom: 18px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.oss-usage strong {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--accent);
-}
-
 .oss-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 26px;
-  margin: auto 0 0;
-  padding: 18px 0 0;
-  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 0;
   list-style: none;
   font-size: 12px;
   font-weight: 700;
@@ -126,22 +88,61 @@
   color: var(--accent);
 }
 
-.is-featured .oss-body {
+.case-agent-source {
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+.case-agent-source strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.case-agent-source a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.oss-pieces-section {
+  padding-block: 140px;
+  scroll-margin-top: 84px;
+}
+
+.oss-pieces {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.oss-pieces > li {
   display: grid;
-  grid-template-columns: 0.85fr 1fr;
-  gap: 60px;
-  padding: 44px;
+  grid-template-columns: 150px 1fr auto;
+  gap: 32px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 104px;
 }
 
-.is-featured .oss-body h3 {
-  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+.oss-pieces img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
 }
 
-.is-featured .oss-value {
-  margin-bottom: 0;
-  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+.oss-pieces h3 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
 }
 
-.is-featured .oss-detail p {
-  font-size: 15px;
+.oss-pieces p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
 }

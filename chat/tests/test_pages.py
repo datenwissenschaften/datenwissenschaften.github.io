@@ -12,11 +12,11 @@ def test_each_language_gets_its_own_pages(tmp_path: Path) -> None:
 
     assert [page.url for page in pages["en"]] == [
         "https://www.datenwissenschaften.com/en/services",
-        "https://www.datenwissenschaften.com/en/open-source",
+        "https://www.datenwissenschaften.com/en/case-study",
     ]
     assert [page.url for page in pages["de"]] == [
         "https://www.datenwissenschaften.com/de/leistungen",
-        "https://www.datenwissenschaften.com/de/open-source",
+        "https://www.datenwissenschaften.com/de/fallstudien",
     ]
 
 

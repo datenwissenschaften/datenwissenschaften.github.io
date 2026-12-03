@@ -23,9 +23,9 @@ PROXY = "testclient"
 NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 SITE = {
     "en/services": ("Services", "Data platforms, applied machine learning and MLOps. Projects start with a free initial call."),
-    "en/open-source": ("Open source", "ops-gate gives agents allowlisted root commands with a human approval."),
+    "en/case-study": ("Case studies", "ops-gate gives agents allowlisted root commands with a human approval."),
     "de/leistungen": ("Leistungen", "Datenplattformen, Machine Learning und MLOps. Projekte beginnen mit einem kostenlosen Erstgespräch."),
-    "de/open-source": ("Open Source", "ops-gate gibt Agenten freigegebene Root-Befehle mit der Freigabe eines Menschen."),
+    "de/fallstudien": ("Fallstudien", "ops-gate gibt Agenten freigegebene Root-Befehle mit der Freigabe eines Menschen."),
 }
 
 

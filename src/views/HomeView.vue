@@ -259,7 +259,7 @@ onBeforeUnmount(() => globalThis.cancelAnimationFrame(animationFrame))
           <h2 id="agents-title">{{ c.agents.title }}</h2>
           <p>{{ c.agents.copy }}</p>
           <div class="project-actions">
-            <RouterLink :to="path('open-source')" class="button button-outline">{{ c.agents.openSource }} <ArrowIcon /></RouterLink>
+            <RouterLink :to="path('case-study', 'open-source')" class="button button-outline">{{ c.agents.openSource }} <ArrowIcon /></RouterLink>
             <a :href="SPEEDLAB_URL" target="_blank" rel="noopener noreferrer" class="text-link">{{ c.agents.visitLab }}</a>
           </div>
         </div>
