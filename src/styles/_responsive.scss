@@ -1,4 +1,5 @@
-@media (max-width: 900px) {
+// Seven nav links and the wordmark need about 1120 px in German; below that the nav folds into the menu.
+@media (max-width: 1140px) {
   .site-header {
     grid-template-columns: 1fr auto;
     padding-inline: 24px;
@@ -49,7 +50,9 @@
     height: 1px;
     background: var(--text);
   }
+}
 
+@media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
     padding-top: 70px;
