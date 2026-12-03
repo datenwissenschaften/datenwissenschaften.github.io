@@ -1,4 +1,5 @@
-@media (max-width: 900px) {
+// Seven nav links and the wordmark need about 1120 px in German; below that the nav folds into the menu.
+@media (max-width: 1140px) {
   .site-header {
     grid-template-columns: 1fr auto;
     padding-inline: 24px;
@@ -49,7 +50,9 @@
     height: 1px;
     background: var(--text);
   }
+}
 
+@media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
     padding-top: 70px;
@@ -66,6 +69,7 @@
 
   .split-heading,
   .approach-grid,
+  .agents-grid,
   .about-profile,
   .contact-grid,
   .case-overview {
@@ -138,8 +142,22 @@
   }
 
   .case-evidence-grid,
-  .case-repo-grid {
+  .case-activity-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .agents-image {
+    order: -1;
+  }
+
+  .is-featured .oss-body {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 34px;
+  }
+
+  .is-featured .oss-value {
+    margin-bottom: 22px;
   }
 
   .site-footer {
@@ -294,6 +312,7 @@
   }
 
   .section,
+  .agents-section,
   .approach-section,
   .process-section,
   .principles-section {
@@ -335,20 +354,27 @@
   .case-gallery,
   .case-system-section,
   .case-evidence,
-  .case-repo-section {
+  .oss-section {
     padding-block: 90px;
   }
 
-  .case-disciplines {
+  .case-activity,
+  .case-control {
     padding-bottom: 90px;
   }
 
-  .case-discipline-grid {
+  .case-control-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .oss-grid {
     grid-template-columns: 1fr;
   }
 
-  .case-discipline-grid article {
-    padding: 28px 22px;
+  .oss-body,
+  .is-featured .oss-body {
+    padding: 26px 22px;
   }
 
   .case-gallery-grid {
@@ -367,12 +393,11 @@
   }
 
   .case-evidence-grid,
-  .case-repo-grid {
+  .case-activity-grid {
     grid-template-columns: 1fr;
   }
 
-  .case-evidence-grid article,
-  .case-repo {
+  .case-evidence-grid article {
     min-height: 240px;
   }
 

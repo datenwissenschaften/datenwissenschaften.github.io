@@ -5,7 +5,8 @@ import ArrowIcon from '../components/ArrowIcon.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import homeContent from '../content/home'
 import dataContent from '../content/data'
-import { CALENDLY_URL } from '../content/site'
+import { CALENDLY_URL, SPEEDLAB_URL } from '../content/site'
+import suiteBanner from '../assets/img/open-source/retro-speedlab-suite.webp'
 import { useContent, useLocale } from '../i18n'
 
 const { locale, path } = useLocale()
@@ -248,6 +249,23 @@ onBeforeUnmount(() => globalThis.cancelAnimationFrame(animationFrame))
       <div class="project-actions">
         <RouterLink :to="path('work')" class="button button-outline">{{ c.work.viewAll }} <ArrowIcon /></RouterLink>
         <RouterLink :to="path('case-study')" class="text-link">{{ c.work.caseStudies }} <ArrowIcon /></RouterLink>
+      </div>
+    </section>
+
+    <section class="agents-section" aria-labelledby="agents-title">
+      <div class="wrap agents-grid">
+        <div class="agents-copy">
+          <p class="eyebrow">{{ c.agents.eyebrow }}</p>
+          <h2 id="agents-title">{{ c.agents.title }}</h2>
+          <p>{{ c.agents.copy }}</p>
+          <div class="project-actions">
+            <RouterLink :to="path('open-source')" class="button button-outline">{{ c.agents.openSource }} <ArrowIcon /></RouterLink>
+            <a :href="SPEEDLAB_URL" target="_blank" rel="noopener noreferrer" class="text-link">{{ c.agents.visitLab }}</a>
+          </div>
+        </div>
+        <div class="agents-image">
+          <img :src="suiteBanner" :alt="c.agents.imageAlt" width="1280" height="512" loading="lazy" decoding="async" />
+        </div>
       </div>
     </section>
 

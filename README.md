@@ -34,7 +34,7 @@ npm run check:seo
 as `/blog/<slug>/<file>`. Headings start at `##`, since the title is the page's H1. The build renders the Markdown
 (raw HTML off), prerenders the index and every post with `BlogPosting` JSON-LD, adds them to the sitemap and writes
 `/blog/rss.xml`. Without a post there is no blog page, nav link or feed. Approved articles arrive as commits from the
-Retro Speedlab backend after the owner's approval in Discord.
+RetroSpeedLab backend once the owner approves them.
 
 ## SEO audits
 
@@ -61,6 +61,22 @@ audit the live site.
 Narrower commands such as `/seo technical`, `/seo content`, `/seo schema`, `/seo geo` and
 `/seo page <url>` cover single areas. After a deploy, `/seo drift baseline <url>` records the
 current state and `/seo drift compare <url>` reports regressions against it.
+
+## Ask me anything
+
+`chat/` is the service behind the site's chat window, the Dokku app `datenwissenschaften-ask` at
+ask.datenwissenschaften.com. It answers questions about the services and the open source from the site's own pages
+with [agentic-data-analyst](https://pypi.org/project/agentic-data-analyst/) in docs-only mode, in the language of the
+question, and cites the pages it used. Its image builds the site and indexes the English and German pages (DuckDB full-text
+search). An ALTCHA proof of work, rate limits per visitor and network, a burst cap and a daily budget guard every question.
+
+```bash
+cd chat
+uv run --locked ruff check && uv run --locked ruff format --check && uv run --locked pyright && uv run --locked pytest -q
+```
+
+It needs `ASK_ANTHROPIC_API_KEY`, `ASK_ALTCHA_KEY` and `TRUSTED_PROXY_IPS` (the reverse proxy's addresses) in its
+environment; everything else is a constant in `chat/src/ask/`.
 
 ## Deployment
 

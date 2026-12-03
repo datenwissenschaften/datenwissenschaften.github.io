@@ -4,3 +4,7 @@ dist
 .github
 .idea
 .claude
+chat/.venv
+**/__pycache__
+chat/.pytest_cache
+chat/.ruff_cache

@@ -9,6 +9,7 @@ import { BLOG_PATH, blogUrl, FEED_PATH, postPath } from './src/blog'
 import { locales, pageAlternates, pages, pageUrl, SITE_URL, type PageKey } from './src/i18n'
 
 const BLOG_MODULE = 'virtual:blog'
+const ALTCHA_WIDGET = 'altcha-widget'
 const RESOLVED_BLOG_MODULE = `\0${BLOG_MODULE}`
 const pageKeys = Object.keys(pages) as PageKey[]
 const posts = loadPosts()
@@ -44,7 +45,7 @@ ${[...urls, ...blogUrls].join('\n')}
 }
 
 export default defineConfig({
-  plugins: [vue(), blog()],
+  plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === ALTCHA_WIDGET } } }), blog()],
   define: { __BLOG_LIVE__: JSON.stringify(posts.length > 0) },
   server: {
     watch: {

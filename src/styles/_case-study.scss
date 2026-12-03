@@ -407,91 +407,6 @@
   font-size: 14px;
 }
 
-.case-repo-section {
-  padding-block: 140px;
-  background: var(--bg-elevated);
-}
-
-.case-repo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-}
-
-.case-repo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 300px;
-  padding: 34px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  transition: background 0.25s ease;
-}
-
-.case-repo:hover,
-.case-repo:focus-within {
-  background: var(--surface);
-}
-
-.case-repo-group {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.case-repo.is-speedlab .case-repo-group {
-  position: relative;
-  z-index: 2;
-  align-self: flex-start;
-  color: var(--accent);
-}
-
-.case-repo.is-speedlab .case-repo-group:hover {
-  text-decoration: underline;
-}
-
-.case-repo h3 {
-  margin: 45px 0 15px;
-  font-size: 1.35rem;
-  overflow-wrap: anywhere;
-}
-
-/* Stretch the repository link across the whole card. */
-.case-repo h3 a::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
-.case-repo h3 span {
-  color: var(--accent);
-  font-size: 0.8em;
-}
-
-.case-repo p {
-  margin-bottom: 30px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.case-repo-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
 .case-closing {
   color: var(--on-accent);
   background: var(--accent);
@@ -532,60 +447,92 @@
   font-weight: 700;
 }
 
-.case-disciplines {
+.case-activity,
+.case-control {
   padding-bottom: 140px;
 }
 
-.case-discipline-grid {
+.case-activity-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
 }
 
-.case-discipline-grid article {
-  padding: 40px;
+.case-activity-grid div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 30px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
-.case-discipline-grid article > span {
+.case-activity-grid dd {
+  margin: 0;
   color: var(--accent);
-  font-size: 12px;
+  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
-.case-discipline-grid h3 {
-  margin: 30px 0 15px;
-  font-size: 1.6rem;
+.case-activity-grid dt {
+  color: var(--muted);
+  font-size: 14px;
 }
 
-.case-discipline-grid ul {
-  margin: 0 0 28px;
+.case-banner {
+  margin: 40px 0 0;
+}
+
+.case-agent-text {
+  flex: 1;
+}
+
+.case-control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.case-control-grid figure {
+  margin: 0;
+}
+
+.case-points {
+  margin: 0;
   padding: 0;
   border-top: 1px solid var(--line);
   list-style: none;
 }
 
-.case-discipline-grid li {
-  padding: 14px 0;
+.case-points li {
+  padding: 18px 0;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
-.case-discipline-grid li strong {
+.case-points li strong {
   color: var(--text);
   font-weight: 600;
 }
 
-.case-discipline-lead {
-  margin-bottom: 26px;
+.case-takeaways {
+  max-width: 760px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--on-accent) 30%, transparent);
+  list-style: none;
 }
 
-.case-discipline-value {
-  margin-bottom: 0;
-  font-size: 14px;
+.case-takeaways li {
+  padding: 14px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--on-accent) 30%, transparent);
+  font-size: 16px;
 }

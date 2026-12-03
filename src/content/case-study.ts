@@ -1,67 +1,210 @@
 import type { Localized } from '../i18n'
 
+// RetroSpeedLab's activity: counts of work done, never costs. Each number was read once from a public source.
+// api.retrospeedlab.com/games: games in the collection (2026-12-03).
+const GAMES = 24
+// api.retrospeedlab.com/games: games whose AI run clears every level (2026-12-03).
+const GAMES_FINISHED = 23
+// api.retrospeedlab.com/lakehouse/insights: hours_searched summed over all games (2026-12-03).
+const SEARCH_HOURS = 8453
+// api.retrospeedlab.com/tech-stack: maintainer.runs (2026-12-03).
+const MAINTAINER_RUNS = 205
+// api.retrospeedlab.com/tech-stack: maintainer.pull_requests, opened by the maintainer (2026-12-03).
+const MAINTAINER_PULL_REQUESTS = 100
+// api.retrospeedlab.com/tech-stack: maintainer.resolved_issues (2026-12-03).
+const MAINTAINER_RESOLVED_ISSUES = 126
+// api.retrospeedlab.com/tech-stack: lab.lab_runs since the lab started on 2026-11-14 (2026-12-03).
+const LAB_RUNS = 33
+// api.retrospeedlab.com/lakehouse/experiments: lab changes measured as A/B experiments (2026-12-03).
+const LAB_EXPERIMENTS = 16
+// GitHub API, datenwissenschaften/retro-speedlab-suite: pull requests merged since it went public on 2026-12-02 (2026-12-03).
+const MERGED_PULL_REQUESTS = 7
+
+export const STEWARD_URL = 'https://steward.retrospeedlab.com'
+export const SUITE_DOCS_URL = 'https://docs.retrospeedlab.com/'
+
+// Screenshots of the running product, captured at 1600 × 1000 and served from public/case-study/.
+export const screenshots = {
+  console: '/case-study/approval-console.webp',
+  pullRequest: '/case-study/maintainer-pull-request.webp',
+  experiments: '/case-study/lab-experiments.webp',
+  ask: '/case-study/ask-me-anything.webp',
+} as const
+
+type Screenshot = keyof typeof screenshots
+
+// The repositories the agents run on; their cards on the open-source page are the link targets.
+export const agentRepositories = ['repo-steward', 'ops-gate', 'experimentation-toolkit', 'agentic-data-analyst'] as const
+
+type AgentRepository = (typeof agentRepositories)[number]
+
+interface AgentCopy {
+  group: string
+  title: string
+  text: string
+}
+
+interface ScreenshotCopy {
+  key: Exclude<Screenshot, 'console'>
+  label: string
+  alt: string
+  caption: string
+}
+
 const en = {
   intro: {
-    title: 'Open-source data',
-    accent: '& AI case studies',
-    copy: 'Six open-source repositories, a book and one live AI research lab—inspectable evidence of how I approach data engineering, machine learning, delivery and operations.',
+    title: 'AI agents running a product:',
+    accent: 'RetroSpeedLab',
+    copy: 'A case study in letting AI agents build, operate and improve a live product while one person keeps the decisions. Every part is open source, so each claim on this page can be checked.',
   },
-  repos: {
-    eyebrow: 'Open-source repositories',
-    heading: ['Client work stays private.', 'This code does not.'],
-    copy: 'Focused libraries drawn from recurring client problems—guarded analytics agents, data quality, experimentation and automotive measurement data—alongside Knotbase, the chatbot on this site, and the engine behind Retro Speedlab.',
-    speedlabLink: 'Retro Speedlab · see below ↓',
-    allRepos: 'View all repositories on GitHub ↗',
+  problem: {
+    factsEyebrow: 'At a glance',
+    facts: [
+      { term: 'Product', value: 'RetroSpeedLab' },
+      { term: 'What it is', value: 'An AI that builds its own 8-bit games and speedruns them live' },
+      { term: 'Agents', value: 'Maintainer · Server actions · Experiment lab · Ask me anything' },
+      { term: 'The human', value: 'One owner, deciding in an approval console' },
+    ],
+    statusTerm: 'Status',
+    statusValue: 'Live on Twitch, running unattended',
+    eyebrow: 'The problem',
+    heading: 'One person, a whole product, around the clock.',
+    lead: 'RetroSpeedLab is an AI that builds its own 8-bit games and speedruns them live, with a website, a stream, a data platform and two servers behind them. Run by hand, that is the work of a small team.',
+    paragraphs: [
+      'Errors arrive at night, disks fill up, games need new versions, and every change to the speedrun search has to be measured before anyone can say it helped. A single owner cannot watch all of it. Handing agents a root shell and the main branch is no answer either.',
+      'The question behind this case study is the one many companies ask now: how much of the daily engineering and operations work can AI agents carry, and how does a human stay in control of what they change?',
+    ],
+    visit: 'Visit RetroSpeedLab ↗',
+    docs: 'Read its documentation ↗',
+  },
+  activity: {
+    eyebrow: 'Activity',
+    heading: ['Counted in public,', 'not estimated.'],
+    copy: 'Each number comes from RetroSpeedLab’s public API, read on 3 December 2026. They count work done, not money spent.',
+    items: [
+      { value: GAMES, label: 'original 8-bit games, written by AI agents' },
+      { value: GAMES_FINISHED, label: 'games the AI speedruns from the first level to the last' },
+      { value: SEARCH_HOURS, label: 'hours of speedrun search, summed over all games' },
+      { value: MAINTAINER_RUNS, label: 'maintainer sessions' },
+      { value: MAINTAINER_PULL_REQUESTS, label: 'pull requests opened by the maintainer' },
+      { value: MAINTAINER_RESOLVED_ISSUES, label: 'issues resolved by the maintainer' },
+      { value: LAB_RUNS, label: 'experiment lab runs on stalled games' },
+      { value: LAB_EXPERIMENTS, label: 'lab changes measured as A/B experiments' },
+    ],
+  },
+  agents: {
+    eyebrow: 'What the agents do',
+    heading: ['Four agents.', 'One job each, hard limits.'],
+    copy: 'Every agent runs on an open-source part that other teams can use on their own repositories, servers and data.',
+    more: 'On the open-source page',
+    items: {
+      'repo-steward': {
+        group: 'repo-steward · kanso-runner',
+        title: 'The maintainer',
+        text: 'Works error alerts, the owner’s requests and the implementation plans, one step per session. Claude writes, Codex reviews the exact commit, every check runs, and the change goes up as a pull request that merges only when CI is green. kanso-runner picks the next plan step and keeps each change small and test-first.',
+      },
+      'ops-gate': {
+        group: 'ops-gate',
+        title: 'Server actions',
+        text: 'The maintainer never gets a shell. It runs allowlisted commands through the gate: reads at once, repairs within a rate limit, and destructive steps only after the owner approves them with a signed, single-use approval.',
+      },
+      'experimentation-toolkit': {
+        group: 'experimentation-toolkit',
+        title: 'The experiment lab',
+        text: 'When the speedrun search stalls on a game, a lab session proposes a change to how the AI plays it. The change ships as a pull request, and the data platform measures it as an A/B experiment, with sample-ratio checks and corrected p-values, before anyone calls it an improvement.',
+      },
+      'agentic-data-analyst': {
+        group: 'agentic-data-analyst',
+        title: 'Ask me anything',
+        text: 'Visitors ask about records, games and how the studio works. Claude writes read-only SQL, a second agent reviews it, the docs search cites its pages, and guards cap what every answer may cost. The chat on this website runs on the same library.',
+      },
+    } satisfies Record<AgentRepository, AgentCopy>,
+  },
+  control: {
+    eyebrow: 'How the owner stays in control',
+    heading: ['Agents propose.', 'The owner decides.'],
+    copy: `The owner works from one approval console at steward.retrospeedlab.com. Every change to the product goes through a pull request and CI: ${MERGED_PULL_REQUESTS} pull requests merged that way on the first day after the repository went public on 2 December 2026, according to GitHub.`,
+    points: [
+      { name: 'Pull requests.', text: 'Every change, by an agent or by the owner, is a pull request with tests. It merges only when CI passes and the reviewer approved its exact commit.' },
+      { name: 'Approvals.', text: 'Destructive server actions, and changes to the deployment, the CI or the maintainer itself, wait for the owner in the console.' },
+      { name: 'Limits.', text: 'The gate’s allowlist, rate limits on every server command and a daily budget on every public answer decide what an agent can do, whatever the model says.' },
+    ],
+    console: 'Open the approval console ↗',
+    screenshot: {
+      alt: 'The RetroSpeedLab approval console at steward.retrospeedlab.com with a proposed server action and its Approve and Deny buttons',
+    },
+  },
+  flow: {
+    eyebrow: 'From an alert to a release',
+    heading: ['Every change', 'takes the same road.'],
+    copy: 'Whether it starts as an error alert, a plan step or the owner’s request, a change is written, reviewed, gated and shipped the same way. Nothing reaches production around CI.',
+    ariaLabel: 'How a change reaches RetroSpeedLab: signal, write, review, gate and ship',
+    head: 'RetroSpeedLab / change flow',
+    operational: 'Running',
+    stages: [
+      { title: 'Signal', tools: 'Bugsink · plans · owner', result: 'Task picked' },
+      { title: 'Write', tools: 'Claude Code · Kanso', result: 'Commit tested' },
+      { title: 'Review', tools: 'Codex on the exact commit', result: 'Commit approved' },
+      { title: 'Gate', tools: 'CI · approval console', result: '' },
+      { title: 'Ship', tools: 'Dokku autodeploy', result: 'Live in minutes' },
+    ],
+    gateAria: 'Gate: a change ships only when CI passes and, where needed, the owner approved it',
+    gatePass: 'green → merge',
+    gateFail: 'red ↺ back to the agent',
+    foot: ['Self-hosted on Dokku', 'Every change a pull request', 'One human in the loop'],
+  },
+  gallery: {
+    eyebrow: 'Inside the product',
+    heading: ['Screens from', 'the running product.'],
+    copy: 'What the agents leave behind is ordinary engineering evidence: pull requests, experiment reports and answers with their sources.',
     items: [
       {
-        name: 'agentic-data-analyst',
-        group: 'Analytics agents',
-        speedlab: false,
-        description: 'Chat with your data: Claude writes read-only DuckDB SQL, a second agent reviews it, and deterministic guardrails and cost budgets bound every query — answers, tables and charts in Chainlit.',
-        stack: ['Python', 'Claude', 'DuckDB'],
-        license: 'MIT',
+        key: 'pullRequest',
+        label: '01 / Pull request',
+        alt: 'A merged pull request by the RetroSpeedLab maintainer from its own branch, showing the test it added for the fix',
+        caption: 'A maintainer pull request: the fix, its test and the CI checks that let it merge.',
       },
       {
-        name: 'spark-data-quality',
-        group: 'Data quality',
-        speedlab: false,
-        description: 'Typed, Spark-native data-quality validation and profiling that combines compatible checks into a single aggregation pass.',
-        stack: ['Python', 'PySpark', 'Pydantic'],
-        license: 'MIT',
+        key: 'experiments',
+        label: '02 / Experiments',
+        alt: 'A RetroSpeedLab lab run: which agent worked when, and the experiment comparing the searched hours before and after its change',
+        caption: 'Every lab change is an A/B experiment; the verdict waits until there is enough data.',
       },
       {
-        name: 'experimentation-toolkit',
-        group: 'Statistics',
-        speedlab: false,
-        description: 'A typed library for A/B experiments covering inference, sample-ratio-mismatch diagnostics, power analysis and multiple-testing correction.',
-        stack: ['Python', 'SciPy', 'Pydantic'],
-        license: 'MIT',
+        key: 'ask',
+        label: '03 / Ask me anything',
+        alt: 'Ask me anything on RetroSpeedLab answering a visitor’s question, with the SQL it ran and the rows it read',
+        caption: 'Answers show the reviewed SQL or the pages they come from, so a visitor can check them.',
       },
-      {
-        name: 'spark-asammdf',
-        group: 'Automotive data',
-        speedlab: false,
-        description: 'An Apache Spark DataSource V2 connector for distributed analysis of ASAM MDF4 vehicle measurement data, with filter pushdown into the file.',
-        stack: ['Scala', 'Apache Spark', 'Python'],
-        license: 'MIT',
-      },
-      {
-        name: 'retro-speedlab-core',
-        group: 'Retro Speedlab',
-        speedlab: true,
-        description: 'The engine behind the lab: Go-Explore and tree search over emulator save states, guided by a PPO policy and a route map read from a TAS video, with every run verified frame-exact from power-on.',
-        stack: ['Python', 'stable-retro', 'Stable-Baselines3'],
-        license: 'GPL-3.0',
-      },
-      {
-        name: 'knotbase',
-        group: 'Website chatbot',
-        speedlab: false,
-        description: 'A self-hosted RAG chatbot for a website, and the assistant on this one: it crawls the site into Markdown and answers visitors from it with BM25 retrieval and any OpenAI-compatible model, in an embeddable widget or on WhatsApp.',
-        stack: ['Python', 'FastAPI', 'React'],
-        license: 'MIT',
-      },
+    ] satisfies ScreenshotCopy[],
+  },
+  stack: {
+    eyebrow: 'The stack',
+    heading: ['Self-hosted open source,', 'two servers.'],
+    copy: 'RetroSpeedLab runs on a web server and a GPU desktop from 2017. Everything in its repository is MIT licensed.',
+    items: [
+      { title: 'Agents', text: 'Claude and Codex under Kanso’s engineering standards, with repo-steward, kanso-runner and ops-gate around them.' },
+      { title: 'Product', text: 'Python and FastAPI on PostgreSQL, a Vue website and stream overlay, and 24 games on a Pyxel 8-bit console.' },
+      { title: 'Speedrun AI', text: 'A search over save states guided by a PPO policy on PyTorch and Stable-Baselines3; every run is verified by replaying it.' },
+      { title: 'Data', text: 'Kafka, Spark and Delta Lake, scheduled by Airflow; spark-data-quality gates every write and experimentation-toolkit judges every test.' },
+      { title: 'Operations', text: 'Docker and Dokku, Bugsink, Uptime Kuma, Grafana and OpenTelemetry traces, Vaultwarden for secrets and restore-tested backups.' },
+      { title: 'Answers', text: 'agentic-data-analyst on Claude Haiku over DuckDB, with a full-text search over the docs and a daily budget.' },
     ],
+  },
+  takeaways: {
+    eyebrow: 'What your company can take from it',
+    heading: 'Start with one agent.',
+    accent: 'Keep every decision.',
+    copy: 'None of this needs a game studio. The same parts fit any team that wants agents to carry real engineering and operations work:',
+    items: [
+      'An AI maintainer for one repository, working your error alerts and backlog through reviewed pull requests.',
+      'Production access for agents through an allowlist, with your approval for anything destructive.',
+      'Experiments your team can trust, with the statistics checked before a winner ships.',
+      'A self-service assistant over your data and documentation that cites its sources and stays within a budget.',
+    ],
+    openSource: 'See the open-source parts',
+    book: 'Book a call ↗',
+    bookAria: 'Book a call about AI agents for your product (opens Calendly in a new tab)',
   },
   book: {
     id: 'book',
@@ -77,181 +220,162 @@ const en = {
     buyNow: 'Buy now',
     addToCart: 'Add to cart',
   },
-  overview: {
-    factsEyebrow: 'At a glance',
-    facts: [
-      { term: 'Project', value: 'Retro Speedlab' },
-      { term: 'Type', value: 'Independent research lab' },
-      { term: 'Focus', value: 'AI speedrunning, verified frame-exact' },
-      { term: 'Disciplines', value: 'Search and reinforcement learning · Agentic engineering' },
-    ],
-    statusTerm: 'Status',
-    statusValue: 'Live on Twitch, around the clock',
-    eyebrow: 'Why it exists',
-    heading: 'Useful evidence, without breaking trust.',
-    lead: 'Much of my commercial work sits inside client environments and is protected by non-disclosure agreements. Retro Speedlab offers a modest, transparent alternative: a real system that can be inspected, used and challenged in public.',
-    paragraphs: [
-      "The lab asks a focused question: how fast can an AI finish Snake Rattle 'n Roll, warpless, from power-on? Answering it combines two disciplines that organisations increasingly need together. The engine searches over emulator save states in parallel emulators, guided by a PPO policy that learns which buttons work and by a route map read from a reference tool-assisted-speedrun video. A new part of the run counts only once it replays frame-exact from power-on, all on a 2017 desktop with an RTX 2070. When the search gets stuck, a scheduled team of Claude Code agents improves the game package, and a second Claude agent keeps the platform itself running.",
-      'The playful subject keeps the experiment approachable; the engineering behind it is the same I apply to client systems.',
-      "Everything happens in public: the run streams live on Twitch, and every lab report and every record is published on the lab's website.",
-      'It is not intended to stand in for the scale or constraints of an enterprise engagement. It simply makes the working habits visible: narrow the problem, build the whole path, automate repeatable operations, measure what is running and keep ownership of code and data.',
-    ],
-    visitLab: 'Visit the lab ↗',
-    engineersPage: 'Read the page for engineers ↗',
-  },
-  disciplines: {
-    eyebrow: 'Two disciplines, one system',
-    heading: ['A search that learns.', 'Agents that engineer.'],
-    copy: 'Search and reinforcement learning find the fastest run; agentic engineering keeps improving the system around it. The lab practises both in production, under the constraints clients face: limited hardware, unattended operation and the need to verify every result.',
-    valueLabel: 'For clients:',
-    items: [
-      {
-        label: 'retro-speedlab-core',
-        title: 'Search and reinforcement learning',
-        lead: 'Finding the fastest inputs through a NES game from power-on, on a desktop from 2017.',
-        concepts: [
-          { name: 'Game model.', text: 'A small game package reads the emulator RAM and splits the game into states, so the engine knows where each level starts and ends.' },
-          { name: 'Exploration search.', text: 'Go-Explore-style frontier search and a tree search branch from emulator save states in parallel emulators; every level is loaded straight into memory and practised in turns.' },
-          { name: 'Learned guidance.', text: 'A Stable-Baselines3 PPO policy on Gymnasium environments learns on the GPU which buttons work and guides the search.' },
-          { name: 'Learning from video.', text: 'A small CNN reads a reference tool-assisted-speedrun video level by level and turns it into a route map, frames left per map cell, that steers the search and its checkpoints.' },
-          { name: 'Verification first.', text: 'A new part counts only once the movie replays frame-exact from power-on; then every part is trimmed for fewer frames.' },
-        ],
-        value: 'Search, learning and strict verification that optimise a measurable outcome on hardware an organisation already owns, with every experiment tracked in Weights & Biases.',
-      },
-      {
-        label: 'Claude Code · Agent SDK',
-        title: 'Agentic engineering',
-        lead: 'Turning Claude into a dependable, unattended engineering process, with evaluation and observability built in.',
-        concepts: [
-          { name: 'Multi-agent lab runs.', text: 'When the search is stuck, a scheduled Claude Code lead agent delegates to subagents that probe the game, research, build and verify, and improves the game package: states, rewards and RAM memory.' },
-          { name: 'Hard gates.', text: 'A change ships only when its tests pass and the current movie still replays from power-on.' },
-          { name: 'Observability.', text: 'Every lab run is traced in Langfuse via OpenTelemetry: a session per run, a trace per round, subagents nested.' },
-          { name: 'Evaluation.', text: 'Each run is scored on whether the search progressed afterwards, and a critic reviews the lab reports and writes lessons for the next run.' },
-          { name: 'Autonomous maintenance.', text: 'A second agent, built with the Claude Agent SDK, runs every six hours: it reads Bugsink errors, lab reports and the live run, fixes the most important problem with a test, merges and deploys or opens a pull request.' },
-        ],
-        value: 'Agents that act on real systems within defined boundaries, measured on outcomes, with a trace and an audit trail for every change they make.',
-      },
-    ],
-  },
-  gallery: {
-    eyebrow: 'Inside the product',
-    heading: ['Designed to be used,', 'not merely demonstrated.'],
-    copy: 'The website is fed by the run itself: the live stream, the lab reports and the method behind them. These are live views of the lab rather than presentation mock-ups.',
-    lab: {
-      alt: 'Retro Speedlab lab page showing what the team of Claude agents did and how often the search moved on',
-      label: '01 / The lab',
-      caption: 'The lab page reports what the Claude agents did: lab runs, shipped changes, subagent tasks and how often the search moved on afterwards.',
-    },
-    method: {
-      alt: 'Retro Speedlab How it works page explaining in five steps how the AI speedruns',
-      label: '02 / Open method',
-      caption: 'Five steps explain how the search explores, the policy learns, the lab proposes, the verifier gates and the proven run ships.',
-    },
-  },
-  system: {
-    eyebrow: 'End-to-end system',
-    heading: ['From game memory', 'to a proven run.'],
-    copy: 'Each stage is connected, automated and independently inspectable. Flyte workflows run the speedrun and the lab unattended, on portable, open components rather than unnecessary platform dependency.',
-    ariaLabel: 'Retro Speedlab loop from game memory to a proven, published run',
-    head: 'Retro Speedlab / speedrun loop',
-    operational: 'Operational',
-    stages: [
-      { title: 'Explore', tools: 'stable-retro · save states · Go-Explore', result: 'Frontier grown' },
-      { title: 'Guide', tools: 'PPO · TAS route map · RTX 2070', result: 'Search steered' },
-      { title: 'Verify', tools: 'Frame-exact replay from power-on', result: 'Run proven' },
-      { title: 'Improve', tools: 'Claude Code · Langfuse · Dokku', result: '' },
-      { title: 'Publish', tools: 'FastAPI · PostgreSQL · Twitch', result: 'Live in public' },
-    ],
-    gateAria: 'Quality gate: changes deploy only when tests pass and the run still replays',
-    gatePass: 'pass → deploy',
-    gateFail: 'fail ↺ reject',
-    foot: ['Self-hosted on Dokku', 'Unattended around the clock', 'Every agent run traced'],
-  },
-  evidence: {
-    eyebrow: 'What it demonstrates',
-    heading: ['Small enough to inspect.', 'Complete enough to be useful.'],
-    copy: 'The value of this case study is not a polished concept deck. It is the connection between a research question, search and learning, autonomous agents and day-to-day operation.',
-    items: [
-      { title: 'Research framing', text: 'One narrow question, answered in public: how fast an AI finishes a NES game from power-on on a 2017 desktop.' },
-      { title: 'Measurable outcomes', text: 'Every release is tracked in Weights & Biases—levels beaten, frames saved, hours since progress—and every lab run is scored on whether the search moved on.' },
-      { title: 'Governed autonomy', text: 'Agents work unattended behind explicit gates: tests must pass, the movie must still replay from power-on, and every run leaves a trace and a report.' },
-      { title: 'Full-stack delivery', text: 'A Vue 3 website and stream overlay on FastAPI and PostgreSQL, Twitch chat commands with “Ask the AI”, and a Discord bot that posts records and lab runs.' },
-      { title: 'Operational discipline', text: 'Docker and Dokku on a Hetzner server and a home server, self-hosted Bugsink and Umami, and ruff and pyright strict in CI.' },
-      { title: 'Pragmatic AI', text: 'Claude writes the stream commentary and lab report cards; every input in the run comes from search and a learned policy, proven by replay.' },
-    ],
-  },
-  closing: {
-    eyebrow: 'Explore the evidence',
-    heading: 'See the system,',
-    accent: 'not just the summary.',
-    copy: 'The page for engineers lists each component, from the desktop at home to the website, and how well the agents work, measured over every lab run.',
-    engineersPage: 'Open the page for engineers ↗',
-    engine: 'View the engine on GitHub ↗',
-  },
 }
 
 const de: typeof en = {
   intro: {
-    title: 'Öffentliche Fallstudien',
-    accent: 'zu Daten & KI',
-    copy: 'Sechs Open-Source-Repositories, ein Buch und ein laufendes KI-Forschungslabor – nachprüfbare Belege dafür, wie ich Data Engineering, Machine Learning, Umsetzung und Betrieb angehe.',
+    title: 'KI-Agenten, die ein Produkt betreiben:',
+    accent: 'RetroSpeedLab',
+    copy: 'Eine Fallstudie darüber, wie KI-Agenten ein laufendes Produkt bauen, betreiben und verbessern, während ein Mensch die Entscheidungen behält. Jeder Teil ist Open Source, jede Aussage auf dieser Seite lässt sich prüfen.',
   },
-  repos: {
-    eyebrow: 'Open-Source-Repositories',
-    heading: ['Kundenprojekte bleiben vertraulich.', 'Dieser Code nicht.'],
-    copy: 'Fokussierte Bibliotheken, entstanden aus wiederkehrenden Problemen in Kundenprojekten – abgesicherte Analytics-Agenten, Datenqualität, Experimente und Messdaten aus der Fahrzeugentwicklung –, dazu Knotbase, der Chatbot dieser Website, und die Engine hinter Retro Speedlab.',
-    speedlabLink: 'Retro Speedlab · siehe unten ↓',
-    allRepos: 'Alle Repositories auf GitHub ansehen ↗',
+  problem: {
+    factsEyebrow: 'Auf einen Blick',
+    facts: [
+      { term: 'Produkt', value: 'RetroSpeedLab' },
+      { term: 'Was es ist', value: 'Eine KI, die eigene 8-Bit-Spiele baut und sie live speedrunt' },
+      { term: 'Agenten', value: 'Maintainer · Serveraktionen · Experimentlabor · Ask me anything' },
+      { term: 'Der Mensch', value: 'Ein Inhaber, der in einer Freigabekonsole entscheidet' },
+    ],
+    statusTerm: 'Status',
+    statusValue: 'Live auf Twitch, unbeaufsichtigt in Betrieb',
+    eyebrow: 'Das Problem',
+    heading: 'Ein Mensch, ein ganzes Produkt, rund um die Uhr.',
+    lead: 'RetroSpeedLab ist eine KI, die eigene 8-Bit-Spiele baut und sie live speedrunt, mit Website, Stream, Datenplattform und zwei Servern dahinter. Von Hand betrieben ist das die Arbeit eines kleinen Teams.',
+    paragraphs: [
+      'Fehler kommen nachts, Festplatten laufen voll, Spiele brauchen neue Versionen, und jede Änderung an der Speedrun-Suche muss gemessen werden, bevor jemand sagen kann, dass sie geholfen hat. Ein einzelner Inhaber kann das nicht alles im Blick behalten. Agenten eine Root-Shell und den Main-Branch zu geben, ist aber auch keine Antwort.',
+      'Hinter dieser Fallstudie steht die Frage, die sich viele Unternehmen jetzt stellen: Wie viel der täglichen Entwicklungs- und Betriebsarbeit können KI-Agenten tragen, und wie behält ein Mensch die Kontrolle über das, was sie ändern?',
+    ],
+    visit: 'RetroSpeedLab besuchen ↗',
+    docs: 'Zur Dokumentation ↗',
+  },
+  activity: {
+    eyebrow: 'Aktivität',
+    heading: ['Öffentlich gezählt,', 'nicht geschätzt.'],
+    copy: 'Jede Zahl stammt aus der öffentlichen API von RetroSpeedLab, abgerufen am 3. Dezember 2026. Sie zählen geleistete Arbeit, kein ausgegebenes Geld.',
+    items: [
+      { value: GAMES, label: 'eigene 8-Bit-Spiele, geschrieben von KI-Agenten' },
+      { value: GAMES_FINISHED, label: 'Spiele, die die KI vom ersten bis zum letzten Level speedrunt' },
+      { value: SEARCH_HOURS, label: 'Stunden Speedrun-Suche, summiert über alle Spiele' },
+      { value: MAINTAINER_RUNS, label: 'Sitzungen des Maintainers' },
+      { value: MAINTAINER_PULL_REQUESTS, label: 'Pull Requests, eröffnet vom Maintainer' },
+      { value: MAINTAINER_RESOLVED_ISSUES, label: 'Issues, gelöst vom Maintainer' },
+      { value: LAB_RUNS, label: 'Läufe des Experimentlabors bei festgefahrenen Spielen' },
+      { value: LAB_EXPERIMENTS, label: 'Änderungen des Labors, gemessen als A/B-Experimente' },
+    ],
+  },
+  agents: {
+    eyebrow: 'Was die Agenten tun',
+    heading: ['Vier Agenten.', 'Je eine Aufgabe, feste Grenzen.'],
+    copy: 'Jeder Agent läuft auf einem Open-Source-Baustein, den andere Teams für eigene Repositories, Server und Daten nutzen können.',
+    more: 'Auf der Open-Source-Seite',
+    items: {
+      'repo-steward': {
+        group: 'repo-steward · kanso-runner',
+        title: 'Der Maintainer',
+        text: 'Bearbeitet Fehlermeldungen, die Anfragen des Inhabers und die Umsetzungspläne, einen Schritt pro Sitzung. Claude schreibt, Codex prüft genau diesen Commit, alle Checks laufen, und die Änderung geht als Pull Request hoch, der nur bei grüner CI gemergt wird. kanso-runner wählt den nächsten Planschritt und hält jede Änderung klein und testgetrieben.',
+      },
+      'ops-gate': {
+        group: 'ops-gate',
+        title: 'Serveraktionen',
+        text: 'Der Maintainer bekommt nie eine Shell. Er führt freigegebene Befehle über das Gate aus: lesende sofort, Reparaturen innerhalb eines Rate-Limits und destruktive Schritte erst, wenn der Inhaber sie mit einer signierten, einmaligen Freigabe erlaubt.',
+      },
+      'experimentation-toolkit': {
+        group: 'experimentation-toolkit',
+        title: 'Das Experimentlabor',
+        text: 'Kommt die Speedrun-Suche bei einem Spiel nicht weiter, schlägt eine Laborsitzung eine Änderung daran vor, wie die KI es spielt. Die Änderung kommt als Pull Request, und die Datenplattform misst sie als A/B-Experiment mit Sample-Ratio-Prüfung und korrigierten p-Werten, bevor jemand sie eine Verbesserung nennt.',
+      },
+      'agentic-data-analyst': {
+        group: 'agentic-data-analyst',
+        title: 'Ask me anything',
+        text: 'Besucher fragen nach Rekorden, Spielen und der Arbeitsweise des Studios. Claude schreibt lesendes SQL, ein zweiter Agent prüft es, die Doku-Suche nennt ihre Seiten, und Schutzregeln begrenzen, was jede Antwort kosten darf. Der Chat auf dieser Website läuft mit derselben Bibliothek.',
+      },
+    },
+  },
+  control: {
+    eyebrow: 'Wie der Inhaber die Kontrolle behält',
+    heading: ['Agenten schlagen vor.', 'Der Inhaber entscheidet.'],
+    copy: `Der Inhaber arbeitet in einer Freigabekonsole unter steward.retrospeedlab.com. Jede Änderung am Produkt läuft über einen Pull Request und die CI: Laut GitHub wurden so ${MERGED_PULL_REQUESTS} Pull Requests am ersten Tag gemergt, nachdem das Repository am 2. Dezember 2026 öffentlich wurde.`,
+    points: [
+      { name: 'Pull Requests.', text: 'Jede Änderung, ob von einem Agenten oder vom Inhaber, ist ein Pull Request mit Tests. Er wird nur gemergt, wenn die CI besteht und der Reviewer genau diesen Commit freigegeben hat.' },
+      { name: 'Freigaben.', text: 'Destruktive Serveraktionen und Änderungen an Deployment, CI oder dem Maintainer selbst warten in der Konsole auf den Inhaber.' },
+      { name: 'Grenzen.', text: 'Die Allowlist des Gates, Rate-Limits für jeden Serverbefehl und ein Tagesbudget für jede öffentliche Antwort bestimmen, was ein Agent tun kann, egal was das Modell sagt.' },
+    ],
+    console: 'Zur Freigabekonsole ↗',
+    screenshot: {
+      alt: 'Die Freigabekonsole von RetroSpeedLab unter steward.retrospeedlab.com mit einer vorgeschlagenen Serveraktion und den Schaltflächen Approve und Deny',
+    },
+  },
+  flow: {
+    eyebrow: 'Von der Fehlermeldung zum Release',
+    heading: ['Jede Änderung', 'nimmt denselben Weg.'],
+    copy: 'Ob sie als Fehlermeldung, als Planschritt oder als Anfrage des Inhabers beginnt: Eine Änderung wird auf dieselbe Weise geschrieben, geprüft, freigegeben und ausgeliefert. Nichts erreicht die Produktion an der CI vorbei.',
+    ariaLabel: 'Wie eine Änderung RetroSpeedLab erreicht: Signal, Schreiben, Review, Gate und Auslieferung',
+    head: 'RetroSpeedLab / Änderungsweg',
+    operational: 'In Betrieb',
+    stages: [
+      { title: 'Signal', tools: 'Bugsink · Pläne · Inhaber', result: 'Aufgabe gewählt' },
+      { title: 'Schreiben', tools: 'Claude Code · Kanso', result: 'Commit getestet' },
+      { title: 'Review', tools: 'Codex prüft genau diesen Commit', result: 'Commit freigegeben' },
+      { title: 'Gate', tools: 'CI · Freigabekonsole', result: '' },
+      { title: 'Ausliefern', tools: 'Dokku-Autodeploy', result: 'In Minuten live' },
+    ],
+    gateAria: 'Gate: Eine Änderung wird nur ausgeliefert, wenn die CI besteht und der Inhaber sie, wo nötig, freigegeben hat',
+    gatePass: 'grün → mergen',
+    gateFail: 'rot ↺ zurück zum Agenten',
+    foot: ['Selbst gehostet auf Dokku', 'Jede Änderung ein Pull Request', 'Ein Mensch entscheidet'],
+  },
+  gallery: {
+    eyebrow: 'Einblick ins Produkt',
+    heading: ['Ansichten aus', 'dem laufenden Produkt.'],
+    copy: 'Was die Agenten hinterlassen, sind gewöhnliche Belege aus der Entwicklung: Pull Requests, Experimentberichte und Antworten mit ihren Quellen.',
     items: [
       {
-        name: 'agentic-data-analyst',
-        group: 'Analytics-Agenten',
-        speedlab: false,
-        description: 'Fragen Sie Ihre Daten im Chat: Claude schreibt lesendes DuckDB-SQL, ein zweiter Agent prüft es, und deterministische Guardrails sowie Kostenbudgets begrenzen jede Abfrage – Antworten, Tabellen und Diagramme in Chainlit.',
-        stack: ['Python', 'Claude', 'DuckDB'],
-        license: 'MIT',
+        key: 'pullRequest',
+        label: '01 / Pull Request',
+        alt: 'Ein gemergter Pull Request des RetroSpeedLab-Maintainers aus seinem eigenen Branch mit dem Test, den er für den Fix hinzugefügt hat',
+        caption: 'Ein Pull Request des Maintainers: der Fix, sein Test und die CI-Checks, die ihn mergen lassen.',
       },
       {
-        name: 'spark-data-quality',
-        group: 'Datenqualität',
-        speedlab: false,
-        description: 'Typisierte, Spark-native Validierung und Profilierung der Datenqualität, die kompatible Prüfungen in einem einzigen Aggregationsdurchlauf zusammenfasst.',
-        stack: ['Python', 'PySpark', 'Pydantic'],
-        license: 'MIT',
+        key: 'experiments',
+        label: '02 / Experimente',
+        alt: 'Ein Laborlauf von RetroSpeedLab: welcher Agent wann arbeitete, und das Experiment, das die Suchstunden vor und nach seiner Änderung vergleicht',
+        caption: 'Jede Laboränderung ist ein A/B-Experiment; das Urteil wartet, bis genug Daten da sind.',
       },
       {
-        name: 'experimentation-toolkit',
-        group: 'Statistik',
-        speedlab: false,
-        description: 'Eine typisierte Bibliothek für A/B-Experimente mit Inferenz, Diagnose von Sample Ratio Mismatch, Poweranalyse und Korrektur für multiples Testen.',
-        stack: ['Python', 'SciPy', 'Pydantic'],
-        license: 'MIT',
-      },
-      {
-        name: 'spark-asammdf',
-        group: 'Fahrzeugdaten',
-        speedlab: false,
-        description: 'Ein Apache-Spark-DataSource-V2-Connector für die verteilte Analyse von ASAM-MDF4-Fahrzeugmessdaten, mit Filter-Pushdown bis in die Datei.',
-        stack: ['Scala', 'Apache Spark', 'Python'],
-        license: 'MIT',
-      },
-      {
-        name: 'retro-speedlab-core',
-        group: 'Retro Speedlab',
-        speedlab: true,
-        description: 'Die Engine hinter dem Labor: Go-Explore und Baumsuche über Emulator-Save-States, gelenkt von einer PPO-Policy und einer aus einem TAS-Video gelesenen Routenkarte; jeder Lauf wird ab dem Einschalten bildgenau verifiziert.',
-        stack: ['Python', 'stable-retro', 'Stable-Baselines3'],
-        license: 'GPL-3.0',
-      },
-      {
-        name: 'knotbase',
-        group: 'Website-Chatbot',
-        speedlab: false,
-        description: 'Ein selbst gehosteter RAG-Chatbot für Websites und der Assistent auf dieser Seite: Er liest die Website als Markdown ein und beantwortet Besucherfragen daraus, mit BM25-Retrieval und jedem OpenAI-kompatiblen Modell, im eingebetteten Widget oder über WhatsApp.',
-        stack: ['Python', 'FastAPI', 'React'],
-        license: 'MIT',
+        key: 'ask',
+        label: '03 / Ask me anything',
+        alt: 'Ask me anything auf RetroSpeedLab beantwortet die Frage eines Besuchers, mit dem ausgeführten SQL und den gelesenen Zeilen',
+        caption: 'Antworten zeigen das geprüfte SQL oder die Seiten, aus denen sie stammen, damit Besucher sie nachprüfen können.',
       },
     ],
+  },
+  stack: {
+    eyebrow: 'Der Stack',
+    heading: ['Selbst gehostetes Open Source,', 'zwei Server.'],
+    copy: 'RetroSpeedLab läuft auf einem Webserver und einem GPU-Desktop von 2017. Alles in seinem Repository steht unter MIT-Lizenz.',
+    items: [
+      { title: 'Agenten', text: 'Claude und Codex unter den Engineering-Standards von Kanso, umgeben von repo-steward, kanso-runner und ops-gate.' },
+      { title: 'Produkt', text: 'Python und FastAPI auf PostgreSQL, eine Vue-Website mit Stream-Overlay und 24 Spiele auf einer 8-Bit-Konsole mit Pyxel.' },
+      { title: 'Speedrun-KI', text: 'Eine Suche über Save States, gelenkt von einer PPO-Policy auf PyTorch und Stable-Baselines3; jeder Lauf wird durch Wiedergabe verifiziert.' },
+      { title: 'Daten', text: 'Kafka, Spark und Delta Lake, geplant mit Airflow; spark-data-quality prüft jeden Schreibvorgang, experimentation-toolkit bewertet jeden Test.' },
+      { title: 'Betrieb', text: 'Docker und Dokku, Bugsink, Uptime Kuma, Grafana und OpenTelemetry-Traces, Vaultwarden für Secrets und Backups mit getesteter Wiederherstellung.' },
+      { title: 'Antworten', text: 'agentic-data-analyst auf Claude Haiku über DuckDB, mit Volltextsuche über die Doku und einem Tagesbudget.' },
+    ],
+  },
+  takeaways: {
+    eyebrow: 'Was Ihr Unternehmen daraus mitnehmen kann',
+    heading: 'Mit einem Agenten anfangen.',
+    accent: 'Jede Entscheidung behalten.',
+    copy: 'Nichts davon braucht ein Spielestudio. Dieselben Bausteine passen zu jedem Team, das Agenten echte Entwicklungs- und Betriebsarbeit übernehmen lassen will:',
+    items: [
+      'Ein KI-Maintainer für ein Repository, der Ihre Fehlermeldungen und Ihr Backlog über geprüfte Pull Requests abarbeitet.',
+      'Produktionszugriff für Agenten über eine Allowlist, mit Ihrer Freigabe für alles Destruktive.',
+      'Experimente, denen Ihr Team traut, weil die Statistik geprüft ist, bevor ein Gewinner live geht.',
+      'Ein Self-Service-Assistent über Ihre Daten und Dokumentation, der seine Quellen nennt und im Budget bleibt.',
+    ],
+    openSource: 'Zu den Open-Source-Bausteinen',
+    book: 'Termin vereinbaren ↗',
+    bookAria: 'Einen Termin zu KI-Agenten für Ihr Produkt vereinbaren (öffnet Calendly in einem neuen Tab)',
   },
   book: {
     id: 'book',
@@ -266,117 +390,6 @@ const de: typeof en = {
     read: 'Bei Amazon ansehen',
     buyNow: 'Jetzt kaufen',
     addToCart: 'In den Einkaufswagen',
-  },
-  overview: {
-    factsEyebrow: 'Auf einen Blick',
-    facts: [
-      { term: 'Projekt', value: 'Retro Speedlab' },
-      { term: 'Art', value: 'Unabhängiges Forschungslabor' },
-      { term: 'Schwerpunkt', value: 'KI-Speedrunning, bildgenau verifiziert' },
-      { term: 'Disziplinen', value: 'Suche und Reinforcement Learning · Agentic Engineering' },
-    ],
-    statusTerm: 'Status',
-    statusValue: 'Rund um die Uhr live auf Twitch',
-    eyebrow: 'Warum es das gibt',
-    heading: 'Nützliche Belege, ohne Vertrauen zu brechen.',
-    lead: 'Ein Großteil meiner Arbeit findet in Kundenumgebungen statt und ist durch Geheimhaltungsvereinbarungen geschützt. Retro Speedlab bietet eine bescheidene, transparente Alternative: ein echtes System, das öffentlich eingesehen, genutzt und kritisch geprüft werden kann.',
-    paragraphs: [
-      'Das Labor stellt eine klar umrissene Frage: Wie schnell kann eine KI Snake Rattle ’n’ Roll ohne Warps ab dem Einschalten durchspielen? Die Antwort verbindet zwei Disziplinen, die Unternehmen zunehmend gemeinsam brauchen. Die Engine durchsucht Emulator-Save-States in parallelen Emulatoren, gelenkt von einer PPO-Policy, die lernt, welche Tasten wirken, und von einer Routenkarte, die aus einem Referenzvideo eines Tool-Assisted Speedruns gelesen wird. Ein neuer Abschnitt des Laufs zählt erst, wenn er sich ab dem Einschalten bildgenau abspielen lässt – alles auf einem Desktop-PC von 2017 mit einer RTX 2070. Kommt die Suche nicht weiter, verbessert ein zeitgesteuertes Team aus Claude-Code-Agenten das Spielpaket, und ein zweiter Claude-Agent hält die Plattform selbst am Laufen.',
-      'Das spielerische Thema macht das Experiment zugänglich; die Technik dahinter ist dieselbe, die ich in Kundensystemen einsetze.',
-      'Alles geschieht öffentlich: Der Lauf wird live auf Twitch gestreamt, und jeder Laborbericht und jeder Rekord wird auf der Website des Labors veröffentlicht.',
-      'Es soll weder Größe noch Rahmenbedingungen eines Enterprise-Projekts ersetzen. Es macht lediglich die Arbeitsweise sichtbar: das Problem eingrenzen, den gesamten Weg bauen, wiederkehrende Abläufe automatisieren, messen, was läuft, und die Hoheit über Code und Daten behalten.',
-    ],
-    visitLab: 'Zum Labor ↗',
-    engineersPage: 'Zur Seite für Engineers ↗',
-  },
-  disciplines: {
-    eyebrow: 'Zwei Disziplinen, ein System',
-    heading: ['Eine Suche, die lernt.', 'Agenten, die entwickeln.'],
-    copy: 'Suche und Reinforcement Learning finden den schnellsten Lauf; Agentic Engineering verbessert fortlaufend das System darum herum. Das Labor betreibt beides produktiv – unter den Bedingungen, die auch Kunden kennen: begrenzte Hardware, unbeaufsichtigter Betrieb und die Pflicht, jedes Ergebnis zu verifizieren.',
-    valueLabel: 'Für Kunden:',
-    items: [
-      {
-        label: 'retro-speedlab-core',
-        title: 'Suche und Reinforcement Learning',
-        lead: 'Die schnellsten Eingaben für ein NES-Spiel ab dem Einschalten finden – auf einem Desktop-PC von 2017.',
-        concepts: [
-          { name: 'Spielmodell.', text: 'Ein kleines Spielpaket liest den Emulator-RAM aus und gliedert das Spiel in Zustände, sodass die Engine weiß, wo jedes Level beginnt und endet.' },
-          { name: 'Explorative Suche.', text: 'Eine Frontier-Suche im Stil von Go-Explore und eine Baumsuche verzweigen von Emulator-Save-States aus in parallelen Emulatoren; jedes Level wird direkt in den Speicher geladen und abwechselnd geübt.' },
-          { name: 'Gelernte Steuerung.', text: 'Eine PPO-Policy mit Stable-Baselines3 auf Gymnasium-Umgebungen lernt auf der GPU, welche Tasten wirken, und lenkt die Suche.' },
-          { name: 'Lernen aus Video.', text: 'Ein kleines CNN liest ein Referenzvideo eines Tool-Assisted Speedruns Level für Level und erzeugt daraus eine Routenkarte – verbleibende Frames je Kartenzelle –, die die Suche und ihre Checkpoints lenkt.' },
-          { name: 'Verifikation zuerst.', text: 'Ein neuer Abschnitt zählt erst, wenn das Movie ab dem Einschalten bildgenau abläuft; danach wird jeder Abschnitt auf weniger Frames gekürzt.' },
-        ],
-        value: 'Suche, Lernen und strenge Verifikation, die ein messbares Ergebnis auf Hardware optimieren, die ein Unternehmen bereits besitzt – jedes Experiment nachverfolgt in Weights & Biases.',
-      },
-      {
-        label: 'Claude Code · Agent SDK',
-        title: 'Agentic Engineering',
-        lead: 'Claude in einen verlässlichen, unbeaufsichtigten Entwicklungsprozess verwandeln – mit eingebauter Evaluation und Observability.',
-        concepts: [
-          { name: 'Multi-Agenten-Laborläufe.', text: 'Steckt die Suche fest, delegiert ein zeitgesteuerter Claude-Code-Lead-Agent an Subagenten, die das Spiel untersuchen, recherchieren, bauen und verifizieren, und verbessert das Spielpaket: Zustände, Rewards und RAM-Speicher.' },
-          { name: 'Harte Gates.', text: 'Eine Änderung wird nur ausgeliefert, wenn ihre Tests bestehen und das aktuelle Movie weiterhin ab dem Einschalten abläuft.' },
-          { name: 'Observability.', text: 'Jeder Laborlauf wird per OpenTelemetry in Langfuse getraced: eine Session pro Lauf, ein Trace pro Runde, Subagenten verschachtelt.' },
-          { name: 'Evaluation.', text: 'Jeder Lauf wird danach bewertet, ob die Suche anschließend vorankam, und ein Critic prüft die Laborberichte und hält Lehren für den nächsten Lauf fest.' },
-          { name: 'Autonome Wartung.', text: 'Ein zweiter Agent, gebaut mit dem Claude Agent SDK, läuft alle sechs Stunden: Er liest Bugsink-Fehler, Laborberichte und den laufenden Run, behebt das wichtigste Problem samt Test, merged und deployt oder öffnet einen Pull Request.' },
-        ],
-        value: 'Agenten, die innerhalb definierter Grenzen auf echten Systemen handeln, an Ergebnissen gemessen werden und für jede Änderung einen Trace und einen Audit-Trail hinterlassen.',
-      },
-    ],
-  },
-  gallery: {
-    eyebrow: 'Einblick ins Produkt',
-    heading: ['Gemacht, um genutzt zu werden,', 'nicht nur zum Vorführen.'],
-    copy: 'Die Website speist sich aus dem Lauf selbst: dem Livestream, den Laborberichten und der Methode dahinter. Es handelt sich um echte Ansichten des Labors, nicht um Präsentations-Mock-ups.',
-    lab: {
-      alt: 'Laborseite von Retro Speedlab: was das Team aus Claude-Agenten getan hat und wie oft die Suche danach vorankam',
-      label: '01 / Das Labor',
-      caption: 'Die Laborseite zeigt, was die Claude-Agenten getan haben: Laborläufe, ausgelieferte Änderungen, Subagenten-Aufgaben und wie oft die Suche danach vorankam.',
-    },
-    method: {
-      alt: 'Seite „How it works“ von Retro Speedlab, die in fünf Schritten erklärt, wie die KI speedrunt',
-      label: '02 / Offene Methode',
-      caption: 'Fünf Schritte erklären, wie die Suche erkundet, die Policy lernt, das Labor Vorschläge macht, der Verifier prüft und der bewiesene Lauf veröffentlicht wird.',
-    },
-  },
-  system: {
-    eyebrow: 'Durchgängiges System',
-    heading: ['Vom Spielspeicher', 'zum bewiesenen Lauf.'],
-    copy: 'Jede Stufe ist verbunden, automatisiert und einzeln nachprüfbar. Flyte-Workflows betreiben Speedrun und Labor unbeaufsichtigt – auf portablen, offenen Komponenten statt unnötiger Plattformabhängigkeit.',
-    ariaLabel: 'Retro-Speedlab-Kreislauf vom Spielspeicher bis zum bewiesenen, veröffentlichten Lauf',
-    head: 'Retro Speedlab / Speedrun-Kreislauf',
-    operational: 'In Betrieb',
-    stages: [
-      { title: 'Erkunden', tools: 'stable-retro · Save States · Go-Explore', result: 'Frontier erweitert' },
-      { title: 'Lenken', tools: 'PPO · TAS-Routenkarte · RTX 2070', result: 'Suche gesteuert' },
-      { title: 'Verifizieren', tools: 'Bildgenaue Wiedergabe ab dem Einschalten', result: 'Lauf bewiesen' },
-      { title: 'Verbessern', tools: 'Claude Code · Langfuse · Dokku', result: '' },
-      { title: 'Veröffentlichen', tools: 'FastAPI · PostgreSQL · Twitch', result: 'Öffentlich live' },
-    ],
-    gateAria: 'Quality Gate: Änderungen werden nur deployt, wenn die Tests bestehen und der Lauf weiterhin abläuft',
-    gatePass: 'bestanden → deployen',
-    gateFail: 'fehlgeschlagen ↺ verwerfen',
-    foot: ['Selbst gehostet auf Dokku', 'Unbeaufsichtigt rund um die Uhr', 'Jeder Agentenlauf getraced'],
-  },
-  evidence: {
-    eyebrow: 'Was es zeigt',
-    heading: ['Klein genug zum Nachprüfen.', 'Vollständig genug, um nützlich zu sein.'],
-    copy: 'Der Wert dieser Fallstudie liegt nicht in einem polierten Konzeptpapier, sondern in der Verbindung von Forschungsfrage, Suche und Lernen, autonomen Agenten und laufendem Betrieb.',
-    items: [
-      { title: 'Klare Forschungsfrage', text: 'Eine eng gefasste Frage, öffentlich beantwortet: wie schnell eine KI ein NES-Spiel ab dem Einschalten auf einem Desktop-PC von 2017 durchspielt.' },
-      { title: 'Messbare Ergebnisse', text: 'Jedes Release wird in Weights & Biases nachverfolgt – geschaffte Level, eingesparte Frames, Stunden seit dem letzten Fortschritt –, und jeder Laborlauf wird danach bewertet, ob die Suche vorankam.' },
-      { title: 'Kontrollierte Autonomie', text: 'Agenten arbeiten unbeaufsichtigt hinter klaren Gates: Die Tests müssen bestehen, das Movie muss weiterhin ab dem Einschalten ablaufen, und jeder Lauf hinterlässt einen Trace und einen Bericht.' },
-      { title: 'Full-Stack-Umsetzung', text: 'Eine Vue-3-Website und ein Stream-Overlay auf FastAPI und PostgreSQL, Twitch-Chatbefehle mit „Ask the AI“ und ein Discord-Bot, der Rekorde und Laborläufe postet.' },
-      { title: 'Disziplin im Betrieb', text: 'Docker und Dokku auf einem Hetzner-Server und einem Heimserver, selbst gehostetes Bugsink und Umami sowie ruff und pyright im Strict-Modus in der CI.' },
-      { title: 'Pragmatische KI', text: 'Claude schreibt den Stream-Kommentar und die Laborbericht-Karten; jede Eingabe im Lauf stammt aus der Suche und einer gelernten Policy, bewiesen durch Wiedergabe.' },
-    ],
-  },
-  closing: {
-    eyebrow: 'Belege erkunden',
-    heading: 'Sehen Sie das System,',
-    accent: 'nicht nur die Zusammenfassung.',
-    copy: 'Die Seite für Engineers listet jede Komponente auf – vom Desktop-PC zu Hause bis zur Website – und zeigt, wie gut die Agenten arbeiten, gemessen über alle Laborläufe.',
-    engineersPage: 'Seite für Engineers öffnen ↗',
-    engine: 'Engine auf GitHub ansehen ↗',
   },
 }
 

@@ -1,0 +1,147 @@
+/* Open source */
+.oss-section {
+  padding-block: 140px;
+  background: var(--bg-elevated);
+}
+
+.oss-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.oss-repo {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 104px;
+  transition: background 0.25s ease;
+}
+
+.oss-repo:hover,
+.oss-repo:focus-within {
+  background: var(--surface);
+}
+
+.oss-repo.is-featured {
+  grid-column: 1 / -1;
+}
+
+.oss-banner {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.oss-banner img {
+  width: 100%;
+  height: auto;
+  transition: transform 0.5s ease;
+}
+
+.oss-repo:hover .oss-banner img {
+  transform: scale(1.012);
+}
+
+.oss-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 34px;
+}
+
+.oss-detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.oss-group,
+.oss-usage strong {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.oss-group {
+  color: var(--muted);
+}
+
+.oss-body h3 {
+  margin: 16px 0 12px;
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.oss-value {
+  margin-bottom: 22px;
+  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.oss-detail p {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.oss-usage strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+.oss-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: auto 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.oss-links a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  transition: color 0.2s ease;
+}
+
+.oss-links a:hover {
+  color: var(--accent);
+}
+
+.oss-links span {
+  color: var(--accent);
+}
+
+.is-featured .oss-body {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr;
+  gap: 60px;
+  padding: 44px;
+}
+
+.is-featured .oss-body h3 {
+  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+}
+
+.is-featured .oss-value {
+  margin-bottom: 0;
+  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+}
+
+.is-featured .oss-detail p {
+  font-size: 15px;
+}
