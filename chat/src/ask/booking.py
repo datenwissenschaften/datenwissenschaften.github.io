@@ -9,7 +9,8 @@ LABELS: dict[Language, str] = {"en": "Book a call", "de": "Termin vereinbaren"}
 TOPICS = re.compile(
     r"\b(hir|employ|contract|freelanc|project|engag|pric|cost|rate|fee|budget|quote|offer|availab|collaborat|"
     r"consult|work together|working together|work with you|book|call|"
-    r"beauftrag|einstell|anstell|projekt|preis|kosten|tagessatz|stundensatz|honorar|angebot|verfügbar|"
+    r"(can|could|would) you (help|support)|help (us|me|our)|support (us|me|our)|"
+    r"beauftrag|helfen|unterstütz|einstell|anstell|projekt|preis|kosten|tagessatz|stundensatz|honorar|angebot|verfügbar|"
     r"zusammenarbeit|zusammen arbeiten|beratung|termin|gespräch|buchen)",
     re.IGNORECASE,
 )

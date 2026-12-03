@@ -31,6 +31,10 @@ def test_the_page_decides_when_the_question_says_too_little(page: str) -> None:
         "Was kostet ein Projekt?",
         "Wie läuft die Zusammenarbeit ab?",
         "Haben Sie im Januar Kapazität für eine Beratung?",
+        "Kannst du uns beim Aufbau einer Datenplattform helfen?",
+        "Können Sie unser Team bei MLOps unterstützen?",
+        "Can you help us build a data platform?",
+        "Could you support our team with experimentation?",
     ],
 )
 def test_hiring_projects_prices_and_working_together_want_a_call(question: str) -> None:
