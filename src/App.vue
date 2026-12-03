@@ -66,7 +66,6 @@ function toggleTheme() {
         <RouterLink :to="path('about')">{{ site.nav.about }}</RouterLink>
         <RouterLink :to="path('contact')">{{ site.nav.contact }}</RouterLink>
         <RouterLink :to="path('case-study')">{{ site.nav.caseStudy }}</RouterLink>
-        <RouterLink :to="path('products')">{{ site.nav.products }}</RouterLink>
         <RouterLink v-if="blogLive" :to="BLOG_PATH" hreflang="en">{{ site.nav.blog }}</RouterLink>
       </nav>
 
@@ -113,7 +112,6 @@ function toggleTheme() {
         <RouterLink :to="path('services')">{{ site.nav.services }}</RouterLink>
         <RouterLink :to="path('work')">{{ site.nav.work }}</RouterLink>
         <RouterLink :to="path('about')">{{ site.nav.about }}</RouterLink>
-        <RouterLink :to="path('products')">{{ site.nav.products }}</RouterLink>
         <RouterLink :to="path('case-study')">{{ site.nav.caseStudy }}</RouterLink>
         <RouterLink v-if="blogLive" :to="BLOG_PATH" hreflang="en">{{ site.nav.blog }}</RouterLink>
       </div>

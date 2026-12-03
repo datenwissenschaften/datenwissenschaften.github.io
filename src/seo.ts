@@ -87,28 +87,14 @@ const meta: Record<PageKey, Localized<PageMeta>> = {
     en: {
       title: 'Open-Source Data & AI Case Studies | Dr. Franke',
       description:
-        'Six open-source repositories and Retro Speedlab, a live AI research lab: inspectable evidence of data engineering, RL and agentic engineering.',
+        'Six open-source repositories, Retro Speedlab, a live AI research lab, and the book From Data Scientist to AI Strategist: inspectable evidence.',
       name: 'Case studies',
     },
     de: {
       title: 'Open-Source-Fallstudien zu Daten & KI | Dr. Franke',
       description:
-        'Sechs Open-Source-Repositories und das öffentliche KI-Labor Retro Speedlab: nachprüfbare Belege für Data Engineering und agentisches Engineering.',
+        'Sechs Open-Source-Repositories, das öffentliche KI-Labor Retro Speedlab und das Buch From Data Scientist to AI Strategist: nachprüfbare Belege.',
       name: 'Fallstudien',
-    },
-  },
-  products: {
-    en: {
-      title: 'Products & Ventures: Knotbase, Book | Dr. Franke',
-      description:
-        'Products by Dr. Martin Franke: the Knotbase AI website assistant, the book “From Data Scientist to AI Strategist” and Helderberg Remote.',
-      name: 'Products',
-    },
-    de: {
-      title: 'Produkte: Knotbase, Buch & mehr | Dr. Franke',
-      description:
-        'Eigene Produkte von Dr. Martin Franke: KI-Website-Assistent Knotbase, das Buch „From Data Scientist to AI Strategist“ und Helderberg Remote.',
-      name: 'Produkte',
     },
   },
   imprint: {
@@ -132,7 +118,6 @@ const pageTypes: Partial<Record<PageKey, string>> = {
   contact: 'ContactPage',
   work: 'CollectionPage',
   'case-study': 'CollectionPage',
-  products: 'CollectionPage',
 }
 
 const ogLocales: Record<Locale, string> = { en: 'en_GB', de: 'de_DE' }
@@ -151,7 +136,7 @@ const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c')
 
 // Collection markup lives with its lazy-loaded page, so its content stays out of the home bundle.
 export function useCollectionSchema(
-  page: 'work' | 'case-study' | 'products',
+  page: 'work' | 'case-study',
   items: (url: string, locale: Locale) => object[],
 ) {
   const { locale } = useLocale()
@@ -316,7 +301,7 @@ function structuredData(page: PageKey, locale: Locale) {
     })
   }
 
-  if (page === 'work' || page === 'case-study' || page === 'products') {
+  if (page === 'work' || page === 'case-study') {
     webPage.mainEntity = { '@id': `${url}#items` }
   }
 

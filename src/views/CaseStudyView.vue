@@ -3,13 +3,16 @@ import { RouterLink } from 'vue-router'
 import PageIntro from '../components/PageIntro.vue'
 import labImage from '../assets/img/speedlab/lab.webp'
 import methodImage from '../assets/img/speedlab/method.webp'
-import { useContent } from '../i18n'
+import bookImage from '../assets/img/book.avif'
+import { SITE_URL, useContent } from '../i18n'
 import { GITHUB_URL, SPEEDLAB_URL } from '../content/site'
 import content from '../content/case-study'
-import { useCollectionSchema } from '../seo'
+import { PERSON_ID, useCollectionSchema } from '../seo'
 
 const c = useContent(content)
 const pad = (index: number) => String(index + 1).padStart(2, '0')
+const BOOK_URL =
+  'https://www.amazon.com/Data-Scientist-AI-Strategist-Future-Proof-ebook/dp/B0H4WWDQ69?utm_source=datenwissenschaften&utm_medium=referral&utm_campaign=case-study'
 
 useCollectionSchema('case-study', (url) => [
   ...c.value.repos.items.map((repo) => ({
@@ -20,6 +23,16 @@ useCollectionSchema('case-study', (url) => [
     description: repo.description,
     codeRepository: `${GITHUB_URL}/${repo.name}`,
   })),
+  {
+    '@type': 'Book',
+    '@id': `${url}#${c.value.book.id}`,
+    url: BOOK_URL.split('?')[0],
+    name: c.value.book.name,
+    description: c.value.book.description,
+    image: `${SITE_URL}${bookImage}`,
+    author: { '@id': PERSON_ID },
+    inLanguage: 'en',
+  },
   {
     '@type': 'CreativeWork',
     '@id': `${url}#retro-speedlab`,
@@ -84,6 +97,46 @@ useCollectionSchema('case-study', (url) => [
           >{{ c.repos.allRepos }}</a>
         </div>
       </div>
+    </section>
+
+    <section class="case-book-section wrap">
+      <article :id="c.book.id" class="case-book">
+        <div class="case-book-copy">
+          <p class="eyebrow">{{ c.book.label }}</p>
+          <h2>{{ c.book.name }}</h2>
+          <p class="case-book-tagline">{{ c.book.tagline }}</p>
+          <ul class="case-book-highlights">
+            <li v-for="highlight in c.book.highlights" :key="highlight">{{ highlight }}</li>
+          </ul>
+          <p class="case-book-description">{{ c.book.description }}</p>
+          <a :href="BOOK_URL" target="_blank" rel="noopener noreferrer">
+            {{ c.book.read }} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="case-book-media">
+          <figure class="case-book-shot">
+            <div class="browser-chrome" aria-hidden="true">
+              <span /><span /><span />
+              <div class="browser-url">{{ c.book.store }}</div>
+            </div>
+            <div class="amazon-mock">
+              <div class="amazon-mock-cover">
+                <img :src="bookImage" :alt="c.book.imageAlt" width="311" height="466" loading="lazy" />
+              </div>
+              <div class="amazon-mock-details">
+                <span class="amazon-mock-line title-line" />
+                <span class="amazon-mock-line title-line short" />
+                <span class="amazon-mock-line" />
+                <span class="amazon-mock-line" />
+                <span class="amazon-mock-line short" />
+                <a class="amazon-mock-cta" :href="BOOK_URL" target="_blank" rel="noopener noreferrer">{{ c.book.buyNow }}</a>
+                <span class="amazon-mock-cta secondary" aria-hidden="true">{{ c.book.addToCart }}</span>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </article>
     </section>
 
     <section id="retro-speedlab" class="wrap case-overview">

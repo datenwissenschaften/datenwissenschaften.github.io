@@ -16,7 +16,6 @@ export const pages = {
   about: { en: '/en/about', de: '/de/ueber-mich' },
   contact: { en: '/en/contact', de: '/de/kontakt' },
   'case-study': { en: '/en/case-study', de: '/de/fallstudien' },
-  products: { en: '/en/products', de: '/de/produkte' },
   imprint: { en: '/en/imprint', de: '/de/impressum' },
 } as const
 

@@ -4,7 +4,7 @@ const en = {
   intro: {
     title: 'Open-source data',
     accent: '& AI case studies',
-    copy: 'Six open-source repositories and one live AI research lab—inspectable evidence of how I approach data engineering, machine learning, delivery and operations.',
+    copy: 'Six open-source repositories, a book and one live AI research lab—inspectable evidence of how I approach data engineering, machine learning, delivery and operations.',
   },
   repos: {
     eyebrow: 'Open-source repositories',
@@ -62,6 +62,20 @@ const en = {
         license: 'GPL-3.0',
       },
     ],
+  },
+  book: {
+    id: 'book',
+    label: 'Book',
+    name: 'From Data Scientist to AI Strategist',
+    tagline: 'From execution to strategic ownership.',
+    description:
+      'A practitioner’s guide to the shift AI agents are forcing on data science careers—from producing artifacts to owning the judgment, governance and strategic decisions around them. It lays out a concrete path toward production credibility, executive communication and team leadership, closing with a 90-day plan to start the transition now.',
+    highlights: ['Five-exposure diagnostic for production readiness', 'Governance toolkit: feature registries, audits, fairness', 'A 90-day plan to start the transition'],
+    imageAlt: 'Cover of "From Data Scientist to AI Strategist" by Dr. Martin Franke',
+    store: 'amazon.com',
+    read: 'Read it on Amazon',
+    buyNow: 'Buy now',
+    addToCart: 'Add to cart',
   },
   overview: {
     factsEyebrow: 'At a glance',
@@ -180,7 +194,7 @@ const de: typeof en = {
   intro: {
     title: 'Öffentliche Fallstudien',
     accent: 'zu Daten & KI',
-    copy: 'Sechs Open-Source-Repositories und ein laufendes KI-Forschungslabor – nachprüfbare Belege dafür, wie ich Data Engineering, Machine Learning, Umsetzung und Betrieb angehe.',
+    copy: 'Sechs Open-Source-Repositories, ein Buch und ein laufendes KI-Forschungslabor – nachprüfbare Belege dafür, wie ich Data Engineering, Machine Learning, Umsetzung und Betrieb angehe.',
   },
   repos: {
     eyebrow: 'Open-Source-Repositories',
@@ -238,6 +252,20 @@ const de: typeof en = {
         license: 'GPL-3.0',
       },
     ],
+  },
+  book: {
+    id: 'book',
+    label: 'Buch',
+    name: 'From Data Scientist to AI Strategist',
+    tagline: 'Von der Umsetzung zur strategischen Verantwortung.',
+    description:
+      'Ein Praxisleitfaden zu dem Wandel, den KI-Agenten in Data-Science-Karrieren erzwingen: weg vom Erstellen einzelner Artefakte, hin zur Verantwortung für Urteilsvermögen, Governance und strategische Entscheidungen. Das Buch zeigt einen konkreten Weg zu Glaubwürdigkeit im Produktivbetrieb, zur Kommunikation mit der Geschäftsführung und zur Teamführung – abgerundet durch einen 90-Tage-Plan für den sofortigen Einstieg. Es ist auf Englisch erschienen.',
+    highlights: ['Diagnose der Produktionsreife anhand von fünf Kriterien', 'Governance-Toolkit: Feature-Registries, Audits, Fairness', 'Ein 90-Tage-Plan für den Umstieg'],
+    imageAlt: 'Cover des Buchs „From Data Scientist to AI Strategist“ von Dr. Martin Franke',
+    store: 'amazon.com',
+    read: 'Bei Amazon ansehen',
+    buyNow: 'Jetzt kaufen',
+    addToCart: 'In den Einkaufswagen',
   },
   overview: {
     factsEyebrow: 'Auf einen Blick',
