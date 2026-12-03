@@ -1,7 +1,7 @@
 from agentic_data_analyst import Limits
 
-# Claude Haiku 4.5: the cheapest model agentic-data-analyst 0.4.0 knows the price and request options of.
-MODEL = "claude-haiku-4-5"
+# Claude Haiku 5.5: the cheapest model agentic-data-analyst prices, at a tenth of Haiku 4.5.
+MODEL = "claude-haiku-5-5"
 # The cost guards. Worst case per day: DAILY_BUDGET_USD plus one model round per running answer.
 MAX_QUESTION_CHARS = 300
 MAX_MODEL_ROUNDS = 4

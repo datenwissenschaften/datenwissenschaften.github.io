@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Answers visitors' questions about Dr. Franke Datenwissenschaften from the website's own pages"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "agentic-data-analyst==0.4.0",
+    "agentic-data-analyst==0.4.1",
     "altcha>=2.5.0",
     "anthropic>=2.16.0",
     "beautifulsoup4>=4.15.0",

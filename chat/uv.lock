@@ -4,7 +4,7 @@ requires-python = "==3.12.*"
 
 [[package]]
 name = "agentic-data-analyst"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anthropic" },
@@ -14,9 +14,9 @@ dependencies = [
     { name = "markdown-it-py" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b4/85/d98d7e408a92978f2fdd4ed3c0a02f7fe14bd5df24d274a0f2350f6c7575/agentic_data_analyst-0.4.0.tar.gz", hash = "sha256:79b23c453696d9415b49b3b5941789fcbe03cb8ee6a1952b145307259aad897d", size = 31829, upload-time = "2026-12-03T13:34:32.467Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/77/e2b1a93a42ce87894bb76ab92805132503c3e6f1390d5adb13d405c99af2/agentic_data_analyst-0.4.1.tar.gz", hash = "sha256:34b6e661f6bde38f67a77efa0f3c064b9723aa2178934ecaff104d58fd7eb5d4", size = 32260, upload-time = "2026-12-03T15:41:58.905Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/df/8244d2947576f276a6a4fec5c6017de2da45257833c5cbb6ed6f217b9556/agentic_data_analyst-0.4.0-py3-none-any.whl", hash = "sha256:a5f94eb1937132b1d32fcf64c2df9f40361caf19767bf520e9e39ce01293f2a0", size = 37113, upload-time = "2026-12-03T13:34:31.378Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/e2/1803a4d7da997a07138681f867594baf6b8511c8c653157953af94ecbb84/agentic_data_analyst-0.4.1-py3-none-any.whl", hash = "sha256:7cf5def02ef19f235692e523c324a0ade40b5cad33f7150813231e75b898dbe9", size = 37477, upload-time = "2026-12-03T15:41:57.878Z" },
 ]
 
 [[package]]
@@ -155,7 +155,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agentic-data-analyst", specifier = "==0.4.0" },
+    { name = "agentic-data-analyst", specifier = "==0.4.1" },
     { name = "altcha", specifier = ">=2.5.0" },
     { name = "anthropic", specifier = ">=2.16.0" },
     { name = "beautifulsoup4", specifier = ">=4.15.0" },
