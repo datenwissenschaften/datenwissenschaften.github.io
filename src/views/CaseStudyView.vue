@@ -6,7 +6,7 @@ import PageIntro from '../components/PageIntro.vue'
 import bookImage from '../assets/img/book.avif'
 import { SITE_URL, useContent, useLocale } from '../i18n'
 import { CALENDLY_URL, SPEEDLAB_URL } from '../content/site'
-import content, { STEWARD_URL, SUITE_DOCS_URL, agentRepositories, screenshots } from '../content/case-study'
+import content, { SUITE_DOCS_URL, agentRepositories, screenshots } from '../content/case-study'
 import openSourceContent, { repositories } from '../content/open-source'
 import { PERSON_ID, useCollectionSchema } from '../seo'
 
@@ -139,19 +139,9 @@ useCollectionSchema('case-study', (url) => [
         </div>
         <p>{{ c.control.copy }}</p>
       </div>
-      <div class="case-control-grid">
-        <div>
-          <ul class="case-points">
-            <li v-for="point in c.control.points" :key="point.name"><strong>{{ point.name }}</strong> {{ point.text }}</li>
-          </ul>
-          <div class="case-link-row">
-            <a class="text-link" :href="STEWARD_URL" target="_blank" rel="noopener noreferrer">{{ c.control.console }}</a>
-          </div>
-        </div>
-        <figure class="case-gallery-image">
-          <img :src="screenshots.console" :alt="c.control.screenshot.alt" v-bind="SCREENSHOT" loading="lazy" />
-        </figure>
-      </div>
+      <ul class="case-points">
+        <li v-for="point in c.control.points" :key="point.name"><strong>{{ point.name }}</strong> {{ point.text }}</li>
+      </ul>
     </section>
 
     <section class="case-system-section">

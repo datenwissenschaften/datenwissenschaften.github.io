@@ -493,18 +493,10 @@
   flex: 1;
 }
 
-.case-control-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 60px;
-  align-items: start;
-}
-
-.case-control-grid figure {
-  margin: 0;
-}
-
 .case-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 48px;
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--line);

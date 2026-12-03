@@ -20,7 +20,6 @@ const LAB_EXPERIMENTS = 16
 // GitHub API, datenwissenschaften/retro-speedlab-suite: pull requests merged since it went public on 2026-12-02 (2026-12-03).
 const MERGED_PULL_REQUESTS = 7
 
-export const STEWARD_URL = 'https://steward.retrospeedlab.com'
 export const SUITE_DOCS_URL = 'https://docs.retrospeedlab.com/'
 
 // Screenshots of the running product, captured at 1600 × 1000 and served from public/case-study/.
@@ -45,7 +44,7 @@ interface AgentCopy {
 }
 
 interface ScreenshotCopy {
-  key: Exclude<Screenshot, 'console'>
+  key: Screenshot
   label: string
   alt: string
   caption: string
@@ -123,16 +122,12 @@ const en = {
   control: {
     eyebrow: 'How the owner stays in control',
     heading: ['Agents propose.', 'The owner decides.'],
-    copy: `The owner works from one approval console at steward.retrospeedlab.com. Every change to the product goes through a pull request and CI: ${MERGED_PULL_REQUESTS} pull requests merged that way on the first day after the repository went public on 2 December 2026, according to GitHub.`,
+    copy: `The owner works from one private approval console. Every change to the product goes through a pull request and CI: ${MERGED_PULL_REQUESTS} pull requests merged that way on the first day after the repository went public on 2 December 2026, according to GitHub.`,
     points: [
       { name: 'Pull requests.', text: 'Every change, by an agent or by the owner, is a pull request with tests. It merges only when CI passes and the reviewer approved its exact commit.' },
       { name: 'Approvals.', text: 'Destructive server actions, and changes to the deployment, the CI or the maintainer itself, wait for the owner in the console.' },
       { name: 'Limits.', text: 'The gate’s allowlist, rate limits on every server command and a daily budget on every public answer decide what an agent can do, whatever the model says.' },
     ],
-    console: 'Open the approval console ↗',
-    screenshot: {
-      alt: 'The RetroSpeedLab approval console at steward.retrospeedlab.com with a proposed server action and its Approve and Deny buttons',
-    },
   },
   flow: {
     eyebrow: 'From an alert to a release',
@@ -159,20 +154,26 @@ const en = {
     copy: 'What the agents leave behind is ordinary engineering evidence: pull requests, experiment reports and answers with their sources.',
     items: [
       {
+        key: 'console',
+        label: '01 / Approval console',
+        alt: 'The RetroSpeedLab approval console with a proposed server action and its Approve and Deny buttons',
+        caption: 'The approval console: a proposed server action waits for the owner to approve or deny it.',
+      },
+      {
         key: 'pullRequest',
-        label: '01 / Pull request',
+        label: '02 / Pull request',
         alt: 'A merged pull request by the RetroSpeedLab maintainer from its own branch, showing the test it added for the fix',
         caption: 'A maintainer pull request: the fix, its test and the CI checks that let it merge.',
       },
       {
         key: 'experiments',
-        label: '02 / Experiments',
+        label: '03 / Experiments',
         alt: 'A RetroSpeedLab lab run: which agent worked when, and the experiment comparing the searched hours before and after its change',
         caption: 'Every lab change is an A/B experiment; the verdict waits until there is enough data.',
       },
       {
         key: 'ask',
-        label: '03 / Ask me anything',
+        label: '04 / Ask me anything',
         alt: 'Ask me anything on RetroSpeedLab answering a visitor’s question, with the SQL it ran and the rows it read',
         caption: 'Answers show the reviewed SQL or the pages they come from, so a visitor can check them.',
       },
@@ -294,16 +295,12 @@ const de: typeof en = {
   control: {
     eyebrow: 'Wie der Inhaber die Kontrolle behält',
     heading: ['Agenten schlagen vor.', 'Der Inhaber entscheidet.'],
-    copy: `Der Inhaber arbeitet in einer Freigabekonsole unter steward.retrospeedlab.com. Jede Änderung am Produkt läuft über einen Pull Request und die CI: Laut GitHub wurden so ${MERGED_PULL_REQUESTS} Pull Requests am ersten Tag gemergt, nachdem das Repository am 2. Dezember 2026 öffentlich wurde.`,
+    copy: `Der Inhaber arbeitet in einer privaten Freigabekonsole. Jede Änderung am Produkt läuft über einen Pull Request und die CI: Laut GitHub wurden so ${MERGED_PULL_REQUESTS} Pull Requests am ersten Tag gemergt, nachdem das Repository am 2. Dezember 2026 öffentlich wurde.`,
     points: [
       { name: 'Pull Requests.', text: 'Jede Änderung, ob von einem Agenten oder vom Inhaber, ist ein Pull Request mit Tests. Er wird nur gemergt, wenn die CI besteht und der Reviewer genau diesen Commit freigegeben hat.' },
       { name: 'Freigaben.', text: 'Destruktive Serveraktionen und Änderungen an Deployment, CI oder dem Maintainer selbst warten in der Konsole auf den Inhaber.' },
       { name: 'Grenzen.', text: 'Die Allowlist des Gates, Rate-Limits für jeden Serverbefehl und ein Tagesbudget für jede öffentliche Antwort bestimmen, was ein Agent tun kann, egal was das Modell sagt.' },
     ],
-    console: 'Zur Freigabekonsole ↗',
-    screenshot: {
-      alt: 'Die Freigabekonsole von RetroSpeedLab unter steward.retrospeedlab.com mit einer vorgeschlagenen Serveraktion und den Schaltflächen Approve und Deny',
-    },
   },
   flow: {
     eyebrow: 'Von der Fehlermeldung zum Release',
@@ -330,20 +327,26 @@ const de: typeof en = {
     copy: 'Was die Agenten hinterlassen, sind gewöhnliche Belege aus der Entwicklung: Pull Requests, Experimentberichte und Antworten mit ihren Quellen.',
     items: [
       {
+        key: 'console',
+        label: '01 / Freigabekonsole',
+        alt: 'Die Freigabekonsole von RetroSpeedLab mit einer vorgeschlagenen Serveraktion und den Schaltflächen Approve und Deny',
+        caption: 'Die Freigabekonsole: Eine vorgeschlagene Serveraktion wartet, bis der Inhaber sie freigibt oder ablehnt.',
+      },
+      {
         key: 'pullRequest',
-        label: '01 / Pull Request',
+        label: '02 / Pull Request',
         alt: 'Ein gemergter Pull Request des RetroSpeedLab-Maintainers aus seinem eigenen Branch mit dem Test, den er für den Fix hinzugefügt hat',
         caption: 'Ein Pull Request des Maintainers: der Fix, sein Test und die CI-Checks, die ihn mergen lassen.',
       },
       {
         key: 'experiments',
-        label: '02 / Experimente',
+        label: '03 / Experimente',
         alt: 'Ein Laborlauf von RetroSpeedLab: welcher Agent wann arbeitete, und das Experiment, das die Suchstunden vor und nach seiner Änderung vergleicht',
         caption: 'Jede Laboränderung ist ein A/B-Experiment; das Urteil wartet, bis genug Daten da sind.',
       },
       {
         key: 'ask',
-        label: '03 / Ask me anything',
+        label: '04 / Ask me anything',
         alt: 'Ask me anything auf RetroSpeedLab beantwortet die Frage eines Besuchers, mit dem ausgeführten SQL und den gelesenen Zeilen',
         caption: 'Antworten zeigen das geprüfte SQL oder die Seiten, aus denen sie stammen, damit Besucher sie nachprüfen können.',
       },
