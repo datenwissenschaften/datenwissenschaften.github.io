@@ -100,7 +100,7 @@ const en = {
       'repo-steward': {
         group: 'repo-steward · kanso-runner',
         title: 'The maintainer',
-        text: 'Works error alerts, the owner’s requests and the implementation plans, one step per session. Claude writes, Codex reviews the exact commit, every check runs, and the change goes up as a pull request that merges only when CI is green. kanso-runner picks the next plan step and keeps each change small and test-first.',
+        text: 'Works error alerts, the owner’s requests and the implementation plans, one step per session. Claude writes, every check runs again, and the change goes up as a pull request that merges only when CI is green. kanso-runner picks the next plan step and keeps each change small and test-first.',
       },
       'ops-gate': {
         group: 'ops-gate',
@@ -124,7 +124,7 @@ const en = {
     heading: ['Agents propose.', 'The owner decides.'],
     copy: `The owner works from one private approval console. Every change to the product goes through a pull request and CI: ${MERGED_PULL_REQUESTS} pull requests merged that way on the first day after the repository went public on 2 December 2026, according to GitHub.`,
     points: [
-      { name: 'Pull requests.', text: 'Every change, by an agent or by the owner, is a pull request with tests. It merges only when CI passes and the reviewer approved its exact commit.' },
+      { name: 'Pull requests.', text: 'Every change, by an agent or by the owner, is a pull request with tests. It merges only when CI passes.' },
       { name: 'Approvals.', text: 'Destructive server actions, and changes to the deployment, the CI or the maintainer itself, wait for the owner in the console.' },
       { name: 'Limits.', text: 'The gate’s allowlist, rate limits on every server command and a daily budget on every public answer decide what an agent can do, whatever the model says.' },
     ],
@@ -132,14 +132,14 @@ const en = {
   flow: {
     eyebrow: 'From an alert to a release',
     heading: ['Every change', 'takes the same road.'],
-    copy: 'Whether it starts as an error alert, a plan step or the owner’s request, a change is written, reviewed, gated and shipped the same way. Nothing reaches production around CI.',
-    ariaLabel: 'How a change reaches RetroSpeedLab: signal, write, review, gate and ship',
+    copy: 'Whether it starts as an error alert, a plan step or the owner’s request, a change is written, checked, gated and shipped the same way. Nothing reaches production around CI.',
+    ariaLabel: 'How a change reaches RetroSpeedLab: signal, write, check, gate and ship',
     head: 'RetroSpeedLab / change flow',
     operational: 'Running',
     stages: [
       { title: 'Signal', tools: 'Bugsink · plans · owner', result: 'Task picked' },
       { title: 'Write', tools: 'Claude Code · Kanso', result: 'Commit tested' },
-      { title: 'Review', tools: 'Codex on the exact commit', result: 'Commit approved' },
+      { title: 'Check', tools: 'Every check again', result: 'Checks green' },
       { title: 'Gate', tools: 'CI · approval console', result: '' },
       { title: 'Ship', tools: 'Dokku autodeploy', result: 'Live in minutes' },
     ],
@@ -198,7 +198,7 @@ const en = {
     accent: 'Keep every decision.',
     copy: 'None of this needs a game studio. The same parts fit any team that wants agents to carry real engineering and operations work:',
     items: [
-      'An AI maintainer for one repository, working your error alerts and backlog through reviewed pull requests.',
+      'An AI maintainer for one repository, working your error alerts and backlog through pull requests that merge on green CI.',
       'Production access for agents through an allowlist, with your approval for anything destructive.',
       'Experiments your team can trust, with the statistics checked before a winner ships.',
       'A self-service assistant over your data and documentation that cites its sources and stays within a budget.',
@@ -273,7 +273,7 @@ const de: typeof en = {
       'repo-steward': {
         group: 'repo-steward · kanso-runner',
         title: 'Der Maintainer',
-        text: 'Bearbeitet Fehlermeldungen, die Anfragen des Inhabers und die Umsetzungspläne, einen Schritt pro Sitzung. Claude schreibt, Codex prüft genau diesen Commit, alle Checks laufen, und die Änderung geht als Pull Request hoch, der nur bei grüner CI gemergt wird. kanso-runner wählt den nächsten Planschritt und hält jede Änderung klein und testgetrieben.',
+        text: 'Bearbeitet Fehlermeldungen, die Anfragen des Inhabers und die Umsetzungspläne, einen Schritt pro Sitzung. Claude schreibt, alle Checks laufen erneut, und die Änderung geht als Pull Request hoch, der nur bei grüner CI gemergt wird. kanso-runner wählt den nächsten Planschritt und hält jede Änderung klein und testgetrieben.',
       },
       'ops-gate': {
         group: 'ops-gate',
@@ -297,7 +297,7 @@ const de: typeof en = {
     heading: ['Agenten schlagen vor.', 'Der Inhaber entscheidet.'],
     copy: `Der Inhaber arbeitet in einer privaten Freigabekonsole. Jede Änderung am Produkt läuft über einen Pull Request und die CI: Laut GitHub wurden so ${MERGED_PULL_REQUESTS} Pull Requests am ersten Tag gemergt, nachdem das Repository am 2. Dezember 2026 öffentlich wurde.`,
     points: [
-      { name: 'Pull Requests.', text: 'Jede Änderung, ob von einem Agenten oder vom Inhaber, ist ein Pull Request mit Tests. Er wird nur gemergt, wenn die CI besteht und der Reviewer genau diesen Commit freigegeben hat.' },
+      { name: 'Pull Requests.', text: 'Jede Änderung, ob von einem Agenten oder vom Inhaber, ist ein Pull Request mit Tests. Er wird nur gemergt, wenn die CI besteht.' },
       { name: 'Freigaben.', text: 'Destruktive Serveraktionen und Änderungen an Deployment, CI oder dem Maintainer selbst warten in der Konsole auf den Inhaber.' },
       { name: 'Grenzen.', text: 'Die Allowlist des Gates, Rate-Limits für jeden Serverbefehl und ein Tagesbudget für jede öffentliche Antwort bestimmen, was ein Agent tun kann, egal was das Modell sagt.' },
     ],
@@ -306,13 +306,13 @@ const de: typeof en = {
     eyebrow: 'Von der Fehlermeldung zum Release',
     heading: ['Jede Änderung', 'nimmt denselben Weg.'],
     copy: 'Ob sie als Fehlermeldung, als Planschritt oder als Anfrage des Inhabers beginnt: Eine Änderung wird auf dieselbe Weise geschrieben, geprüft, freigegeben und ausgeliefert. Nichts erreicht die Produktion an der CI vorbei.',
-    ariaLabel: 'Wie eine Änderung RetroSpeedLab erreicht: Signal, Schreiben, Review, Gate und Auslieferung',
+    ariaLabel: 'Wie eine Änderung RetroSpeedLab erreicht: Signal, Schreiben, Prüfen, Gate und Auslieferung',
     head: 'RetroSpeedLab / Änderungsweg',
     operational: 'In Betrieb',
     stages: [
       { title: 'Signal', tools: 'Bugsink · Pläne · Inhaber', result: 'Aufgabe gewählt' },
       { title: 'Schreiben', tools: 'Claude Code · Kanso', result: 'Commit getestet' },
-      { title: 'Review', tools: 'Codex prüft genau diesen Commit', result: 'Commit freigegeben' },
+      { title: 'Prüfen', tools: 'Alle Checks erneut', result: 'Checks grün' },
       { title: 'Gate', tools: 'CI · Freigabekonsole', result: '' },
       { title: 'Ausliefern', tools: 'Dokku-Autodeploy', result: 'In Minuten live' },
     ],
@@ -371,7 +371,7 @@ const de: typeof en = {
     accent: 'Jede Entscheidung behalten.',
     copy: 'Nichts davon braucht ein Spielestudio. Dieselben Bausteine passen zu jedem Team, das Agenten echte Entwicklungs- und Betriebsarbeit übernehmen lassen will:',
     items: [
-      'Ein KI-Maintainer für ein Repository, der Ihre Fehlermeldungen und Ihr Backlog über geprüfte Pull Requests abarbeitet.',
+      'Ein KI-Maintainer für ein Repository, der Ihre Fehlermeldungen und Ihr Backlog über Pull Requests abarbeitet, die bei grüner CI gemergt werden.',
       'Produktionszugriff für Agenten über eine Allowlist, mit Ihrer Freigabe für alles Destruktive.',
       'Experimente, denen Ihr Team traut, weil die Statistik geprüft ist, bevor ein Gewinner live geht.',
       'Ein Self-Service-Assistent über Ihre Daten und Dokumentation, der seine Quellen nennt und im Budget bleibt.',

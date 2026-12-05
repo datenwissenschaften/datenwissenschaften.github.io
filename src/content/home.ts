@@ -60,7 +60,7 @@ const en = {
   agents: {
     eyebrow: 'Public proof',
     title: 'AI agents running a product.',
-    copy: 'RetroSpeedLab is the live proof: a game studio run by AI agents. Agents wrote its 24 original 8-bit games, an AI speedruns them live on Twitch, and automated developers fix, review and merge the code while the owner decides in an approval console. Each part is open source and built so other teams can use it.',
+    copy: 'RetroSpeedLab is the live proof: a game studio run by AI agents. Agents wrote its 24 original 8-bit games, an AI speedruns them live on Twitch, and automated developers fix, test and merge the code while the owner decides in an approval console. Each part is open source and built so other teams can use it.',
     openSource: 'See the open-source parts',
     visitLab: 'Visit RetroSpeedLab ↗',
     imageAlt: 'Robots at work in a pixel-art game studio, drawing levels, playing an arcade cabinet and filming, while a human relaxes on the sofa',
@@ -133,7 +133,7 @@ const de: typeof en = {
   agents: {
     eyebrow: 'Öffentlicher Beleg',
     title: 'KI-Agenten, die ein Produkt betreiben.',
-    copy: 'RetroSpeedLab ist der laufende Beleg: ein Spielestudio, das von KI-Agenten betrieben wird. Agenten haben seine 24 eigenen 8-Bit-Spiele geschrieben, eine KI speedrunt sie live auf Twitch, und automatisierte Entwickler beheben, prüfen und mergen den Code, während der Inhaber in einer Freigabekonsole entscheidet. Jeder Baustein ist Open Source und so gebaut, dass andere Teams ihn nutzen können.',
+    copy: 'RetroSpeedLab ist der laufende Beleg: ein Spielestudio, das von KI-Agenten betrieben wird. Agenten haben seine 24 eigenen 8-Bit-Spiele geschrieben, eine KI speedrunt sie live auf Twitch, und automatisierte Entwickler beheben, testen und mergen den Code, während der Inhaber in einer Freigabekonsole entscheidet. Jeder Baustein ist Open Source und so gebaut, dass andere Teams ihn nutzen können.',
     openSource: 'Zu den Open-Source-Bausteinen',
     visitLab: 'RetroSpeedLab besuchen ↗',
     imageAlt: 'Roboter bei der Arbeit in einem Pixel-Art-Spielestudio: Sie zeichnen Level, spielen an einem Arcade-Automaten und filmen, während ein Mensch auf dem Sofa entspannt',
