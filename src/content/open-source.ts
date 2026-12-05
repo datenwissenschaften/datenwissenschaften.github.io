@@ -56,8 +56,8 @@ const en = {
       imageAlt: 'A robot rakes a zen garden into clean lines while stepping stones cross the pond to a lantern with a ticked checklist',
     },
     'repo-steward': {
-      line: 'An AI maintainer harness: requests from an approval console, a review of the exact commit, and merges only when CI is green.',
-      imageAlt: 'Two AI maintainers at a workbench: one tends the branches, the other reviews and gives a thumbs up, and the CI light is green',
+      line: 'An AI maintainer harness: requests from an approval console, Claude builds, and merges only when CI is green.',
+      imageAlt: 'Two AI maintainers at a workbench, tending the branches while the CI light is green',
     },
     'experimentation-toolkit': {
       line: 'Typed A/B test statistics with sample-ratio checks, multiple-testing correction and power, plus an MCP server for agents.',
@@ -95,8 +95,8 @@ const de: typeof en = {
       imageAlt: 'Ein Roboter recht einen Zen-Garten in klare Linien, während Trittsteine über den Teich zu einer Laterne mit abgehakter Checkliste führen',
     },
     'repo-steward': {
-      line: 'Ein Harness für einen KI-Maintainer: Anfragen aus einer Freigabekonsole, ein Review genau dieses Commits und Merges nur bei grüner CI.',
-      imageAlt: 'Zwei KI-Maintainer an einer Werkbank: Einer pflegt die Branches, der andere prüft und zeigt den Daumen hoch, und das CI-Licht ist grün',
+      line: 'Ein Harness für einen KI-Maintainer: Anfragen aus einer Freigabekonsole, Claude baut, und Merges nur bei grüner CI.',
+      imageAlt: 'Zwei KI-Maintainer an einer Werkbank pflegen die Branches, während das CI-Licht grün ist',
     },
     'experimentation-toolkit': {
       line: 'Typisierte Statistik für A/B-Tests mit Sample-Ratio-Prüfung, Korrektur für multiples Testen und Poweranalyse, dazu ein MCP-Server für Agenten.',
