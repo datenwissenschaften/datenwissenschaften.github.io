@@ -53,6 +53,7 @@ Feature: Booking a call
       | 2026-12-08 10:00 |
       | 2027-01-05 10:00 |
       | 2026-12-09 16:00 |
+      | 2026-12-16 10:00 |
 
   Scenario Outline: Invalid details are refused
     When a visitor books "2026-12-09 10:00" with <field> set to "<value>"

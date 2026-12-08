@@ -81,7 +81,8 @@ environment; everything else is a constant in `chat/src/ask/`.
 ## Booking a call
 
 `booking/` is the service behind the slot picker on the contact page, the Dokku app `datenwissenschaften-book` at
-book.datenwissenschaften.com. It offers 30-minute calls Monday to Friday from 10:00 to 16:00 in Johannesburg, at least
+book.datenwissenschaften.com. It offers 30-minute calls Monday to Friday from 10:00 to 16:00 in Johannesburg, except on
+South African and nationwide German public holidays, at least
 24 hours and at most four weeks ahead, 15 minutes away from any busy or all-day event in any of Martin's Fastmail
 calendars, which it reads over CalDAV (task lists are skipped). A booking is checked against all calendars again right
 before it is written into the calendar "Datenwissenschaften", with its own room on meet.datenwissenschaften.com,

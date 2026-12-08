@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 
 from book.calendar import Event
-from book.rules import BUFFER, CALL, DAY_END, DAY_START, HORIZON, NOTICE, WORKDAYS, ZONE
+from book.rules import BUFFER, CALL, DAY_END, DAY_START, HOLIDAYS, HORIZON, NOTICE, WORKDAYS, ZONE
 
 
 def bookable(now: datetime) -> tuple[datetime, datetime]:
@@ -17,14 +17,14 @@ def searched(now: datetime) -> tuple[datetime, datetime]:
 
 
 def open_slots(now: datetime, events: Iterable[Event]) -> list[datetime]:
-    """The starts (UTC) of every free call: on workdays within working hours, after the notice period, before the horizon,
-    and at least BUFFER away from every busy event."""
+    """The starts (UTC) of every free call: on workdays that are no public holiday, within working hours, after the notice
+    period, before the horizon, and at least BUFFER away from every busy event."""
     first, last = bookable(now)
     busy = [event for event in events if event.busy]
     slots: list[datetime] = []
     day = first.astimezone(ZONE).date()
     while day <= last.astimezone(ZONE).date():
-        if day.weekday() in WORKDAYS:
+        if day.weekday() in WORKDAYS and day not in HOLIDAYS:
             start = datetime.combine(day, DAY_START, ZONE)
             closing = datetime.combine(day, DAY_END, ZONE)
             while start + CALL <= closing:

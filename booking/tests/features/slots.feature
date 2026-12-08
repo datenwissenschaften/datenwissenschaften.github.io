@@ -1,6 +1,7 @@
 Feature: Free slots
   Visitors see the 30-minute slots in which Martin is free: Monday to Friday from 10:00 to 16:00 in Johannesburg,
-  at least 24 hours ahead, at most four weeks ahead, and 15 minutes away from anything else in any of his calendars.
+  except on South African and German public holidays, at least 24 hours ahead, at most four weeks ahead, and 15 minutes
+  away from anything else in any of his calendars.
 
   Background:
     Given it is Monday "2026-12-07 10:15" in Johannesburg
@@ -21,6 +22,24 @@ Feature: Free slots
     When a visitor asks for the free slots
     Then there are no slots on "2026-12-12"
     And there are no slots on "2026-12-13"
+
+  Scenario: South African public holidays offer no slots
+    Given the calendar is empty
+    When a visitor asks for the free slots
+    Then there are no slots on "2026-12-16"
+
+  Scenario: German public holidays offer no slots
+    Given it is Monday "2027-05-03 10:15" in Johannesburg
+    And the calendar is empty
+    When a visitor asks for the free slots
+    Then there are no slots on "2027-05-06"
+    And the slots on "2027-05-07" start at "10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30"
+
+  Scenario: Christmas and New Year offer no slots
+    Given the calendar is empty
+    When a visitor asks for the free slots
+    Then there are no slots on "2026-12-25"
+    And there are no slots on "2027-01-01"
 
   Scenario: Slots end four weeks ahead
     Given the calendar is empty
