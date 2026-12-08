@@ -1,0 +1,50 @@
+Feature: Free slots
+  Visitors see the 30-minute slots in which Martin is free: Monday to Friday from 10:00 to 16:00 in Johannesburg,
+  at least 24 hours ahead, at most four weeks ahead, and 15 minutes away from anything else in his calendar.
+
+  Background:
+    Given it is Monday "2026-12-07 10:15" in Johannesburg
+
+  Scenario: A free working day offers twelve half-hour slots
+    Given the calendar is empty
+    When a visitor asks for the free slots
+    Then the slots on "2026-12-09" start at "10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30"
+    And the answer names the time zone "Africa/Johannesburg" and 30-minute slots
+
+  Scenario: A slot needs 24 hours of notice
+    Given the calendar is empty
+    When a visitor asks for the free slots
+    Then the first slot starts at "2026-12-08 10:30"
+
+  Scenario: Weekends offer no slots
+    Given the calendar is empty
+    When a visitor asks for the free slots
+    Then there are no slots on "2026-12-12"
+    And there are no slots on "2026-12-13"
+
+  Scenario: Slots end four weeks ahead
+    Given the calendar is empty
+    When a visitor asks for the free slots
+    Then the last slot starts at "2027-01-04 10:00"
+
+  Scenario: A busy event blocks the slots within 15 minutes of it
+    Given an event on "2026-12-09" from "11:00" to "12:00"
+    When a visitor asks for the free slots
+    Then the slots on "2026-12-09" start at "10:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30"
+
+  Scenario: Events marked as free or cancelled do not block
+    Given a free event on "2026-12-09" from "10:00" to "16:00"
+    And a cancelled event on "2026-12-10" from "10:00" to "16:00"
+    When a visitor asks for the free slots
+    Then the slots on "2026-12-09" start at "10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30"
+    And the slots on "2026-12-10" start at "10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30"
+
+  Scenario: An all-day event blocks the whole day
+    Given an all-day event on "2026-12-09"
+    When a visitor asks for the free slots
+    Then there are no slots on "2026-12-09"
+
+  Scenario: The calendar cannot be reached
+    Given the calendar cannot be reached
+    When a visitor asks for the free slots
+    Then the answer is "503"

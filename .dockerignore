@@ -8,3 +8,6 @@ chat/.venv
 **/__pycache__
 chat/.pytest_cache
 chat/.ruff_cache
+booking/.venv
+booking/.pytest_cache
+booking/.ruff_cache

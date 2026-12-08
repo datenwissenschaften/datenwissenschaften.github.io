@@ -1,0 +1,20 @@
+{
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  },
+  "healthchecks": {
+    "web": [
+      {
+        "type": "startup",
+        "name": "Book startup",
+        "description": "Wait until the app answers health checks",
+        "path": "/health",
+        "attempts": 15,
+        "timeout": 5,
+        "wait": 2
+      }
+    ]
+  }
+}

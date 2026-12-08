@@ -1,0 +1,48 @@
+[project]
+name = "datenwissenschaften-book"
+version = "1.0.0"
+description = "Offers free 30-minute slots from Dr. Franke Datenwissenschaften's calendar and books them with a Jitsi room"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "caldav>=3.7.0",
+    "email-validator>=2.4.0",
+    "fastapi>=0.165.2",
+    "icalendar>=7.3.3",
+    "limits>=5.8.0",
+    "loguru>=0.8.0",
+    "uvicorn>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "book"
+
+[dependency-groups]
+dev = [
+    "httpx2>=0.1",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-bdd>=9.0.1",
+    "radicale>=3.9.3",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+bdd_features_base_dir = "tests/features"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
