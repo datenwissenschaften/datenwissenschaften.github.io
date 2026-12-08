@@ -1,9 +1,13 @@
 from datetime import time, timedelta
 from zoneinfo import ZoneInfo
 
+import holidays
+
 # Martin's working hours in his own time zone: the calendar's slots and its all-day and floating events are read in it.
 ZONE = ZoneInfo("Africa/Johannesburg")
 WORKDAYS = frozenset({0, 1, 2, 3, 4})
+# Public holidays where Martin lives and where most clients are offer no slots; Germany counts its nationwide holidays only.
+HOLIDAYS = holidays.country_holidays("ZA") + holidays.country_holidays("DE")
 DAY_START = time(10)
 DAY_END = time(16)
 CALL = timedelta(minutes=30)
