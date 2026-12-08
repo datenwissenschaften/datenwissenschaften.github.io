@@ -1,6 +1,7 @@
 Feature: Booking a call
-  A visitor books one of the free slots. The booking lands in Martin's calendar with a fresh room on
-  meet.datenwissenschaften.com, organized by Martin with the visitor as attendee.
+  A visitor books one of the free slots. The booking lands in Martin's calendar "Datenwissenschaften" with a fresh room
+  on meet.datenwissenschaften.com, organized by Martin with the visitor as attendee, and the service mails the visitor
+  the invitation. That calendar is synced from iCloud, so no calendar server is trusted to send the invitation.
 
   Background:
     Given it is Monday "2026-12-07 10:15" in Johannesburg
@@ -11,6 +12,7 @@ Feature: Booking a call
     Then the answer is "201"
     And the booking is confirmed with a room on meet.datenwissenschaften.com
     And the calendar holds one event on "2026-12-09" from "10:00" to "10:30"
+    And the event is in the calendar "Datenwissenschaften"
     And the event is organized by Martin with "ada@example.com" as attendee
     And the event names "Ada Lovelace", "ada@example.com", "Forecasting for a bakery chain" and the room
     And the slot "2026-12-09 10:00" is no longer offered
@@ -31,6 +33,13 @@ Feature: Booking a call
     And an event on "2026-12-09" from "10:30" to "11:00"
     When "Ada Lovelace" with "ada@example.com" books "2026-12-09 10:00"
     Then the answer is "409"
+
+  Scenario: A slot that filled up in another of Martin's calendars after it was shown is refused
+    Given a visitor saw the slot "2026-12-09 10:00"
+    And an event in the calendar "Private" on "2026-12-09" from "10:00" to "11:00"
+    When "Ada Lovelace" with "ada@example.com" books "2026-12-09 10:00"
+    Then the answer is "409"
+    And the calendar holds no events
 
   Scenario Outline: A time that is no free slot is refused
     When "Ada Lovelace" with "ada@example.com" books "<time>"
@@ -75,13 +84,22 @@ Feature: Booking a call
     Then the answer is "201"
     And the event is organized by Martin without attendees
     And the event is a meeting that opens the room
+    And no mail is sent
 
-  Scenario: Without Fastmail's invitations the booker gets a confirmation mail
-    Given invitations go out by mail
+  Scenario: The booker gets the invitation by mail
     When "Ada Lovelace" with "ada@example.com" books "2026-12-09 10:00"
     Then the answer is "201"
     And the event tells the calendar server not to send the invitation itself
     And "ada@example.com" gets a mail with the invitation and the room
+    And the mail comes from the service's sender with replies going to Martin
+    And the mailed invitation has the UID of the calendar event
+
+  Scenario: A booking whose invitation cannot be mailed is undone
+    Given the mail server refuses mail
+    When "Ada Lovelace" with "ada@example.com" books "2026-12-09 10:00"
+    Then the answer is "503"
+    And the calendar holds no events
+    And the slot "2026-12-09 10:00" is offered again
 
   Scenario: Only the website may book from a browser
     When a page on "https://example.com" asks whether it may book

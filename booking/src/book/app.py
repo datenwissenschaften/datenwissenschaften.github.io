@@ -16,8 +16,7 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from book import room, slots
 from book.calendar import Calendar, CalendarUnavailable
-from book.environment import Invites
-from book.invite import Booking, Language, confirmation, invitation, new_room
+from book.invite import Booking, Language, confirmation, invitation, new_room, new_uid
 from book.mail import Mailer
 from book.rules import BOOKING_RATE, BOOKINGS_PER_DAY, CALL, SITE_URL, SLOTS_RATE, ZONE
 
@@ -77,8 +76,8 @@ def create_app(
     now: Callable[[], datetime],
     *,
     organizer: str,
+    sender: str,
     own: frozenset[str],
-    invites: Invites,
     host_token: str,
     trusted_proxies: list[str],
 ) -> FastAPI:
@@ -125,27 +124,36 @@ def create_app(
             raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many bookings today")
         call = Booking(details.start, details.name, str(details.email), details.message, details.locale, details.zone)
         attendee = call.email.casefold() not in own_addresses
-        link = new_room()
+        link, uid = new_room(), new_uid()
         with writing:
             if call.start not in free_slots():
                 raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This time is not free")
-            event = invitation(call, link, organizer, attendee=attendee, server_invites=invites == "caldav")
             try:
-                calendar.add(event)
+                calendar.add(invitation(call, uid, link, organizer, attendee=attendee))
             except CalendarUnavailable as error:
                 logger.error(f"Book: the booking could not be written: {error}")
                 raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="The calendar is unavailable") from error
+            if attendee:
+                request_ics = invitation(call, uid, link, organizer, attendee=True, method="REQUEST")
+                try:
+                    mailer.send(confirmation(call, link, sender, organizer, request_ics))
+                except OSError as error:
+                    # A booking the booker never hears of only blocks the slot: it is taken back out of the calendar.
+                    logger.error(f"Book: the invitation could not be mailed, so the booking is undone: {error}")
+                    undo(uid)
+                    raise HTTPException(
+                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="The invitation could not be sent"
+                    ) from error
         limiter.hit(daily, "book")
         logger.info(f"Book: a {call.language} call was booked for {call.start.isoformat()}")
-        if attendee and invites == "smtp":
-            request_ics = invitation(call, link, organizer, attendee=True, server_invites=False, method="REQUEST")
-            try:
-                mailer.send(confirmation(call, link, organizer, request_ics))
-            except OSError as error:
-                # The call stands in Martin's calendar with the booker's address, so he can still reach the booker.
-                logger.error(f"Book: the confirmation mail failed: {error}")
         response.status_code = status.HTTP_201_CREATED
         return Booked(start=call.start, end=call.end, room=link)
+
+    def undo(uid: str) -> None:
+        try:
+            calendar.remove(uid)
+        except CalendarUnavailable as error:
+            logger.error(f"Book: the unsent booking {uid} stays in the calendar: {error}")
 
     def room_action(state: RoomState, authorization: Annotated[str, Header()] = "") -> RoomAction:
         if not secrets.compare_digest(authorization.encode(), f"Bearer {host_token}".encode()):

@@ -66,11 +66,16 @@ def description(booking: Booking, room: str) -> str:
     )
 
 
-def invitation(booking: Booking, room: str, organizer: str, *, attendee: bool, server_invites: bool, method: str | None = None) -> str:
+def new_uid() -> str:
+    """The booking's UID: the calendar event, its iCloud copy and the mailed invitation all carry it."""
+    return f"{uuid.uuid4()}@datenwissenschaften.com"
+
+
+def invitation(booking: Booking, uid: str, room: str, organizer: str, *, attendee: bool, method: str | None = None) -> str:
     """The call as an iCalendar object, organized by Martin, with the booker as attendee unless Martin booked it himself.
 
-    With server_invites the calendar server sends the invitation (CalDAV scheduling, RFC 6638); without it the attendee
-    is marked SCHEDULE-AGENT=CLIENT and the service mails the invitation itself, with method REQUEST.
+    The attendee is marked SCHEDULE-AGENT=CLIENT (RFC 6638): the service mails the invitation itself, with method
+    REQUEST, and no calendar server along the Fastmail and iCloud sync sends another one.
     """
     calendar = icalendar.Calendar()
     put(calendar, "PRODID", PRODID)
@@ -78,7 +83,7 @@ def invitation(booking: Booking, room: str, organizer: str, *, attendee: bool, s
     if method is not None:
         put(calendar, "METHOD", method)
     event = icalendar.Event()
-    put(event, "UID", f"{uuid.uuid4()}@datenwissenschaften.com")
+    put(event, "UID", uid)
     put(event, "DTSTAMP", datetime.now(UTC))
     put(event, "DTSTART", booking.start.astimezone(UTC))
     put(event, "DTEND", booking.end.astimezone(UTC))
@@ -90,19 +95,18 @@ def invitation(booking: Booking, room: str, organizer: str, *, attendee: bool, s
     put(event, "TRANSP", "OPAQUE")
     put(event, "ORGANIZER", f"mailto:{organizer}", parameters={"CN": HOST})
     if attendee:
-        parameters = {"CN": booking.name, "ROLE": "REQ-PARTICIPANT", "PARTSTAT": "NEEDS-ACTION", "RSVP": "TRUE"}
-        if not server_invites:
-            parameters["SCHEDULE-AGENT"] = "CLIENT"
+        parameters = {"CN": booking.name, "ROLE": "REQ-PARTICIPANT", "PARTSTAT": "NEEDS-ACTION", "RSVP": "TRUE", "SCHEDULE-AGENT": "CLIENT"}
         put(event, "ATTENDEE", f"mailto:{booking.email}", parameters=parameters)
     calendar.add_component(event)
     return calendar.to_ical().decode()
 
 
-def confirmation(booking: Booking, room: str, organizer: str, request: str) -> EmailMessage:
-    """The mail that carries the invitation when the calendar server does not send it."""
+def confirmation(booking: Booking, room: str, sender: str, organizer: str, request: str) -> EmailMessage:
+    """The mail that carries the invitation: from the service's sender, with replies and RSVPs going to Martin."""
     copy = COPY[booking.language]
     mail = EmailMessage()
-    mail["From"] = f"{HOST} <{organizer}>"
+    mail["From"] = f"{HOST} <{sender}>"
+    mail["Reply-To"] = organizer
     mail["To"] = booking.email
     day = booking.start.astimezone(ZoneInfo(booking.zone)).strftime(copy["day"]) + f" ({booking.zone})"
     mail["Subject"] = copy["subject"].format(host=HOST, day=day)

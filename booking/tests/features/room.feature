@@ -28,6 +28,12 @@ Feature: The meeting room runs only around meetings
     When the host reports that Jitsi is running with 0 participants
     Then the room's action is "keep"
 
+  Scenario: A meeting in another of Martin's calendars starts the room
+    Given a meeting in the calendar "Private" on "2026-12-10" from "15:00" to "15:30"
+    And it is "2026-12-10 14:55" in Johannesburg
+    When the host reports that Jitsi is stopped with unknown participants
+    Then the room's action is "start"
+
   Scenario: An event without a room does not start Jitsi
     Given an event on "2026-12-10" from "10:00" to "10:30"
     And it is "2026-12-10 10:00" in Johannesburg

@@ -124,7 +124,7 @@ const en = {
       {
         title: 'Booking a call',
         paragraphs: [
-          'The slot picker on the contact page loads the free times from our own booking service at book.datenwissenschaften.com, which runs on our server and sets no cookie. When you book a call, your name, email address, optional message, the chosen time and your browser’s time zone go to that service. It writes the appointment, with these details and the link to the video room, into our calendar at Fastmail Pty Ltd (Australia), which stores it and sends you the invitation by email. The service uses your IP address, held in memory for at most one hour, to limit how many bookings one connection can make. We use these details only to prepare and hold the call.',
+          'The slot picker on the contact page loads the free times from our own booking service at book.datenwissenschaften.com, which runs on our server and sets no cookie. When you book a call, your name, email address, optional message, the chosen time and your browser’s time zone go to that service. It writes the appointment, with these details and the link to the video room, into our calendar, which Fastmail Pty Ltd (Australia) keeps and syncs with Apple iCloud (Apple Distribution International Ltd., Ireland), and mails you the invitation through Fastmail. The service uses your IP address, held in memory for at most one hour, to limit how many bookings one connection can make. We use these details only to prepare and hold the call.',
         ],
       },
       {
@@ -267,7 +267,7 @@ const de: typeof en = {
       {
         title: 'Terminbuchung',
         paragraphs: [
-          'Die Terminauswahl auf der Kontaktseite lädt die freien Zeiten von unserem eigenen Buchungsdienst unter book.datenwissenschaften.com, der auf unserem Server läuft und kein Cookie setzt. Wenn Sie einen Termin buchen, gehen Ihr Name, Ihre E-Mail-Adresse, Ihre optionale Nachricht, der gewählte Termin und die Zeitzone Ihres Browsers an diesen Dienst. Er trägt den Termin mit diesen Angaben und dem Link zum Videoraum in unseren Kalender bei Fastmail Pty Ltd (Australien) ein, die ihn speichert und Ihnen die Einladung per E-Mail sendet. Der Dienst nutzt Ihre IP-Adresse, die höchstens eine Stunde im Arbeitsspeicher bleibt, um zu begrenzen, wie viele Buchungen eine Verbindung vornehmen kann. Wir verwenden diese Angaben nur, um das Gespräch vorzubereiten und zu führen.',
+          'Die Terminauswahl auf der Kontaktseite lädt die freien Zeiten von unserem eigenen Buchungsdienst unter book.datenwissenschaften.com, der auf unserem Server läuft und kein Cookie setzt. Wenn Sie einen Termin buchen, gehen Ihr Name, Ihre E-Mail-Adresse, Ihre optionale Nachricht, der gewählte Termin und die Zeitzone Ihres Browsers an diesen Dienst. Er trägt den Termin mit diesen Angaben und dem Link zum Videoraum in unseren Kalender ein, den Fastmail Pty Ltd (Australien) führt und mit Apple iCloud (Apple Distribution International Ltd., Irland) abgleicht, und sendet Ihnen die Einladung über Fastmail per E-Mail. Der Dienst nutzt Ihre IP-Adresse, die höchstens eine Stunde im Arbeitsspeicher bleibt, um zu begrenzen, wie viele Buchungen eine Verbindung vornehmen kann. Wir verwenden diese Angaben nur, um das Gespräch vorzubereiten und zu führen.',
         ],
       },
       {

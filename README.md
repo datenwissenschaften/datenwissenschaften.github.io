@@ -82,21 +82,25 @@ environment; everything else is a constant in `chat/src/ask/`.
 
 `booking/` is the service behind the slot picker on the contact page, the Dokku app `datenwissenschaften-book` at
 book.datenwissenschaften.com. It offers 30-minute calls Monday to Friday from 10:00 to 16:00 in Johannesburg, at least
-24 hours and at most four weeks ahead, 15 minutes away from anything else in Martin's Fastmail calendar, which it reads
-and writes over CalDAV. A booking is checked against the calendar again right before it is written, gets its own room on
-meet.datenwissenschaften.com and lands in the calendar organized by Martin with the booker as attendee; Fastmail sends
-the invitation. The behavior is specified in `booking/tests/features/`; rate limits per visitor and per day and a honeypot
-field guard the form.
+24 hours and at most four weeks ahead, 15 minutes away from any busy or all-day event in any of Martin's Fastmail
+calendars, which it reads over CalDAV (task lists are skipped). A booking is checked against all calendars again right
+before it is written into the calendar "Datenwissenschaften", with its own room on meet.datenwissenschaften.com,
+organized by Martin with the booker as attendee. The service mails the booker the invitation (.ics with the event's UID)
+from `SMTP_FROM`, with replies going to Martin; if that mail fails, the booking is taken out again. The behavior is
+specified in `booking/tests/features/`; rate limits per visitor and per day and a honeypot field guard the form.
+
+"Datenwissenschaften" is synced into Fastmail from iCloud every few minutes, so an event added on iCloud can take that
+long to block a slot, and a booking takes that long to show up on Apple devices.
 
 ```bash
 cd booking
 make check   # ruff, ruff format, pyright, pytest (Gherkin scenarios with pytest-bdd, CalDAV against Radicale)
 ```
 
-It needs `CALDAV_URL` (`https://caldav.fastmail.com/dav/`), `CALDAV_USER`, `CALDAV_PASSWORD` (a Fastmail app password
-with CalDAV and SMTP access), `CALDAV_CALENDAR` (the calendar's name), `BOOK_HOST_TOKEN` and `TRUSTED_PROXY_IPS`.
-`BOOK_ORGANIZER` names another of Martin's addresses as organizer; `BOOK_INVITES=smtp` sends the invitation as a mail
-through Fastmail SMTP instead of Fastmail's own CalDAV scheduling.
+Its environment: `CALDAV_URL` (`https://caldav.fastmail.com/dav/`), `CALDAV_USER` and `CALDAV_PASSWORD` (a Fastmail app
+password with CalDAV access); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USE_TLS` (STARTTLS), `SMTP_USER`, `SMTP_PASSWORD` and
+`SMTP_FROM`, as in Martin's other apps; `BOOK_HOST_TOKEN` and `TRUSTED_PROXY_IPS`. `CALDAV_CALENDAR` names another
+bookings calendar and `BOOK_ORGANIZER` another of Martin's addresses as organizer.
 
 ## Meeting room
 

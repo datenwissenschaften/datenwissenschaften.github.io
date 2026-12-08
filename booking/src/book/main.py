@@ -17,14 +17,16 @@ def utc_now() -> datetime:
 def app() -> FastAPI:
     environment = book_environment(os.environ)
     client = DAVClient(url=environment.caldav_url, username=environment.caldav_user, password=environment.caldav_password, timeout=15)
-    calendar = CalDavCalendar(client, environment.caldav_calendar)
+    mailer = SmtpMailer(
+        environment.smtp_host, environment.smtp_port, environment.smtp_use_tls, environment.smtp_user, environment.smtp_password
+    )
     return create_app(
-        calendar,
-        SmtpMailer(environment.caldav_user, environment.caldav_password),
+        CalDavCalendar(client, environment.caldav_calendar),
+        mailer,
         utc_now,
         organizer=environment.organizer,
+        sender=environment.smtp_from,
         own=frozenset({environment.organizer, environment.caldav_user}),
-        invites=environment.invites,
         host_token=environment.host_token,
         trusted_proxies=environment.trusted_proxies,
     )

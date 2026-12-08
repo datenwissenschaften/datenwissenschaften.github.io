@@ -6,7 +6,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 import httpx2 as httpx
-from conftest import HOST_TOKEN, MARTIN, Clock, MemoryCalendar, Outbox, Setup
+from conftest import BOOKINGS, HOST_TOKEN, MARTIN, SENDER, Clock, MemoryCalendar, Outbox
 from fastapi.testclient import TestClient
 from pytest_bdd import given, parsers, then, when
 
@@ -54,7 +54,7 @@ def it_is(clock: Clock, text: str) -> None:
 
 @given("the calendar is empty")
 def empty(calendar: MemoryCalendar) -> None:
-    assert calendar.objects == []
+    assert all(objects == [] for objects in calendar.calendars.values())
 
 
 @given("the calendar cannot be reached")
@@ -65,6 +65,27 @@ def unreachable(calendar: MemoryCalendar) -> None:
 @given(parsers.parse('an event on "{day}" from "{start}" to "{end}"'))
 def an_event(calendar: MemoryCalendar, day: str, start: str, end: str) -> None:
     calendar.add_event(on(day, start), on(day, end), SUMMARY="Dentist")
+
+
+@given(parsers.parse('an event in the calendar "{name}" on "{day}" from "{start}" to "{end}"'))
+def an_event_in(calendar: MemoryCalendar, name: str, day: str, start: str, end: str) -> None:
+    calendar.add_event(on(day, start), on(day, end), calendar=name, SUMMARY="Dentist")
+
+
+@given(parsers.parse('a meeting in the calendar "{name}" on "{day}" from "{start}" to "{end}"'))
+def a_meeting_in(calendar: MemoryCalendar, name: str, day: str, start: str, end: str) -> None:
+    calendar.add_event(on(day, start), on(day, end), calendar=name, LOCATION=f"{MEET_URL}call-private")
+
+
+@given(parsers.parse('a calendar "{name}" that holds tasks only'))
+def a_task_list(calendar: MemoryCalendar, name: str) -> None:
+    calendar.calendars[name] = []
+    calendar.task_lists.add(name)
+
+
+@given("the mail server refuses mail")
+def refusing(outbox: Outbox) -> None:
+    outbox.refusing = True
 
 
 @given(parsers.parse('a free event on "{day}" from "{start}" to "{end}"'))
@@ -80,7 +101,7 @@ def a_cancelled_event(calendar: MemoryCalendar, day: str, start: str, end: str) 
 @given(parsers.parse('an all-day event on "{day}"'))
 def an_all_day_event(calendar: MemoryCalendar, day: str) -> None:
     first = date.fromisoformat(day)
-    calendar.add_event(first, first + timedelta(days=1))  # pyright: ignore[reportArgumentType]
+    calendar.add_event(first, first + timedelta(days=1))
 
 
 @given(parsers.parse('a meeting on "{day}" from "{start}" to "{end}"'))
@@ -96,11 +117,6 @@ def booked(client: TestClient, name: str, email: str, start: str) -> None:
 @given(parsers.parse('a visitor saw the slot "{start}"'))
 def saw(client: TestClient, start: str) -> None:
     assert moment(start) in local(client.get("/api/slots").json()["slots"])
-
-
-@given("invitations go out by mail")
-def by_mail(setup: Setup) -> None:
-    setup.invites = "smtp"
 
 
 # When
@@ -219,7 +235,6 @@ def organized_with(calendar: MemoryCalendar, email: str) -> None:
     (event,) = calendar.vevents()
     assert str(event["ORGANIZER"]) == f"mailto:{MARTIN}"
     assert str(event["ATTENDEE"]) == f"mailto:{email}"
-    assert "SCHEDULE-AGENT" not in event["ATTENDEE"].params
 
 
 @then("the event is organized by Martin without attendees")
@@ -287,3 +302,37 @@ def allowed(answer: Answer) -> None:
 @then(parsers.parse('the room\'s action is "{action}"'))
 def room_action(answer: Answer, action: str) -> None:
     assert answer.json == {"action": action}
+
+
+@then(parsers.parse('no events were searched in the calendar "{name}"'))
+def not_searched(calendar: MemoryCalendar, name: str) -> None:
+    assert name not in calendar.searched and BOOKINGS in calendar.searched
+
+
+@then(parsers.parse('the event is in the calendar "{name}"'))
+def in_calendar(calendar: MemoryCalendar, name: str) -> None:
+    assert len(calendar.vevents(name)) == 1
+
+
+@then("no mail is sent")
+def no_mail(outbox: Outbox) -> None:
+    assert outbox.sent == []
+
+
+@then("the mail comes from the service's sender with replies going to Martin")
+def sender(outbox: Outbox) -> None:
+    (mail,) = outbox.sent
+    assert SENDER in mail["From"] and mail["Reply-To"] == MARTIN
+
+
+@then("the mailed invitation has the UID of the calendar event")
+def same_uid(outbox: Outbox, calendar: MemoryCalendar) -> None:
+    (mail,) = outbox.sent
+    (attachment,) = mail.iter_attachments()
+    (event,) = calendar.vevents()
+    assert f"UID:{event['UID']}" in attachment.get_content()
+
+
+@then(parsers.parse('the slot "{start}" is offered again'))
+def offered_again(client: TestClient, start: str) -> None:
+    assert moment(start) in local(client.get("/api/slots").json()["slots"])

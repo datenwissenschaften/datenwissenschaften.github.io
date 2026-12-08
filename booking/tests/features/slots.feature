@@ -1,6 +1,6 @@
 Feature: Free slots
   Visitors see the 30-minute slots in which Martin is free: Monday to Friday from 10:00 to 16:00 in Johannesburg,
-  at least 24 hours ahead, at most four weeks ahead, and 15 minutes away from anything else in his calendar.
+  at least 24 hours ahead, at most four weeks ahead, and 15 minutes away from anything else in any of his calendars.
 
   Background:
     Given it is Monday "2026-12-07 10:15" in Johannesburg
@@ -31,6 +31,17 @@ Feature: Free slots
     Given an event on "2026-12-09" from "11:00" to "12:00"
     When a visitor asks for the free slots
     Then the slots on "2026-12-09" start at "10:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30"
+
+  Scenario: An event in any of Martin's calendars blocks the slots near it
+    Given an event in the calendar "Private" on "2026-12-09" from "11:00" to "12:00"
+    When a visitor asks for the free slots
+    Then the slots on "2026-12-09" start at "10:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30"
+
+  Scenario: A calendar for tasks only is not read
+    Given a calendar "Tasks" that holds tasks only
+    When a visitor asks for the free slots
+    Then the answer is "200"
+    And no events were searched in the calendar "Tasks"
 
   Scenario: Events marked as free or cancelled do not block
     Given a free event on "2026-12-09" from "10:00" to "16:00"
