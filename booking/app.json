@@ -1,0 +1,74 @@
+{
+  "env": {
+    "CALDAV_URL": {
+      "description": "Fastmail's CalDAV server, https://caldav.fastmail.com/dav/",
+      "required": true
+    },
+    "CALDAV_USER": {
+      "description": "Martin's Fastmail login; also the organizer unless BOOK_ORGANIZER is set",
+      "required": true
+    },
+    "CALDAV_PASSWORD": {
+      "description": "A Fastmail app password with CalDAV access",
+      "required": true
+    },
+    "CALDAV_CALENDAR": {
+      "description": "The calendar bookings go into (default Datenwissenschaften)",
+      "required": false
+    },
+    "SMTP_HOST": {
+      "description": "Mail server for the invitations",
+      "required": true
+    },
+    "SMTP_PORT": {
+      "description": "Its submission port, 587",
+      "required": true
+    },
+    "SMTP_USE_TLS": {
+      "description": "STARTTLS after connecting (default true)",
+      "required": false
+    },
+    "SMTP_USER": {
+      "description": "Mail login",
+      "required": true
+    },
+    "SMTP_PASSWORD": {
+      "description": "Mail password",
+      "required": true
+    },
+    "SMTP_FROM": {
+      "description": "The invitations' sender; replies go to the organizer",
+      "required": true
+    },
+    "BOOK_ORGANIZER": {
+      "description": "Another of Martin's addresses as organizer",
+      "required": false
+    },
+    "BOOK_HOST_TOKEN": {
+      "description": "Shared with the host's jitsi-on-demand timer",
+      "required": true
+    },
+    "TRUSTED_PROXY_IPS": {
+      "description": "The reverse proxy's addresses",
+      "required": true
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  },
+  "healthchecks": {
+    "web": [
+      {
+        "type": "startup",
+        "name": "Book startup",
+        "description": "Wait until the app answers health checks",
+        "path": "/health",
+        "attempts": 15,
+        "timeout": 5,
+        "wait": 2
+      }
+    ]
+  }
+}

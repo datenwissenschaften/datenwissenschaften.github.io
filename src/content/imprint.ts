@@ -122,9 +122,15 @@ const en = {
         ],
       },
       {
-        title: 'External services',
+        title: 'Booking a call',
         paragraphs: [
-          'The external scheduling link opens Calendly in a separate website; Calendly’s own privacy and cookie terms apply once that service is opened.',
+          'The slot picker on the contact page loads the free times from our own booking service at book.datenwissenschaften.com, which runs on our server and sets no cookie. When you book a call, your name, email address, optional message, the chosen time and your browser’s time zone go to that service. It writes the appointment, with these details and the link to the video room, into our calendar, which Fastmail Pty Ltd (Australia) keeps and syncs with Apple iCloud (Apple Distribution International Ltd., Ireland), and mails you the invitation through Fastmail. The service uses your IP address, held in memory for at most one hour, to limit how many bookings one connection can make. We use these details only to prepare and hold the call.',
+        ],
+      },
+      {
+        title: 'Video calls',
+        paragraphs: [
+          'Calls take place in our own Jitsi Meet at meet.datenwissenschaften.com, which runs on our server and is only switched on around booked calls. You join in the browser without an account, and nothing is recorded. Audio and video go directly between the participants’ browsers where possible, and otherwise through our server. To find a direct connection, your browser asks a STUN server of 8x8, Inc. (USA), the maintainer of Jitsi, for its public IP address; no call content goes to that server.',
         ],
       },
       {
@@ -134,7 +140,7 @@ const en = {
     ] as Principle[],
     thanks: 'Thank you for entrusting Dr. Franke Datenwissenschaften OÜ with your data. We are committed to maintaining high standards of data protection and privacy.',
     effective: 'Effective date: 11 December 2023',
-    reviewed: 'Last reviewed: 3 December 2026',
+    reviewed: 'Last reviewed: 8 December 2026',
     rights: 'All rights reserved.',
   },
 }
@@ -259,9 +265,15 @@ const de: typeof en = {
         ],
       },
       {
-        title: 'Externe Dienste',
+        title: 'Terminbuchung',
         paragraphs: [
-          'Der externe Link zur Terminvereinbarung öffnet Calendly als separate Website; sobald Sie diesen Dienst aufrufen, gelten die Datenschutz- und Cookie-Bestimmungen von Calendly.',
+          'Die Terminauswahl auf der Kontaktseite lädt die freien Zeiten von unserem eigenen Buchungsdienst unter book.datenwissenschaften.com, der auf unserem Server läuft und kein Cookie setzt. Wenn Sie einen Termin buchen, gehen Ihr Name, Ihre E-Mail-Adresse, Ihre optionale Nachricht, der gewählte Termin und die Zeitzone Ihres Browsers an diesen Dienst. Er trägt den Termin mit diesen Angaben und dem Link zum Videoraum in unseren Kalender ein, den Fastmail Pty Ltd (Australien) führt und mit Apple iCloud (Apple Distribution International Ltd., Irland) abgleicht, und sendet Ihnen die Einladung über Fastmail per E-Mail. Der Dienst nutzt Ihre IP-Adresse, die höchstens eine Stunde im Arbeitsspeicher bleibt, um zu begrenzen, wie viele Buchungen eine Verbindung vornehmen kann. Wir verwenden diese Angaben nur, um das Gespräch vorzubereiten und zu führen.',
+        ],
+      },
+      {
+        title: 'Videocalls',
+        paragraphs: [
+          'Gespräche finden in unserem eigenen Jitsi Meet unter meet.datenwissenschaften.com statt, das auf unserem Server läuft und nur rund um gebuchte Termine eingeschaltet ist. Sie nehmen im Browser ohne Konto teil, und nichts wird aufgezeichnet. Ton und Bild gehen nach Möglichkeit direkt zwischen den Browsern der Teilnehmenden, sonst über unseren Server. Um eine direkte Verbindung zu finden, fragt Ihr Browser einen STUN-Server von 8x8, Inc. (USA), dem Betreuer von Jitsi, nach seiner öffentlichen IP-Adresse; Gesprächsinhalte gehen nicht an diesen Server.',
         ],
       },
       {
@@ -271,7 +283,7 @@ const de: typeof en = {
     ],
     thanks: 'Vielen Dank, dass Sie der Dr. Franke Datenwissenschaften OÜ Ihre Daten anvertrauen. Wir legen großen Wert auf einen hohen Standard bei Datenschutz und Privatsphäre.',
     effective: 'Gültig ab: 11. Dezember 2023',
-    reviewed: 'Zuletzt überprüft: 3. Dezember 2026',
+    reviewed: 'Zuletzt überprüft: 8. Dezember 2026',
     rights: 'Alle Rechte vorbehalten.',
   },
 }

@@ -1,6 +1,5 @@
 import type { Localized } from '../i18n'
 
-export const CALENDLY_URL = 'https://calendly.com/datenwissenschaften'
 export const EMAIL = 'martin.franke@datenwissenschaften.com'
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/datenwissenschaften/'
 export const GITHUB_URL = 'https://github.com/datenwissenschaften'

@@ -33,8 +33,6 @@ const failure = computed(() => (typeof props.exchange.reply === 'string' ? c.val
         v-if="reply.book_call"
         class="button button-primary chat-book"
         :href="reply.book_call.url"
-        target="_blank"
-        rel="noopener"
       >{{ reply.book_call.title }} <ArrowIcon /></a>
     </div>
   </li>

@@ -78,6 +78,45 @@ uv run --locked ruff check && uv run --locked ruff format --check && uv run --lo
 It needs `ASK_ANTHROPIC_API_KEY`, `ASK_ALTCHA_KEY` and `TRUSTED_PROXY_IPS` (the reverse proxy's addresses) in its
 environment; everything else is a constant in `chat/src/ask/`.
 
+## Booking a call
+
+`booking/` is the service behind the slot picker on the contact page, the Dokku app `datenwissenschaften-book` at
+book.datenwissenschaften.com. It offers 30-minute calls Monday to Friday from 10:00 to 16:00 in Johannesburg, at least
+24 hours and at most four weeks ahead, 15 minutes away from any busy or all-day event in any of Martin's Fastmail
+calendars, which it reads over CalDAV (task lists are skipped). A booking is checked against all calendars again right
+before it is written into the calendar "Datenwissenschaften", with its own room on meet.datenwissenschaften.com,
+organized by Martin with the booker as attendee. The service mails the booker the invitation (.ics with the event's UID)
+from `SMTP_FROM`, with replies going to Martin; if that mail fails, the booking is taken out again. The behavior is
+specified in `booking/tests/features/`; rate limits per visitor and per day and a honeypot field guard the form.
+
+"Datenwissenschaften" is synced into Fastmail from iCloud every few minutes, so an event added on iCloud can take that
+long to block a slot, and a booking takes that long to show up on Apple devices.
+
+```bash
+cd booking
+make check   # ruff, ruff format, pyright, pytest (Gherkin scenarios with pytest-bdd, CalDAV against Radicale)
+```
+
+Its environment: `CALDAV_URL` (`https://caldav.fastmail.com/dav/`), `CALDAV_USER` and `CALDAV_PASSWORD` (a Fastmail app
+password with CalDAV access); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USE_TLS` (STARTTLS), `SMTP_USER`, `SMTP_PASSWORD` and
+`SMTP_FROM`, as in Martin's other apps; `BOOK_HOST_TOKEN` and `TRUSTED_PROXY_IPS`. `CALDAV_CALENDAR` names another
+bookings calendar and `BOOK_ORGANIZER` another of Martin's addresses as organizer.
+
+## Meeting room
+
+`meet/` holds the host side of the own Jitsi Meet at meet.datenwissenschaften.com: the release's `docker-compose.yml`
+(docker-jitsi-meet stable-11509-2) runs in `/opt/jitsi` with `jitsi.env` as its `.env` (internal passwords from the
+release's `gen-passwords.sh`) and `docker-compose.override.yml`, which caps each container's memory. Only Martin's
+account opens a room (secure domain); guests join without an account once he is in. The host's nginx serves it with
+`meet.conf` and the wildcard certificate, and shows `closed.html` while Jitsi is down.
+
+`jitsi-on-demand.timer` runs `jitsi-on-demand.sh` every two minutes. It reports to `POST /api/room` of the booking service
+whether Jitsi runs and how many participants Jicofo counts (`127.0.0.1:18888/stats`), and starts or stops Jitsi as the
+answer says: it starts 10 minutes before any event in the calendar whose location is a room on meet.datenwissenschaften.com,
+and stops once no such event is within 10 minutes before its start to 15 minutes after its end and no one is in a room.
+For an ad-hoc call, book a slot or add an event with a meet.datenwissenschaften.com link to the calendar. Martin's login
+is in `/etc/jitsi-on-demand/martin-login` on the host, readable by root only.
+
 ## Deployment
 
 Pushes to `main` build in GitHub Actions and deploy to the Dokku app `datenwissenschaften`.

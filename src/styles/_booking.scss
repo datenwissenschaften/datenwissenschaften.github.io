@@ -1,0 +1,153 @@
+/* Contact: the slot picker */
+.booking {
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 110px;
+}
+
+.booking .eyebrow {
+  margin-bottom: 12px;
+}
+
+.booking-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.booking-note a {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.booking fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 22px;
+  border: 0;
+}
+
+.booking legend {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.booking fieldset button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.booking fieldset button:hover,
+.booking fieldset button:focus-visible {
+  border-color: var(--accent);
+}
+
+.booking fieldset button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.booking-form {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.booking-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.booking-form input,
+.booking-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.booking-form textarea {
+  resize: vertical;
+}
+
+.booking-form input:focus,
+.booking-form textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.booking-form .button {
+  justify-self: start;
+}
+
+.booking-form .button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.booking-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: baseline;
+  font-weight: 600;
+}
+
+.booking-selected .text-link {
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+}
+
+/* The honeypot stays out of sight and out of the tab order. */
+.booking-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.booking-refusal {
+  margin-top: 16px;
+  color: var(--accent-soft);
+  font-size: 14px;
+}
+
+.booking-done-title {
+  margin-bottom: 8px;
+  font-family: 'Manrope Variable', 'Manrope', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.booking-done .eyebrow {
+  margin-top: 22px;
+}

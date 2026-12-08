@@ -1,0 +1,10 @@
+# Hard memory caps around the Java heaps of jitsi.env, so a call can never push the VPS's other apps out.
+services:
+  web:
+    mem_limit: 128m
+  prosody:
+    mem_limit: 128m
+  jicofo:
+    mem_limit: 320m
+  jvb:
+    mem_limit: 512m

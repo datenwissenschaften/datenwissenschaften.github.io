@@ -26,8 +26,11 @@
 .DS_Store
 Thumbs.db
 
-# The chat service's Python environment and caches
+# The chat and booking services' Python environments and caches
 /chat/.venv/
+/booking/.venv
 __pycache__/
 /chat/.pytest_cache/
 /chat/.ruff_cache/
+/booking/.pytest_cache/
+/booking/.ruff_cache/
