@@ -1,0 +1,9 @@
+[Unit]
+Description=Check every two minutes whether Jitsi Meet should run
+
+[Timer]
+OnCalendar=*:0/2
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

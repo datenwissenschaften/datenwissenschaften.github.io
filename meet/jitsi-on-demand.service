@@ -1,0 +1,11 @@
+[Unit]
+Description=Start or stop Jitsi Meet around booked calls
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/jitsi-on-demand/jitsi-on-demand.sh
+# Pulling and starting the images can take a few minutes on a busy host.
+TimeoutStartSec=10min
