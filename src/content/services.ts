@@ -132,7 +132,7 @@ const en = {
         id: 'getting-started',
         question: 'How does a project start?',
         answer:
-          'With a free initial call of about 30 minutes, booked via Calendly or by email. We clarify the decision or process you want to improve and which data and systems already exist. If there is a real lever, the next step is one focused question, not a large commitment up front.',
+          'With a free initial call of about 30 minutes, booked on the contact page or by email. We clarify the decision or process you want to improve and which data and systems already exist. If there is a real lever, the next step is one focused question, not a large commitment up front.',
       },
       {
         id: 'remote-consulting',
@@ -290,7 +290,7 @@ const de: typeof en = {
         id: 'getting-started',
         question: 'Wie beginnt ein Projekt?',
         answer:
-          'Mit einem kostenlosen Erstgespräch von etwa 30 Minuten, das Sie über Calendly oder per E-Mail vereinbaren. Wir klären, welche Entscheidung oder welchen Prozess Sie verbessern möchten und welche Daten und Systeme es bereits gibt. Gibt es einen echten Hebel, folgt eine fokussierte erste Frage – keine große Vorabverpflichtung.',
+          'Mit einem kostenlosen Erstgespräch von etwa 30 Minuten, das Sie auf der Kontaktseite oder per E-Mail vereinbaren. Wir klären, welche Entscheidung oder welchen Prozess Sie verbessern möchten und welche Daten und Systeme es bereits gibt. Gibt es einen echten Hebel, folgt eine fokussierte erste Frage – keine große Vorabverpflichtung.',
       },
       {
         id: 'remote-consulting',

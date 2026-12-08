@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import BookingPicker from '../components/BookingPicker.vue'
 import PageIntro from '../components/PageIntro.vue'
 import contactContent from '../content/contact'
-import { CALENDLY_URL, EMAIL } from '../content/site'
+import { EMAIL } from '../content/site'
 import { useContent } from '../i18n'
 
 const c = useContent(contactContent)
@@ -16,7 +17,7 @@ const [emailUser, emailDomain] = EMAIL.split('@')
         <p class="eyebrow">{{ c.direct }}</p>
         <a class="email-link" :href="`mailto:${EMAIL}`">{{ emailUser }}@<br />{{ emailDomain }}</a>
         <p>{{ c.callPrompt }}</p>
-        <a class="button button-primary" :href="CALENDLY_URL" target="_blank" rel="noopener" :aria-label="c.calendarAria">{{ c.calendar }}</a>
+        <BookingPicker />
       </div>
       <aside class="contact-aside">
         <div>

@@ -204,8 +204,7 @@ const en = {
       'A self-service assistant over your data and documentation that cites its sources and stays within a budget.',
     ],
     openSource: 'See the open-source parts',
-    book: 'Book a call ↗',
-    bookAria: 'Book a call about AI agents for your product (opens Calendly in a new tab)',
+    book: 'Book a call',
   },
   book: {
     id: 'book',
@@ -377,8 +376,7 @@ const de: typeof en = {
       'Ein Self-Service-Assistent über Ihre Daten und Dokumentation, der seine Quellen nennt und im Budget bleibt.',
     ],
     openSource: 'Zu den Open-Source-Bausteinen',
-    book: 'Termin vereinbaren ↗',
-    bookAria: 'Einen Termin zu KI-Agenten für Ihr Produkt vereinbaren (öffnet Calendly in einem neuen Tab)',
+    book: 'Termin vereinbaren',
   },
   book: {
     id: 'book',

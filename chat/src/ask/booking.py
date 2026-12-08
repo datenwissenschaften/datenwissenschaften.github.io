@@ -1,9 +1,10 @@
 import re
 
 from ask.language import Language
+from ask.pages import SITE_URL
 
-# The site's booking target: the hero, the contact page and the closing call to action all open this calendar.
-BOOKING_URL = "https://calendly.com/datenwissenschaften"
+# The slot picker on the contact page, where the hero, the closing call to action and the footer lead too.
+BOOKING_URLS: dict[Language, str] = {"en": f"{SITE_URL}/en/contact#book", "de": f"{SITE_URL}/de/kontakt#book"}
 LABELS: dict[Language, str] = {"en": "Book a call", "de": "Termin vereinbaren"}
 # Hiring, a project, prices or working together, in English and German; word starts, so plurals and compounds count.
 TOPICS = re.compile(

@@ -5,7 +5,7 @@ import ArrowIcon from '../components/ArrowIcon.vue'
 import SystemIcon from '../components/SystemIcon.vue'
 import homeContent from '../content/home'
 import dataContent from '../content/data'
-import { CALENDLY_URL, SPEEDLAB_URL } from '../content/site'
+import { SPEEDLAB_URL } from '../content/site'
 import suiteBanner from '../assets/img/open-source/retro-speedlab-suite.webp'
 import { useContent, useLocale } from '../i18n'
 
@@ -92,7 +92,7 @@ onBeforeUnmount(() => globalThis.cancelAnimationFrame(animationFrame))
         <h1>{{ c.hero.title[0] }}<br /><em>{{ c.hero.title[1] }}</em></h1>
         <p class="hero-lead">{{ c.hero.lead }}</p>
         <div class="button-row">
-          <a :href="CALENDLY_URL" target="_blank" rel="noopener" class="button button-primary">{{ c.hero.primaryCta }} <ArrowIcon /></a>
+          <RouterLink :to="path('contact', 'book')" class="button button-primary">{{ c.hero.primaryCta }} <ArrowIcon /></RouterLink>
           <RouterLink :to="path('work')" class="text-link">{{ c.hero.secondaryCta }} <ArrowIcon /></RouterLink>
         </div>
       </div>
@@ -273,7 +273,7 @@ onBeforeUnmount(() => globalThis.cancelAnimationFrame(animationFrame))
       <div class="wrap">
         <p class="eyebrow">{{ c.cta.eyebrow }}</p>
         <h2>{{ c.cta.title }}<br /><em>{{ c.cta.accent }}</em></h2>
-        <a :href="CALENDLY_URL" target="_blank" rel="noopener" class="round-link" :aria-label="c.cta.aria"><ArrowIcon /></a>
+        <RouterLink :to="path('contact', 'book')" class="round-link" :aria-label="c.cta.aria"><ArrowIcon /></RouterLink>
       </div>
     </section>
   </div>

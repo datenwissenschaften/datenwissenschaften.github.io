@@ -2,7 +2,7 @@ from agentic_data_analyst import Reply
 from agentic_data_analyst.guarded import Outcome
 from pydantic import BaseModel
 
-from ask.booking import BOOKING_URL, LABELS
+from ask.booking import BOOKING_URLS, LABELS
 from ask.costs import MAX_QUESTION_CHARS
 from ask.language import Language
 
@@ -48,7 +48,7 @@ class Shown(BaseModel):
 
 def shown(reply: Reply, language: Language, call: bool) -> Shown:
     answer = reply.answer
-    book_call = Link(title=LABELS[language], url=BOOKING_URL) if call else None
+    book_call = Link(title=LABELS[language], url=BOOKING_URLS[language]) if call else None
     if answer is None:
         return Shown(text=GUARDED[language][reply.outcome], outcome=reply.outcome, language=language, pages=[], book_call=book_call)
     if not answer.complete:

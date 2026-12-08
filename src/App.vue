@@ -119,7 +119,7 @@ function toggleTheme() {
       <div class="footer-nav">
         <p class="eyebrow">{{ site.footer.connect }}</p>
         <a :href="`mailto:${EMAIL}`">{{ site.footer.email }}</a>
-        <RouterLink :to="path('contact')">{{ site.footer.bookCall }}</RouterLink>
+        <RouterLink :to="path('contact', 'book')">{{ site.footer.bookCall }}</RouterLink>
         <RouterLink :to="path('imprint')">{{ site.footer.imprint }}</RouterLink>
         <RouterLink
           :to="alternatePath(otherLocale)"

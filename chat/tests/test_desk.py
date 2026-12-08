@@ -17,7 +17,7 @@ async def test_a_german_question_is_answered_from_the_german_pages_with_the_book
     assert shown.language == "de"
     assert [page.url for page in shown.pages] == ["https://www.datenwissenschaften.com/de/leistungen"]
     assert shown.book_call is not None
-    assert (shown.book_call.title, shown.book_call.url) == ("Termin vereinbaren", "https://calendly.com/datenwissenschaften")
+    assert (shown.book_call.title, shown.book_call.url) == ("Termin vereinbaren", "https://www.datenwissenschaften.com/de/kontakt#book")
 
 
 async def test_an_english_question_cites_the_english_page_without_the_booking_link(desk: Desk) -> None:

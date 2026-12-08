@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import OpenSourcePieces from '../components/OpenSourcePieces.vue'
 import PageIntro from '../components/PageIntro.vue'
 import bookImage from '../assets/img/book.avif'
 import { SITE_URL, useContent, useLocale } from '../i18n'
-import { CALENDLY_URL, GITHUB_URL, SPEEDLAB_URL } from '../content/site'
+import { GITHUB_URL, SPEEDLAB_URL } from '../content/site'
 import content, { SUITE_DOCS_URL, agentRepositories, screenshots } from '../content/case-study'
 import openSourceContent, { repositories } from '../content/open-source'
 import { PERSON_ID, useCollectionSchema } from '../seo'
 
 const c = useContent(content)
 const openSource = useContent(openSourceContent)
-const { locale } = useLocale()
+const { locale, path } = useLocale()
 const pad = (index: number) => String(index + 1).padStart(2, '0')
 const count = computed(() => new Intl.NumberFormat(locale.value))
 const repository = (name: string) => {
@@ -240,13 +241,7 @@ useCollectionSchema('case-study', (url) => [
           <li v-for="item in c.takeaways.items" :key="item">{{ item }}</li>
         </ul>
         <div class="case-link-row">
-          <a
-            class="button case-button-light"
-            :href="CALENDLY_URL"
-            target="_blank"
-            rel="noopener"
-            :aria-label="c.takeaways.bookAria"
-          >{{ c.takeaways.book }}</a>
+          <RouterLink class="button case-button-light" :to="path('contact', 'book')">{{ c.takeaways.book }}</RouterLink>
           <a class="case-plain-link" href="#open-source">{{ c.takeaways.openSource }}</a>
         </div>
       </div>
