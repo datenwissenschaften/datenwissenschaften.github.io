@@ -1,4 +1,4 @@
-/* Admin: the owner's server inventory */
+/* Admin: the owner's server inventory and outside services */
 .admin {
   padding-block: 140px 120px;
 }
@@ -28,33 +28,87 @@
   font-size: 1.6rem;
 }
 
-.admin-note {
-  color: var(--muted);
+.admin-server h3 {
+  margin: 22px 0 8px;
+  font-size: 1.05rem;
 }
 
-.admin-online {
+.admin-ok {
   color: #2fbf71;
 }
 
-.admin-off,
-.admin-failure {
+.admin-failed {
   color: var(--accent-soft);
+  font-weight: 700;
 }
 
-.admin-apps {
+.admin-unknown {
+  color: var(--muted);
+}
+
+.admin-table {
   overflow-x: auto;
 }
 
-.admin-apps table {
+.admin-table table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
 
-.admin-apps th,
-.admin-apps td {
+.admin-table th,
+.admin-table td {
   padding: 8px 12px 8px 0;
   border-top: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
+}
+
+.admin-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.admin-schedule summary {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  cursor: pointer;
+}
+
+.admin-schedule summary h3 {
+  display: inline;
+}
+
+.admin-section {
+  margin-top: 60px;
+}
+
+.admin-external {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-external li {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.admin-external p {
+  margin: 0 0 4px;
+}
+
+.admin-external p:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }

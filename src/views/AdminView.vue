@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { fetchInventory, memory, serverName, serverStatus, type Server } from '../admin/inventory'
+import AdminServer from '../components/AdminServer.vue'
+import { fetchInventory, type Inventory } from '../admin/inventory'
 
 const REFRESH_MS = 60_000
 
@@ -11,14 +12,14 @@ useHead({
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
 })
 
-const servers = ref<Server[] | null>(null)
+const inventory = ref<Inventory | null>(null)
 const failure = ref<string | null>(null)
 const timeZone = ref('UTC')
 let refresh: number | undefined
 
 async function load() {
   try {
-    servers.value = await fetchInventory()
+    inventory.value = await fetchInventory()
     failure.value = null
   } catch (error) {
     failure.value = error instanceof Error ? error.message : String(error)
@@ -38,34 +39,23 @@ onBeforeUnmount(() => window.clearInterval(refresh))
   <section class="admin wrap">
     <p class="eyebrow">Admin</p>
     <h1>Servers</h1>
-    <p v-if="failure" class="admin-failure" role="alert">{{ failure }}</p>
-    <p v-else-if="servers === null" class="admin-note">Loading…</p>
-    <div v-if="servers" class="admin-servers">
-      <article v-for="server in servers" :key="server.host" class="admin-server">
-        <header>
-          <h2>{{ serverName(server.host) }}</h2>
-          <p class="admin-note">{{ server.role }}</p>
-          <p :class="server.online ? 'admin-online' : 'admin-off'">{{ serverStatus(server, timeZone) }}</p>
-        </header>
-        <div v-if="server.apps.length" class="admin-apps">
-          <table>
-            <thead>
-              <tr><th>App</th><th>Status</th><th>CPU</th><th>Memory</th><th>Domains</th></tr>
-            </thead>
-            <tbody>
-              <tr v-for="app in server.apps" :key="app.name">
-                <td>{{ app.name }}</td>
-                <td :class="app.running ? 'admin-online' : 'admin-off'">
-                  {{ app.running ? 'running' : 'stopped' }} · {{ app.processes }}
-                </td>
-                <td>{{ app.cpu_percent.toFixed(1) }} %</td>
-                <td>{{ memory(app.memory_bytes) }}</td>
-                <td>{{ app.domains.join(', ') }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-    </div>
+    <p v-if="failure" class="admin-failed" role="alert">{{ failure }}</p>
+    <p v-else-if="inventory === null" class="admin-unknown">Loading…</p>
+    <template v-if="inventory">
+      <div class="admin-servers">
+        <AdminServer v-for="server in inventory.servers" :key="server.host" :server="server" :time-zone="timeZone" />
+      </div>
+      <h2 class="admin-section">External</h2>
+      <ul class="admin-external">
+        <li v-for="service in inventory.external" :key="service.name">
+          <p>
+            <strong>{{ service.name }}</strong>
+            <span :class="`admin-${service.status}`">{{ service.status }}</span>
+          </p>
+          <p class="admin-unknown">{{ service.role }}</p>
+          <p>{{ service.detail }}</p>
+        </li>
+      </ul>
+    </template>
   </section>
 </template>
