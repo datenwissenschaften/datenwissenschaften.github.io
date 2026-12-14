@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { problems, serverName, serverStatus, size, systemStatus, unitStatus, type Server } from '../admin/inventory'
+import {
+  problems,
+  serverName,
+  serverStatus,
+  size,
+  systemStatus,
+  unitStatus,
+  uptimeSummary,
+  type Server,
+} from '../admin/inventory'
+import AdminDomains from './AdminDomains.vue'
 import AdminSchedule from './AdminSchedule.vue'
 
 const props = defineProps<{ server: Server; timeZone: string }>()
@@ -16,6 +26,9 @@ const systemNote = computed(() => systemStatus(props.server.system, props.timeZo
       <p class="admin-unknown">{{ server.role }}</p>
       <p :class="server.online ? 'admin-ok' : 'admin-failed'">{{ serverStatus(server, timeZone) }}</p>
       <p v-if="failing" class="admin-failed">{{ failing }} failing</p>
+      <p v-if="server.uptime" :class="server.uptime.down ? 'admin-failed' : 'admin-ok'">
+        {{ uptimeSummary(server.uptime) }}
+      </p>
     </header>
     <p v-if="systemNote" :class="server.system ? 'admin-failed' : 'admin-unknown'">{{ systemNote }}</p>
 
@@ -33,7 +46,7 @@ const systemNote = computed(() => systemStatus(props.server.system, props.timeZo
             </td>
             <td>{{ app.cpu_percent.toFixed(1) }} %</td>
             <td>{{ size(app.memory_bytes) }}</td>
-            <td>{{ app.domains.join(', ') }}</td>
+            <td><AdminDomains :server="server" :domains="app.domains" /></td>
           </tr>
         </tbody>
       </table>

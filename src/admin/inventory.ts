@@ -5,6 +5,13 @@ const MIB = 1024 ** 2
 const GIB = 1024 ** 3
 const ACTIVE = 'active'
 const TIMER_SUCCESS = 'success'
+const MONITOR_STATUS: Record<Monitor['status'], Status> = {
+  up: 'ok',
+  maintenance: 'ok',
+  down: 'failed',
+  pending: 'unknown',
+  paused: 'unknown',
+}
 
 export type Status = 'ok' | 'failed' | 'unknown'
 
@@ -52,6 +59,27 @@ export interface System {
   stale: boolean
 }
 
+export interface Monitor {
+  name: string
+  domain: string | null
+  status: 'up' | 'down' | 'pending' | 'maintenance' | 'paused'
+  day_percent: number
+  month_percent: number
+}
+
+export interface ServerUptime {
+  monitors: number
+  down: number
+  day_percent: number
+  month_percent: number
+}
+
+export interface Uptime {
+  reported_at: string
+  stale: boolean
+  others: Monitor[]
+}
+
 export interface Server {
   host: string
   role: string
@@ -59,6 +87,8 @@ export interface Server {
   reported_at: string | null
   apps: App[]
   system: System | null
+  monitors: Monitor[]
+  uptime: ServerUptime | null
 }
 
 export interface External {
@@ -70,6 +100,7 @@ export interface External {
 
 export interface Inventory {
   servers: Server[]
+  uptime: Uptime | null
   external: External[]
 }
 
@@ -109,6 +140,23 @@ export function timerStatus(timer: Timer): Status {
 export function jobStatus(job: Job): Status {
   if (job.failed === null) return 'unknown'
   return job.failed ? 'failed' : 'ok'
+}
+
+export const monitorsOf = (server: Server, domain: string) => server.monitors.filter((monitor) => monitor.domain === domain)
+
+export const monitorStatus = (monitor: Monitor): Status => MONITOR_STATUS[monitor.status]
+
+const uptimes = (day: number, month: number) => `${day.toFixed(2)} % day · ${month.toFixed(2)} % 30 days`
+
+export const monitorLine = (monitor: Monitor) =>
+  `${monitor.status} · ${uptimes(monitor.day_percent, monitor.month_percent)}`
+
+export const uptimeSummary = (uptime: ServerUptime) =>
+  `${uptime.monitors} monitors, ${uptime.down} down · ${uptimes(uptime.day_percent, uptime.month_percent)}`
+
+export function uptimeNote(uptime: Uptime | null, timeZone: string): string | null {
+  if (uptime === null) return 'No uptime from Uptime Kuma yet'
+  return uptime.stale ? `Uptime Kuma stale since ${moment(uptime.reported_at, timeZone)}` : null
 }
 
 export function problems(server: Server): number {

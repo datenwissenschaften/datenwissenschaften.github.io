@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import AdminChecks from '../components/AdminChecks.vue'
 import AdminServer from '../components/AdminServer.vue'
 import { fetchInventory, type Inventory } from '../admin/inventory'
 
@@ -45,6 +46,7 @@ onBeforeUnmount(() => window.clearInterval(refresh))
       <div class="admin-servers">
         <AdminServer v-for="server in inventory.servers" :key="server.host" :server="server" :time-zone="timeZone" />
       </div>
+      <AdminChecks :uptime="inventory.uptime" :time-zone="timeZone" />
       <h2 class="admin-section">External</h2>
       <ul class="admin-external">
         <li v-for="service in inventory.external" :key="service.name">
