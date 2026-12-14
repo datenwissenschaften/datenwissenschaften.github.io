@@ -31,6 +31,8 @@ const APP_PROJECTS: [string, Project][] = [
   ['retro-speedlab-coverage', 'Datenwissenschaften'],
   ['retro-speedlab-grafana', 'Owner tools'],
   ['retro-speedlab-lan', 'Owner tools'],
+  ['retro-speedlab-tempo', 'Owner tools'],
+  ['retro-speedlab-tools', 'Owner tools'],
   ['retro-speedlab', 'RetroSpeedLab'],
   ['datenwissenschaften', 'Datenwissenschaften'],
   ['sitari', 'sitari'],
