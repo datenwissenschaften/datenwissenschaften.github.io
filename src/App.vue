@@ -18,10 +18,10 @@ const menuOpen = ref(false)
 const blogLive = __BLOG_LIVE__
 const theme = ref<'dark' | 'light'>('dark')
 
-// Blog pages set their own head.
+// Blog and admin pages set their own head.
 useHead(computed(() => {
   if (pageKey.value) return pageHead(pageKey.value, locale.value)
-  return route.meta.blog ? {} : notFoundHead(locale.value)
+  return route.meta.blog || route.meta.admin ? {} : notFoundHead(locale.value)
 }))
 
 const otherLocale = computed<Locale>(() => (locale.value === 'en' ? 'de' : 'en'))
