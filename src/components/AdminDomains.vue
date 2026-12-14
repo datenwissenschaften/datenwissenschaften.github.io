@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { monitorLine, monitorStatus, monitorsOf, type Server } from '../admin/inventory'
+import { monitorLine, monitorStatus, monitorsOf, type Monitor } from '../admin/inventory'
 
-defineProps<{ server: Server; domains: string[] }>()
+defineProps<{ domains: string[]; monitors: Monitor[] }>()
 </script>
 
 <template>
@@ -9,7 +9,7 @@ defineProps<{ server: Server; domains: string[] }>()
     <li v-for="domain in domains" :key="domain">
       {{ domain }}
       <span
-        v-for="(monitor, index) in monitorsOf(server, domain)"
+        v-for="(monitor, index) in monitorsOf(monitors, domain)"
         :key="index"
         :class="`admin-${monitorStatus(monitor)}`"
         :title="monitor.name"

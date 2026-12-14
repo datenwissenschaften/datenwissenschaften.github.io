@@ -3,18 +3,46 @@
   padding-block: 140px 120px;
 }
 
-.admin-servers {
+.admin-servers,
+.admin-projects {
   display: grid;
-  gap: 30px;
-  margin-top: 40px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
 }
 
-.admin-server {
-  padding: 26px;
+.admin-servers {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+}
+
+.admin-server,
+.admin-project {
+  min-width: 0;
+  padding: 22px;
   border: 1px solid var(--line);
   background: var(--surface);
 }
 
+.admin-attention {
+  margin-top: 30px;
+  padding: 18px 22px;
+  border: 1px solid var(--accent-soft);
+  background: var(--surface);
+}
+
+.admin-attention h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  color: var(--accent-soft);
+}
+
+.admin-attention ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.admin-project header,
 .admin-server header {
   display: flex;
   flex-wrap: wrap;
@@ -23,14 +51,15 @@
   margin-bottom: 18px;
 }
 
-.admin-server h2 {
+.admin-server h3,
+.admin-project h3 {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 1.35rem;
 }
 
-.admin-server h3 {
-  margin: 22px 0 8px;
-  font-size: 1.05rem;
+.admin-server > p {
+  margin: 0 0 6px;
+  font-size: 14px;
 }
 
 .admin-ok {
@@ -68,10 +97,18 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.admin-domains li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
 }
 
 .admin-domains span {
-  display: block;
   font-size: 12px;
 }
 
@@ -84,15 +121,66 @@
   font-size: 14px;
 }
 
-.admin-schedule summary {
+.admin-fold {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.admin-fold summary {
   display: flex;
   gap: 12px;
   align-items: baseline;
   cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
 }
 
-.admin-schedule summary h3 {
+.admin-fold summary h4 {
   display: inline;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.admin-apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.admin-apps > li {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-apps p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin: 0 0 4px;
+}
+
+.admin-apps strong {
+  overflow-wrap: anywhere;
+}
+
+.admin-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.admin-kind {
+  margin: 24px 0 10px;
+  font-size: 1rem;
+  color: var(--muted);
 }
 
 .admin-section {
@@ -101,7 +189,7 @@
 
 .admin-external {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 14px;
   padding: 0;
   list-style: none;

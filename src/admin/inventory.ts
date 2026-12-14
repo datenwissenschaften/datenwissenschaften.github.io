@@ -80,11 +80,27 @@ export interface Uptime {
   others: Monitor[]
 }
 
+export interface Disk {
+  percent: number
+}
+
+export interface Gpu {
+  utilization_percent: number
+}
+
+export interface HostMetrics {
+  cpu_percent: number
+  memory_percent: number
+  disks: Record<string, Disk>
+  gpus: Gpu[]
+}
+
 export interface Server {
   host: string
   role: string
   online: boolean
   reported_at: string | null
+  metrics: HostMetrics | null
   apps: App[]
   system: System | null
   monitors: Monitor[]
@@ -142,7 +158,7 @@ export function jobStatus(job: Job): Status {
   return job.failed ? 'failed' : 'ok'
 }
 
-export const monitorsOf = (server: Server, domain: string) => server.monitors.filter((monitor) => monitor.domain === domain)
+export const monitorsOf = (monitors: Monitor[], domain: string) => monitors.filter((monitor) => monitor.domain === domain)
 
 export const monitorStatus = (monitor: Monitor): Status => MONITOR_STATUS[monitor.status]
 
@@ -159,13 +175,22 @@ export function uptimeNote(uptime: Uptime | null, timeZone: string): string | nu
   return uptime.stale ? `Uptime Kuma stale since ${moment(uptime.reported_at, timeZone)}` : null
 }
 
-export function problems(server: Server): number {
-  if (server.system === null) return 0
-  const { services, units, timers, jobs } = server.system
+export const serviceStatus = (service: Service): Status => (service.running ? 'ok' : 'failed')
+
+export const failing = <T>(items: T[], status: (item: T) => Status) => items.filter((item) => status(item) === 'failed')
+
+export function systemFailures({ services, units, timers, jobs }: System): string[] {
   return [
-    ...services.map((service) => (service.running ? 'ok' : 'failed')),
-    ...units.map(unitStatus),
-    ...timers.map(timerStatus),
-    ...jobs.map(jobStatus),
-  ].filter((status) => status === 'failed').length
+    ...failing(services, serviceStatus).map(({ name }) => `database ${name} stopped`),
+    ...failing(units, unitStatus).map(({ name, state }) => `service ${name} ${state}`),
+    ...failing(timers, timerStatus).map(({ name, result }) => `timer ${name} ${result}`),
+    ...failing(jobs, jobStatus).map(({ name }) => `job ${name} failed`),
+  ]
+}
+
+export function metricsLine(metrics: HostMetrics): string {
+  const [disk, fullest] = Object.entries(metrics.disks).reduce((most, entry) => (entry[1].percent > most[1].percent ? entry : most))
+  const gpus = metrics.gpus.map((gpu) => ` · GPU ${Math.round(gpu.utilization_percent)} %`).join('')
+  const usage = `CPU ${Math.round(metrics.cpu_percent)} % · memory ${Math.round(metrics.memory_percent)} %`
+  return `${usage} · disk ${Math.round(fullest.percent)} % (${disk})${gpus}`
 }
