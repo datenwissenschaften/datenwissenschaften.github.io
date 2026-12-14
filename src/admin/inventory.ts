@@ -4,6 +4,8 @@ const INVENTORY_URL = '/admin/api/inventory'
 const MIB = 1024 ** 2
 const GIB = 1024 ** 3
 const ACTIVE = 'active'
+const FAILED = 'failed'
+const OFF = 'off'
 const TIMER_SUCCESS = 'success'
 const MONITOR_STATUS: Record<Monitor['status'], Status> = {
   up: 'ok',
@@ -13,7 +15,8 @@ const MONITOR_STATUS: Record<Monitor['status'], Status> = {
   paused: 'unknown',
 }
 
-export type Status = 'ok' | 'failed' | 'unknown'
+// off: stopped on purpose, so it needs no attention
+export type Status = 'ok' | 'failed' | 'unknown' | 'off'
 
 export interface App {
   name: string
@@ -35,6 +38,8 @@ export interface Service {
 export interface Unit {
   name: string
   state: string
+  // null from an agent that predates reporting it
+  enabled: boolean | null
 }
 
 export interface Timer {
@@ -146,7 +151,12 @@ export const lastRun = (iso: string | null, timeZone: string) => (iso === null ?
 
 export const size = (bytes: number) => (bytes >= GIB ? `${(bytes / GIB).toFixed(1)} GiB` : `${Math.round(bytes / MIB)} MiB`)
 
-export const unitStatus = (unit: Unit): Status => (unit.state === ACTIVE ? 'ok' : 'failed')
+export function unitStatus(unit: Unit): Status {
+  if (unit.state === ACTIVE) return 'ok'
+  return unit.enabled === false && unit.state !== FAILED ? OFF : 'failed'
+}
+
+export const unitState = (unit: Unit) => (unitStatus(unit) === OFF ? OFF : unit.state)
 
 export function timerStatus(timer: Timer): Status {
   if (timer.last_run === null) return 'unknown'
@@ -175,13 +185,21 @@ export function uptimeNote(uptime: Uptime | null, timeZone: string): string | nu
   return uptime.stale ? `Uptime Kuma stale since ${moment(uptime.reported_at, timeZone)}` : null
 }
 
-export const serviceStatus = (service: Service): Status => (service.running ? 'ok' : 'failed')
+// A stopped database is wanted only while an app linked to it runs.
+export function serviceStatus(service: Service, apps: App[]): Status {
+  if (service.running) return 'ok'
+  return apps.some((app) => app.running && service.links.includes(app.name)) ? 'failed' : OFF
+}
+
+const SERVICE_STATE: Record<Status, string> = { ok: 'running', failed: 'stopped', off: OFF, unknown: 'unknown' }
+
+export const serviceState = (service: Service, apps: App[]) => SERVICE_STATE[serviceStatus(service, apps)]
 
 export const failing = <T>(items: T[], status: (item: T) => Status) => items.filter((item) => status(item) === 'failed')
 
-export function systemFailures({ services, units, timers, jobs }: System): string[] {
+export function systemFailures({ services, units, timers, jobs }: System, apps: App[]): string[] {
   return [
-    ...failing(services, serviceStatus).map(({ name }) => `database ${name} stopped`),
+    ...failing(services, (service) => serviceStatus(service, apps)).map(({ name }) => `database ${name} stopped`),
     ...failing(units, unitStatus).map(({ name, state }) => `service ${name} ${state}`),
     ...failing(timers, timerStatus).map(({ name, result }) => `timer ${name} ${result}`),
     ...failing(jobs, jobStatus).map(({ name }) => `job ${name} failed`),
