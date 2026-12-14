@@ -5,10 +5,12 @@ import {
   metricsLine,
   serverName,
   serverStatus,
+  serviceState,
   serviceStatus,
   size,
   systemFailures,
   systemStatus,
+  unitState,
   unitStatus,
   uptimeSummary,
   type Server,
@@ -18,7 +20,7 @@ import AdminSchedule from './AdminSchedule.vue'
 
 const props = defineProps<{ server: Server; timeZone: string }>()
 
-const failures = computed(() => (props.server.system === null ? 0 : systemFailures(props.server.system).length))
+const failures = computed(() => (props.server.system === null ? 0 : systemFailures(props.server.system, props.server.apps).length))
 const systemNote = computed(() => systemStatus(props.server.system, props.timeZone))
 </script>
 
@@ -40,7 +42,7 @@ const systemNote = computed(() => systemStatus(props.server.system, props.timeZo
       <AdminFold
         title="Databases"
         :count="server.system.services.length"
-        :failed="failing(server.system.services, serviceStatus).length"
+        :failed="failing(server.system.services, (service) => serviceStatus(service, server.apps)).length"
       >
         <div class="admin-table">
           <table>
@@ -51,7 +53,7 @@ const systemNote = computed(() => systemStatus(props.server.system, props.timeZo
               <tr v-for="service in server.system.services" :key="`${service.plugin}/${service.name}`">
                 <td>{{ service.name }}</td>
                 <td>{{ service.plugin }}</td>
-                <td :class="`admin-${serviceStatus(service)}`">{{ service.running ? 'running' : 'stopped' }}</td>
+                <td :class="`admin-${serviceStatus(service, server.apps)}`">{{ serviceState(service, server.apps) }}</td>
                 <td>{{ size(service.data_bytes) }}</td>
                 <td>{{ service.links.join(', ') || 'none' }}</td>
               </tr>
@@ -63,7 +65,7 @@ const systemNote = computed(() => systemStatus(props.server.system, props.timeZo
       <AdminFold title="Services" :count="server.system.units.length" :failed="failing(server.system.units, unitStatus).length">
         <ul class="admin-units">
           <li v-for="unit in server.system.units" :key="unit.name" :class="`admin-${unitStatus(unit)}`">
-            {{ unit.name }} · {{ unit.state }}
+            {{ unit.name }} · {{ unitState(unit) }}
           </li>
         </ul>
       </AdminFold>

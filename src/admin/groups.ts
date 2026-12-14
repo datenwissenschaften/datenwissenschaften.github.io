@@ -124,7 +124,7 @@ export function externalGroups(services: External[]): ExternalGroup[] {
 
 function serverAttention(server: Server): string[] {
   const down = server.monitors.filter(isDown).map(({ name }) => `${name} down`)
-  const failing = server.system === null ? [] : systemFailures(server.system)
+  const failing = server.system === null ? [] : systemFailures(server.system, server.apps)
   return [...down, ...failing].map((what) => `${serverName(server.host)} · ${what}`)
 }
 

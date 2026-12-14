@@ -9,13 +9,17 @@ import {
   metricsLine,
   serverName,
   serverStatus,
+  serviceState,
+  serviceStatus,
   size,
   systemFailures,
   systemStatus,
   timerStatus,
+  unitState,
   unitStatus,
   uptimeNote,
   uptimeSummary,
+  type App,
   type Inventory,
   type Job,
   type Monitor,
@@ -28,7 +32,7 @@ const RUN_AT = '2026-12-14T08:00:00Z'
 
 const system = (stale: boolean): System => ({
   services: [{ name: 'retro-speedlab-db', plugin: 'postgres', running: true, data_bytes: 1048576, links: [] }],
-  units: [{ name: 'nginx', state: 'active' }],
+  units: [{ name: 'nginx', state: 'active', enabled: true }],
   timers: [{ name: 'wildcard-certs', last_run: RUN_AT, result: 'success' }],
   jobs: [{ name: 'backup.sh', schedule: '30 20 * * *', last_run: RUN_AT, failed: false }],
   reported_at: RUN_AT,
@@ -45,6 +49,15 @@ const server = (online: boolean, reportedAt: string | null): Server => ({
   system: null,
   monitors: [],
   uptime: null,
+})
+
+const app = (name: string, running: boolean): App => ({
+  name,
+  running,
+  processes: running ? 1 : 0,
+  cpu_percent: 0,
+  memory_bytes: 0,
+  domains: [],
 })
 
 const job = (failed: boolean | null): Job => ({ name: 'backup.sh', schedule: '30 20 * * *', last_run: null, failed })
@@ -88,8 +101,8 @@ describe('the admin inventory', () => {
   })
 
   it('judges services, timers and jobs as ok, failed or unknown', () => {
-    expect(unitStatus({ name: 'nginx', state: 'active' })).toBe('ok')
-    expect(unitStatus({ name: 'fail2ban', state: 'failed' })).toBe('failed')
+    expect(unitStatus({ name: 'nginx', state: 'active', enabled: true })).toBe('ok')
+    expect(unitStatus({ name: 'fail2ban', state: 'failed', enabled: true })).toBe('failed')
     expect(timerStatus({ name: 'certs', last_run: RUN_AT, result: 'exit-code' })).toBe('failed')
     expect(timerStatus({ name: 'certs', last_run: RUN_AT, result: 'success' })).toBe('ok')
     expect(timerStatus({ name: 'certs', last_run: null, result: 'success' })).toBe('unknown')
@@ -98,15 +111,48 @@ describe('the admin inventory', () => {
     expect(jobStatus(job(null))).toBe('unknown')
   })
 
+  it('counts a service as failing only when it is failed, or enabled but not active', () => {
+    expect(unitStatus({ name: 'fail2ban', state: 'failed', enabled: false })).toBe('failed')
+    expect(unitStatus({ name: 'nsd', state: 'inactive', enabled: true })).toBe('failed')
+    expect(unitStatus({ name: 'nsd', state: 'inactive', enabled: null })).toBe('failed')
+    expect(unitStatus({ name: 'redis-server', state: 'inactive', enabled: false })).toBe('off')
+    expect(unitState({ name: 'redis-server', state: 'inactive', enabled: false })).toBe('off')
+    expect(unitState({ name: 'nsd', state: 'inactive', enabled: true })).toBe('inactive')
+  })
+
+  it('counts a stopped database as failing only when a linked app runs', () => {
+    const database = { name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['shop'] }
+    expect(serviceStatus(database, [app('shop', true)])).toBe('failed')
+    expect(serviceState(database, [app('shop', true)])).toBe('stopped')
+    expect(serviceStatus(database, [app('shop', false), app('blog', true)])).toBe('off')
+    expect(serviceState(database, [app('shop', false)])).toBe('off')
+    expect(serviceStatus({ ...database, links: [] }, [app('shop', true)])).toBe('off')
+    expect(serviceStatus({ ...database, running: true }, [])).toBe('ok')
+    expect(serviceState({ ...database, running: true }, [])).toBe('running')
+  })
+
   it('lists what fails on a server', () => {
     const failing: System = {
       ...system(false),
-      services: [{ name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: [] }],
-      units: [{ name: 'fail2ban', state: 'failed' }],
+      services: [{ name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['shop'] }],
+      units: [{ name: 'fail2ban', state: 'failed', enabled: true }],
       jobs: [job(true), job(null)],
     }
-    expect(systemFailures(failing)).toEqual(['database shop-db stopped', 'service fail2ban failed', 'job backup.sh failed'])
-    expect(systemFailures(system(false))).toEqual([])
+    expect(systemFailures(failing, [app('shop', true)])).toEqual([
+      'database shop-db stopped',
+      'service fail2ban failed',
+      'job backup.sh failed',
+    ])
+    expect(systemFailures(system(false), [])).toEqual([])
+  })
+
+  it('leaves a disabled service and the stopped database of a stopped app out of the failures', () => {
+    const off: System = {
+      ...system(false),
+      services: [{ name: 'pricebuddy-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['pricebuddy'] }],
+      units: [{ name: 'redis-server', state: 'inactive', enabled: false }],
+    }
+    expect(systemFailures(off, [app('pricebuddy', false)])).toEqual([])
   })
 
   it('shows CPU, memory, the fullest disk and each GPU of a server', () => {

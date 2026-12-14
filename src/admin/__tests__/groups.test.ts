@@ -96,18 +96,36 @@ describe('the admin groups', () => {
     ])
   })
 
-  it('gathers everything failing or down across servers, uptime checks and outside services', () => {
+  it('gathers everything failing or down, but not what is off on purpose', () => {
     const system: System = {
-      services: [{ name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: [] }],
-      units: [{ name: 'fail2ban', state: 'failed' }, { name: 'nginx', state: 'active' }],
+      services: [
+        { name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['sitari'] },
+        { name: 'pricebuddy-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['pricebuddy'] },
+      ],
+      units: [
+        { name: 'fail2ban', state: 'failed', enabled: true },
+        { name: 'nginx', state: 'active', enabled: true },
+        { name: 'redis-server', state: 'inactive', enabled: false },
+      ],
       timers: [{ name: 'wildcard-certs', last_run: RUN_AT, result: 'exit-code' }],
       jobs: [{ name: 'backup.sh', schedule: '30 20 * * *', last_run: RUN_AT, failed: true }],
       reported_at: RUN_AT,
       stale: false,
     }
     const inventory: Inventory = {
-      servers: [server('mado', [app('sitari', true, ['sitari.life'])], [monitor('sitari.life', 'down', 98)], system)],
-      uptime: { reported_at: RUN_AT, stale: false, others: [monitor(null, 'down', 90), monitor(null, 'up', 100)] },
+      servers: [
+        server(
+          'mado',
+          [app('sitari', true, ['sitari.life']), app('pricebuddy', false, [])],
+          [monitor('sitari.life', 'down', 98)],
+          system,
+        ),
+      ],
+      uptime: {
+        reported_at: RUN_AT,
+        stale: false,
+        others: [monitor(null, 'down', 90), monitor(null, 'up', 100), monitor(null, 'paused', 0)],
+      },
       external: [external('Twitch', 'failed'), external('GitHub', 'ok')],
     }
     expect(needsAttention(inventory)).toEqual([
