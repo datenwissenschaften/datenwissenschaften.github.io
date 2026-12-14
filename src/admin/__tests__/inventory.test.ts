@@ -6,10 +6,11 @@ import {
   monitorLine,
   monitorStatus,
   monitorsOf,
-  problems,
+  metricsLine,
   serverName,
   serverStatus,
   size,
+  systemFailures,
   systemStatus,
   timerStatus,
   unitStatus,
@@ -39,6 +40,7 @@ const server = (online: boolean, reportedAt: string | null): Server => ({
   role: 'GPU server',
   online,
   reported_at: reportedAt,
+  metrics: null,
   apps: [],
   system: null,
   monitors: [],
@@ -96,20 +98,29 @@ describe('the admin inventory', () => {
     expect(jobStatus(job(null))).toBe('unknown')
   })
 
-  it('counts what fails on a server', () => {
+  it('lists what fails on a server', () => {
     const failing: System = {
       ...system(false),
       services: [{ name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: [] }],
       units: [{ name: 'fail2ban', state: 'failed' }],
       jobs: [job(true), job(null)],
     }
-    expect(problems({ ...server(true, RUN_AT), system: failing })).toBe(3)
-    expect(problems({ ...server(true, RUN_AT), system: system(false) })).toBe(0)
-    expect(problems(server(true, RUN_AT))).toBe(0)
+    expect(systemFailures(failing)).toEqual(['database shop-db stopped', 'service fail2ban failed', 'job backup.sh failed'])
+    expect(systemFailures(system(false))).toEqual([])
+  })
+
+  it('shows CPU, memory, the fullest disk and each GPU of a server', () => {
+    const disks = { root: { percent: 41.2 }, data: { percent: 77.6 } }
+    expect(metricsLine({ cpu_percent: 12.5, memory_percent: 40, disks, gpus: [] })).toBe(
+      'CPU 13 % · memory 40 % · disk 78 % (data)',
+    )
+    expect(metricsLine({ cpu_percent: 3, memory_percent: 20, disks, gpus: [{ utilization_percent: 6 }] })).toBe(
+      'CPU 3 % · memory 20 % · disk 78 % (data) · GPU 6 %',
+    )
   })
 
   it('finds the Uptime Kuma monitors of a domain', () => {
-    const watched = { ...server(true, RUN_AT), monitors: [monitor('sitari.life', 'up'), monitor('www.sitari.life', 'down')] }
+    const watched = [monitor('sitari.life', 'up'), monitor('www.sitari.life', 'down')]
     expect(monitorsOf(watched, 'sitari.life')).toEqual([monitor('sitari.life', 'up')])
     expect(monitorsOf(watched, 'api.sitari.life')).toEqual([])
   })

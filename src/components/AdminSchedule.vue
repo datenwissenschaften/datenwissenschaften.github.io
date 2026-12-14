@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { jobStatus, lastRun, timerStatus, type System } from '../admin/inventory'
+import { failing, jobStatus, lastRun, timerStatus, type System } from '../admin/inventory'
+import AdminFold from './AdminFold.vue'
 
-const props = defineProps<{ system: System; timeZone: string }>()
-
-const failedTimers = computed(() => props.system.timers.filter((timer) => timerStatus(timer) === 'failed').length)
-const failedJobs = computed(() => props.system.jobs.filter((job) => jobStatus(job) === 'failed').length)
+defineProps<{ system: System; timeZone: string }>()
 </script>
 
 <template>
-  <details class="admin-schedule" :open="failedTimers > 0">
-    <summary>
-      <h3>Timers · {{ system.timers.length }}</h3>
-      <span v-if="failedTimers" class="admin-failed">{{ failedTimers }} failed</span>
-    </summary>
+  <AdminFold title="Timers" :count="system.timers.length" :failed="failing(system.timers, timerStatus).length">
     <div class="admin-table">
       <table>
         <thead>
@@ -28,13 +21,9 @@ const failedJobs = computed(() => props.system.jobs.filter((job) => jobStatus(jo
         </tbody>
       </table>
     </div>
-  </details>
+  </AdminFold>
 
-  <details class="admin-schedule" :open="failedJobs > 0">
-    <summary>
-      <h3>Jobs · {{ system.jobs.length }}</h3>
-      <span v-if="failedJobs" class="admin-failed">{{ failedJobs }} failed</span>
-    </summary>
+  <AdminFold title="Jobs" :count="system.jobs.length" :failed="failing(system.jobs, jobStatus).length">
     <div class="admin-table">
       <table>
         <thead>
@@ -50,5 +39,5 @@ const failedJobs = computed(() => props.system.jobs.filter((job) => jobStatus(jo
         </tbody>
       </table>
     </div>
-  </details>
+  </AdminFold>
 </template>

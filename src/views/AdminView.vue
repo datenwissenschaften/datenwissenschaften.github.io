@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AdminChecks from '../components/AdminChecks.vue'
+import AdminExternal from '../components/AdminExternal.vue'
+import AdminProject from '../components/AdminProject.vue'
 import AdminServer from '../components/AdminServer.vue'
+import { needsAttention, projectGroups } from '../admin/groups'
 import { fetchInventory, type Inventory } from '../admin/inventory'
 
 const REFRESH_MS = 60_000
 
 useHead({
-  title: 'Servers | Dr. Franke Datenwissenschaften',
+  title: 'Inventory | Dr. Franke Datenwissenschaften',
   htmlAttrs: { lang: 'en' },
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
 })
@@ -17,6 +20,9 @@ const inventory = ref<Inventory | null>(null)
 const failure = ref<string | null>(null)
 const timeZone = ref('UTC')
 let refresh: number | undefined
+
+const attention = computed(() => (inventory.value === null ? [] : needsAttention(inventory.value)))
+const projects = computed(() => (inventory.value === null ? [] : projectGroups(inventory.value.servers)))
 
 async function load() {
   try {
@@ -39,25 +45,29 @@ onBeforeUnmount(() => window.clearInterval(refresh))
 <template>
   <section class="admin wrap">
     <p class="eyebrow">Admin</p>
-    <h1>Servers</h1>
+    <h1>Inventory</h1>
     <p v-if="failure" class="admin-failed" role="alert">{{ failure }}</p>
     <p v-else-if="inventory === null" class="admin-unknown">Loading…</p>
     <template v-if="inventory">
+      <section v-if="attention.length" class="admin-attention" role="alert">
+        <h2>Needs attention · {{ attention.length }}</h2>
+        <ul>
+          <li v-for="(item, index) in attention" :key="index">{{ item }}</li>
+        </ul>
+      </section>
+      <p v-else class="admin-ok">Nothing needs attention</p>
+
+      <h2 class="admin-section">Projects</h2>
+      <div class="admin-projects">
+        <AdminProject v-for="group in projects" :key="group.project" :group="group" />
+      </div>
+
+      <h2 class="admin-section">Servers</h2>
       <div class="admin-servers">
         <AdminServer v-for="server in inventory.servers" :key="server.host" :server="server" :time-zone="timeZone" />
       </div>
       <AdminChecks :uptime="inventory.uptime" :time-zone="timeZone" />
-      <h2 class="admin-section">External</h2>
-      <ul class="admin-external">
-        <li v-for="service in inventory.external" :key="service.name">
-          <p>
-            <strong>{{ service.name }}</strong>
-            <span :class="`admin-${service.status}`">{{ service.status }}</span>
-          </p>
-          <p class="admin-unknown">{{ service.role }}</p>
-          <p>{{ service.detail }}</p>
-        </li>
-      </ul>
+      <AdminExternal :services="inventory.external" />
     </template>
   </section>
 </template>
