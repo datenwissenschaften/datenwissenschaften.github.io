@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import 'vite-ssg'
 import { loadPosts, rss } from './scripts/blog'
+import { ADMIN_PATH } from './src/admin/inventory'
 import { BLOG_PATH, blogUrl, FEED_PATH, postPath } from './src/blog'
 import { locales, pageAlternates, pages, pageUrl, SITE_URL, type PageKey } from './src/i18n'
 
@@ -56,7 +57,8 @@ export default defineConfig({
   },
   ssgOptions: {
     dirStyle: 'nested',
-    includedRoutes: () => [...pagePaths, '/404', '/de/404'],
+    // The admin page prerenders as an empty shell; its data loads in the browser after the sign-in.
+    includedRoutes: () => [...pagePaths, ADMIN_PATH, '/404', '/de/404'],
     onFinished() {
       const dist = fileURLToPath(new URL('./dist', import.meta.url))
       // nginx serves these files with a real 404 status for unknown URLs.

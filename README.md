@@ -14,6 +14,7 @@ npm run dev
 
 ```bash
 npm run lint
+npm test
 npm run build
 npm run check:seo
 ```
@@ -26,6 +27,13 @@ npm run check:seo
   Pages with collections render their own JSON-LD alongside it.
 - `vite.config.ts` prerenders the pages and localized 404s. It generates `sitemap.xml`,
   `robots.txt` and the nginx path map from the site configuration.
+
+## Admin
+
+`/en/admin` shows the owner every server and the Dokku apps running on it, refreshed every minute. The page holds no
+data: it reads `/admin/api/inventory`, which the Dokku proxy forwards to the RetroSpeedLab API. The proxy snippet in the
+retro-speedlab-suite (`deploy/lake/gate/apps/datenwissenschaften.conf`) puts the page and its API behind the owner's
+Discord sign-in, and the API checks the session again. The page is noindex and is not in the sitemap or the navigation.
 
 ## Blog
 

@@ -1,0 +1,60 @@
+/* Admin: the owner's server inventory */
+.admin {
+  padding-block: 140px 120px;
+}
+
+.admin-servers {
+  display: grid;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.admin-server {
+  padding: 26px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.admin-server header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+
+.admin-server h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.admin-note {
+  color: var(--muted);
+}
+
+.admin-online {
+  color: #2fbf71;
+}
+
+.admin-off,
+.admin-failure {
+  color: var(--accent-soft);
+}
+
+.admin-apps {
+  overflow-x: auto;
+}
+
+.admin-apps table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-apps th,
+.admin-apps td {
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
