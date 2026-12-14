@@ -31,7 +31,8 @@ npm run check:seo
 ## Admin
 
 `/en/admin` shows the owner every server with its Dokku apps, databases, system services, timers and cron jobs,
-flagging stale reports and failed jobs, and the outside services with their status, refreshed every minute. The page holds no
+flagging stale reports and failed jobs, the Uptime Kuma status and uptime over a day and 30 days next to each app's
+domains with a summary per server, Kuma's other checks, and the outside services with their status, refreshed every minute. The page holds no
 data: it reads `/admin/api/inventory`, which the Dokku proxy forwards to the RetroSpeedLab API. The proxy snippet in the
 retro-speedlab-suite (`deploy/lake/gate/apps/datenwissenschaften.conf`) puts the page and its API behind the owner's
 Discord sign-in, and the API checks the session again. The page is noindex and is not in the sitemap or the navigation.
