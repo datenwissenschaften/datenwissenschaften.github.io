@@ -13,6 +13,7 @@ TYPES = {"text": TEXT, "voice": VOICE, "announcement": ANNOUNCEMENT}
 VIEW, SEND, EMBED, HISTORY = 1 << 10, 1 << 11, 1 << 14, 1 << 16
 WRITE = SEND | 1 << 35 | 1 << 36 | 1 << 38  # messages, public and private threads, messages in threads
 BOT = VIEW | SEND | EMBED | HISTORY
+RISKY = 1 << 17 | 1 << 43 | 1 << 44  # @everyone may not ping everyone, create emoji and stickers, or create events
 ROLE, MEMBER = 0, 1
 COMMUNITY = "COMMUNITY"
 # AutoMod's triggers, one rule each: Discord's word lists (profanity, sexual content, slurs), spam, mass mentions.
@@ -95,6 +96,11 @@ class _Shaper:
                 found = self.call("PATCH", f"/guilds/{self.guild_id}/roles/{found['id']}", want)
                 self.report.append(f"updated role {role.name}")
             self.role_ids[role.key] = found["id"]
+        everyone = next(r for r in current if r["id"] == self.guild_id)
+        if int(everyone["permissions"]) & RISKY:
+            allowed = str(int(everyone["permissions"]) & ~RISKY)
+            self.call("PATCH", f"/guilds/{self.guild_id}/roles/{self.guild_id}", {"permissions": allowed})
+            self.report.append("members can no longer ping everyone, add emoji or stickers, or create events")
 
     def permissions(self, access: Access) -> list[Json]:
         def overwrite(id: str, kind: int, allow: int = 0, deny: int = 0) -> Json:

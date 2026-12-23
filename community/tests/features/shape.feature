@@ -43,6 +43,7 @@ Feature: The server matches the layout
     And the team and the bot can write in "🔔・announcements"
     And members can write in "💬・general"
     And members cannot see "🛠️ STAFF" or "📛・moderation-logs", but the team and the bot can
+    And members cannot ping everyone, add emoji or stickers, or create events, but can still read and write
 
   Scenario: The server is a community server
     When the bot shapes the server

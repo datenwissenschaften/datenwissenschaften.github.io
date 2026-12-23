@@ -52,6 +52,8 @@ class FakeDiscord:
         self.onboarding: Json = {"guild_id": GUILD, "prompts": [], "default_channel_ids": [], "enabled": False, "mode": 0}
         self.writes: list[str] = []
         self.add_role(GUILD, "@everyone")
+        # Discord's defaults include pinging everyone, creating emoji and stickers, and creating events.
+        self.roles[GUILD]["permissions"] = str(1 << 10 | 1 << 11 | 1 << 16 | 1 << 17 | 1 << 43 | 1 << 44)
         self.add_role("3001", "Statbot", managed=True)
         self.add_role("3002", "Datenwissenschaften", managed=True)
 

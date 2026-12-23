@@ -254,6 +254,14 @@ def _reported(world: World, name: str) -> None:
     assert f"not in the layout: {name}" in shaped(world).report
 
 
+@then("members cannot ping everyone, add emoji or stickers, or create events, but can still read and write")
+def _everyone(fake: FakeDiscord) -> None:
+    allowed = int(fake.roles[GUILD]["permissions"])
+    for bit in (1 << 17, 1 << 43, 1 << 44):  # mention everyone, create expressions, create events
+        assert not allowed & bit, bit
+    assert allowed & VIEW and allowed & SEND
+
+
 @then(parsers.parse('the report says "{line}"'))
 def _report_says(world: World, line: str) -> None:
     assert line in shaped(world).report
