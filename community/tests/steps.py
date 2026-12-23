@@ -17,6 +17,18 @@ from community.shape import Shaped, shape
 
 VIEW, SEND = 1 << 10, 1 << 11
 BLOG = "https://www.datenwissenschaften.com/blog/rss.xml"
+AUTOMOD_SYSTEM = "1008776202191634432"  # Discord's AutoMod user, which made the server's mention spam rule in 2022
+SYSTEM_MENTION_RULE: dict[str, Any] = {
+    "id": "1030554520465440818",
+    "guild_id": GUILD,
+    "creator_id": AUTOMOD_SYSTEM,
+    "name": "Block Mention Spam",
+    "event_type": 1,
+    "trigger_type": 5,
+    "trigger_metadata": {"mention_total_limit": 20, "mention_raid_protection_enabled": True},
+    "actions": [{"type": 1, "metadata": {}}],
+    "enabled": True,
+}
 STEWARD = "https://github.com/datenwissenschaften/repo-steward/releases.atom"
 
 
@@ -120,6 +132,11 @@ def _before() -> None:
 def _shaped(world: World, discord: Discord, fake: FakeDiscord) -> None:
     world.shaped = shape(discord, GUILD, world.layout)
     fake.writes.clear()
+
+
+@given("Discord's own AutoMod rule against mention spam")
+def _system_rule(fake: FakeDiscord) -> None:
+    fake.automod.append(dict(SYSTEM_MENTION_RULE))
 
 
 @given(parsers.parse('the server also has the text channel "{name}" in "{category}"'))
@@ -237,6 +254,11 @@ def _reported(world: World, name: str) -> None:
     assert f"not in the layout: {name}" in shaped(world).report
 
 
+@then(parsers.parse('the report says "{line}"'))
+def _report_says(world: World, line: str) -> None:
+    assert line in shaped(world).report
+
+
 @then(parsers.parse('members can read but not write in "{a}" and "{b}"'))
 def _read_only(fake: FakeDiscord, a: str, b: str) -> None:
     for name in (a, b):
@@ -303,6 +325,11 @@ def _automod(fake: FakeDiscord) -> None:
     assert sorted(rule["trigger_type"] for rule in fake.automod) == sorted([keyword_preset, spam, mention_spam])
     for rule in fake.automod:
         assert rule["enabled"] and any(action["type"] == 1 for action in rule["actions"]), rule["name"]
+
+
+@then("Discord's mention spam rule is unchanged")
+def _system_rule_kept(fake: FakeDiscord) -> None:
+    assert [rule for rule in fake.automod if rule["creator_id"] == AUTOMOD_SYSTEM] == [SYSTEM_MENTION_RULE]
 
 
 @then(parsers.parse('every AutoMod rule alerts "{name}"'))
