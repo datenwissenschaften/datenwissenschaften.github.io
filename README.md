@@ -143,10 +143,10 @@ the matching role and publishes the post to following servers. An entry counts a
 and its link is not among the channel's last 100 messages. `GET /status` (inside the container) shows what the last
 start changed and what the last news check posted or failed on.
 
-The bot needs `DISCORD_TOKEN` and `DISCORD_GUILD`. It joins with Manage Server, Manage Roles, Manage Channels,
-View Channels, Send Messages (also in threads), Create Threads, Embed Links, Read Message History and Mention
-Everyone (for the ping roles), not Administrator. Its role must sit above Team, Client and the ping roles. `make
-check` in `community/` runs the linter, formatter, types and the scenarios against an in-memory Discord.
+The bot is the Discord application "Datenwissenschaften Community" and needs `DISCORD_TOKEN` and `DISCORD_GUILD`.
+It joins as Administrator (Martin's choice), so its token, which lives only in the app's config on the server, is the
+key to the whole server. `make check` in `community/` runs the linter, formatter, types and the scenarios against an
+in-memory Discord.
 
 ## Deployment
 

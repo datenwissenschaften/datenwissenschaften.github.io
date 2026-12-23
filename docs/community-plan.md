@@ -29,11 +29,10 @@ works is in the README ("Discord community"); this file keeps the decisions and 
 
 ## Open steps
 
-1. Martin confirms deleting the 13 old messages (11 link posts of his in #general, June to November 2026, and the two
-   "bot was added" notices in #news); then they are deleted.
-2. The Discord application "Datenwissenschaften" with its bot; Martin sets the token on the Dokku app
-   (`config:set --no-restart datenwissenschaften-community DISCORD_TOKEN=…`) and adds the bot to the server with the
-   permissions in the README (permission number 378225773616). Done on mado: the app exists without proxy or domain,
-   with `DISCORD_GUILD`.
-3. Merge and deploy; check the server and `/status`; drag the bot's role above Team and Client if Discord put it below.
+1. Delete the 13 old messages Martin confirmed (11 link posts of his in #general, June to November 2026, and the two
+   "bot was added" notices in #news) with the bot, before the first deploy opens #general.
+2. The Discord application "Datenwissenschaften Community" (the older "Datenwissenschaften" application is the
+   RetroSpeedLab maintainer's bot and stays untouched). Martin sets its token on the Dokku app and adds the bot to the
+   server as Administrator. Done on mado: the app exists without proxy or domain, with `DISCORD_GUILD`.
+3. Merge and deploy; check the server and `/status`.
 4. Remove Statbot, IFTTT, Zapier and MEE6 from the server.
