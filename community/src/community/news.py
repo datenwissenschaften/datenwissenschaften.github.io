@@ -16,6 +16,8 @@ from community.shape import Shaped
 ATOM = "{http://www.w3.org/2005/Atom}"
 SUMMARY = 300
 TEXT = 8000  # what the writer reads of an entry; release notes are far shorter
+# Pre-releases (v3.2.1-dev.8, v0.11.0-rc.1) are for testers, not for the community.
+PRERELEASE = re.compile(r"\d-(?:dev|rc|alpha|beta|pre)\b", re.IGNORECASE)
 HISTORY = "100"
 
 
@@ -69,6 +71,14 @@ def entries(xml: str) -> list[Entry]:
     ]
 
 
+def headline(prefix: str, title: str) -> str:
+    """The post's title: the feed's prefix and the entry's title, naming the project once ("📦 repo-steward 0.10.1")."""
+    mark, _, name = prefix.partition(" ")
+    if name and title.lower().startswith(name.lower()):
+        prefix = mark
+    return f"{prefix} {title}"[:256]
+
+
 def describe(entry: Entry, write: Callable[[Entry], str] | None) -> str:
     """The writer's text for an entry, or its plain summary when there is no writer or it fails."""
     if write is None:
@@ -102,10 +112,14 @@ def check_news(
             report.failed[feed.url] = str(error)
             continue
         oldest = now - timedelta(days=layout.news.max_age_days)
-        fresh += [(entry, feed) for entry in found if entry.link and entry.link not in posted and entry.published >= oldest]
+        fresh += [
+            (entry, feed)
+            for entry in found
+            if entry.link and entry.link not in posted and entry.published >= oldest and not PRERELEASE.search(entry.title)
+        ]
     for entry, feed in sorted(fresh, key=lambda pair: pair[0].published):
         role = shaped.roles[feed.role]
-        title = f"{feed.prefix} {entry.title}"[:256]
+        title = headline(feed.prefix, entry.title)
         embed = {
             "title": title,
             "url": entry.link,

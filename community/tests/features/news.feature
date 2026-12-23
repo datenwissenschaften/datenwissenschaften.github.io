@@ -33,6 +33,17 @@ Feature: News in the announcements channel
     Then the posts read "📰 Null results that finish", "📦 repo-steward v0.10.0" in that order
     And the release post pings "Release pings" and sums up its notes
 
+  Scenario: Pre-releases are not announced
+    Given repo-steward has the release "v0.11.0-rc.1" from "2026-12-23 08:00"
+    And repo-steward has the release "v3.2.1-dev.8" from "2026-12-23 09:00"
+    When the bot checks the news
+    Then "🔔・announcements" holds 0 posts
+
+  Scenario: A release whose title names the project does not name it twice
+    Given repo-steward has the release "repo-steward 0.10.1" from "2026-12-23 08:00"
+    When the bot checks the news
+    Then the only post reads "📦 repo-steward 0.10.1"
+
   Scenario: Discord's crosspost limit holds back no post
     Given Discord limits crossposts
     And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"
