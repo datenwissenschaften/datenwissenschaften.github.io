@@ -1,6 +1,13 @@
+import asyncio
+import json
 import threading
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime
+from typing import Any
 
+import anthropic
 import httpx
+import httpx2
 import pytest
 from conftest import LAYOUT
 from fastapi.testclient import TestClient
@@ -9,8 +16,10 @@ from community.api import Discord, DiscordError
 from community.app import create_app
 from community.environment import community_environment
 from community.layout import load, parse
-from community.news import NewsReport, plain
+from community.news import Entry, NewsReport, plain
+from community.presence import session
 from community.shape import Shaped
+from community.writer import Unusable, haiku_writer
 
 
 def test_the_layout_meets_discords_onboarding_rule() -> None:
@@ -76,3 +85,66 @@ def test_a_server_that_cannot_be_shaped_does_not_start() -> None:
 
     with pytest.raises(DiscordError), TestClient(create_app(refused, lambda _: NewsReport(), interval=60)):
         pass
+
+
+def claude(reply: dict[str, Any], seen: list[dict[str, Any]]) -> anthropic.Anthropic:
+    """The real SDK against a fake Messages API that records each request body."""
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        seen.append(json.loads(request.content))
+        message = {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "stop_sequence": None}
+        return httpx2.Response(200, json={**message, "usage": {"input_tokens": 9, "output_tokens": 9}, **reply})
+
+    return anthropic.Anthropic(api_key="test", http_client=httpx2.Client(transport=httpx2.MockTransport(handle)), max_retries=0)
+
+
+NOTES = Entry(
+    "mamori v2.0.0", "https://github.com/x/releases/v2.0.0", datetime(2026, 12, 23, tzinfo=UTC), "short", "Changed ... the full notes"
+)
+
+
+def test_haiku_writes_from_the_full_notes_at_low_effort() -> None:
+    seen: list[dict[str, Any]] = []
+    reply = {"content": [{"type": "text", "text": "Mamori now hardens any Debian machine."}], "stop_reason": "end_turn"}
+    assert haiku_writer(claude(reply, seen))(NOTES) == "Mamori now hardens any Debian machine."
+    (body,) = seen
+    assert body["model"] == "claude-haiku-5-5" and body["output_config"] == {"effort": "low"}
+    assert body["messages"] == [{"role": "user", "content": "Title: mamori v2.0.0\n\nChanged ... the full notes"}]
+
+
+def test_a_refused_or_empty_reply_is_not_posted() -> None:
+    refused: dict[str, Any] = {"content": [], "stop_reason": "refusal"}
+    blank: dict[str, Any] = {"content": [{"type": "text", "text": " "}], "stop_reason": "end_turn"}
+    for reply in (refused, blank):
+        with pytest.raises(Unusable):
+            haiku_writer(claude(reply, []))(NOTES)
+
+
+class FakeGateway:
+    """Discord's gateway as far as the bot uses it: hello first, then the given events."""
+
+    def __init__(self, *events: dict[str, Any]) -> None:
+        self.events = [json.dumps(event) for event in events]
+        self.sent: list[dict[str, Any]] = []
+
+    async def send(self, message: str) -> None:
+        self.sent.append(json.loads(message))
+
+    async def recv(self) -> str:
+        return json.dumps({"op": 10, "d": {"heartbeat_interval": 41250}})
+
+    def __aiter__(self) -> AsyncIterator[str]:
+        async def events() -> AsyncIterator[str]:
+            for event in self.events:
+                yield event
+
+        return events()
+
+
+def test_the_bot_identifies_online_answers_heartbeats_and_leaves_when_asked_to_reconnect() -> None:
+    gateway = FakeGateway({"op": 0, "t": "READY", "s": 1, "d": {}}, {"op": 1, "d": None}, {"op": 7, "d": None}, {"op": 0, "s": 9, "d": {}})
+    asyncio.run(session(gateway, "token"))
+    identify, heartbeat = gateway.sent
+    assert identify["op"] == 2 and identify["d"]["token"] == "token" and identify["d"]["intents"] == 0
+    assert identify["d"]["presence"]["status"] == "online"
+    assert heartbeat == {"op": 1, "d": 1}  # the last sequence number, and nothing after the reconnect request

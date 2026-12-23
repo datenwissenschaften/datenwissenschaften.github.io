@@ -139,12 +139,14 @@ name it deletes only empty categories and voice channels matching `server.remove
 turns on the Community features, AutoMod (harmful words, spam, mention spam, alerts in #moderation-logs) and onboarding,
 and takes pinging everyone, creating emoji or stickers and creating events away from @everyone.
 
-Every 15 minutes it posts new blog articles and releases of the open-source repositories to #announcements, pings
-the matching role and publishes the post to following servers. An entry counts as new when it is at most two days old
+Every 15 minutes it posts new blog articles and releases of the open-source repositories to #announcements, in a few
+sentences Claude Haiku writes from the full notes (the feed's plain summary without `ANTHROPIC_API_KEY` or when Haiku
+fails), pings the matching role and publishes the post to following servers. An entry counts as new when it is at most two days old
 and its link is not among the channel's last 100 messages. `GET /status` (inside the container) shows what the last
 start changed and what the last news check posted or failed on.
 
-The bot is the Discord application "Datenwissenschaften Community" and needs `DISCORD_TOKEN` and `DISCORD_GUILD`.
+The bot is the Discord application "Datenwissenschaften Community" and needs `DISCORD_TOKEN` and `DISCORD_GUILD`. It
+holds a gateway session without intents only to show as online.
 It joins as Administrator (Martin's choice), so its token, which lives only in the app's config on the server, is the
 key to the whole server. `make check` in `community/` runs the linter, formatter, types and the scenarios against an
 in-memory Discord.

@@ -1,6 +1,7 @@
 """Step definitions shared by the feature files."""
 
 import dataclasses
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -12,7 +13,7 @@ from pytest_bdd import given, parsers, then, when
 
 from community.api import Discord
 from community.layout import Card, Layout
-from community.news import NewsReport, check_news
+from community.news import Entry, NewsReport, check_news
 from community.shape import Shaped, shape
 
 VIEW, SEND = 1 << 10, 1 << 11
@@ -41,6 +42,8 @@ class World:
     articles: list[tuple[str, datetime]] = field(default_factory=list[tuple[str, datetime]])
     releases: list[tuple[str, datetime]] = field(default_factory=list[tuple[str, datetime]])
     failing: set[str] = field(default_factory=set[str])
+    write: Callable[[Entry], str] | None = None
+    written: list[Entry] = field(default_factory=list[Entry])
 
 
 @pytest.fixture
@@ -139,6 +142,23 @@ def _system_rule(fake: FakeDiscord) -> None:
     fake.automod.append(dict(SYSTEM_MENTION_RULE))
 
 
+@given(parsers.parse('the writer turns every entry into "{text}"'))
+def _writer(world: World, text: str) -> None:
+    def write(entry: Entry) -> str:
+        world.written.append(entry)
+        return text
+
+    world.write = write
+
+
+@given("the writer fails")
+def _failing_writer(world: World) -> None:
+    def write(entry: Entry) -> str:
+        raise RuntimeError("Claude is overloaded")
+
+    world.write = write
+
+
 @given(parsers.parse('the server also has the text channel "{name}" in "{category}"'))
 def _extra_in(fake: FakeDiscord, name: str, category: str) -> None:
     fake.add_channel(name, 0, channel_id(fake, category))
@@ -177,7 +197,7 @@ def _blog_fails(world: World) -> None:
 
 @given("the bot checked the news")
 def _checked(world: World, discord: Discord) -> None:
-    check_news(discord, world.layout, shaped(world), fetcher(world), world.now)
+    check_news(discord, world.layout, shaped(world), fetcher(world), world.now, world.write)
 
 
 # When
@@ -190,7 +210,7 @@ def _shape(world: World, discord: Discord) -> None:
 
 @when("the bot checks the news")
 def _check(world: World, discord: Discord) -> None:
-    world.news = check_news(discord, world.layout, shaped(world), fetcher(world), world.now)
+    world.news = check_news(discord, world.layout, shaped(world), fetcher(world), world.now, world.write)
 
 
 # Then: shaping
@@ -399,6 +419,16 @@ def _release_post(fake: FakeDiscord, role: str) -> None:
     post = posts(fake)[1]
     assert post["content"] == f"<@&{role_id(fake, role)}>"
     assert post["embeds"][0]["description"] == "What's new Merges green pull requests."
+
+
+@then(parsers.parse('the post says "{text}"'))
+def _post_says(fake: FakeDiscord, text: str) -> None:
+    assert [post["embeds"][0]["description"] for post in posts(fake)] == [text]
+
+
+@then("the writer read the release's full notes")
+def _writer_read(world: World) -> None:
+    assert [(entry.title, entry.text) for entry in world.written] == [("v0.10.0", "What's new Merges green pull requests.")]
 
 
 @then("the news report names the blog's feed as failed")

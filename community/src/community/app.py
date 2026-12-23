@@ -12,8 +12,14 @@ from community.news import NewsReport
 from community.shape import Shaped
 
 
-def create_app(shape: Callable[[], Shaped], news: Callable[[Shaped], NewsReport], interval: float) -> FastAPI:
-    """Shapes the server before it serves, so a layout that fails fails the deploy; then checks the news every interval."""
+def create_app(
+    shape: Callable[[], Shaped],
+    news: Callable[[Shaped], NewsReport],
+    interval: float,
+    online: Callable[[threading.Event], None] | None = None,
+) -> FastAPI:
+    """Shapes the server before it serves, so a layout that fails fails the deploy; then checks the news every interval
+    and, with online, keeps the bot's gateway presence."""
     status: dict[str, Any] = {"shaped": None, "news": None}
     stop = threading.Event()
 
@@ -36,6 +42,8 @@ def create_app(shape: Callable[[], Shaped], news: Callable[[Shaped], NewsReport]
         status["shaped"] = shaped.report
         thread = threading.Thread(target=check, args=(shaped,), daemon=True, name="news")
         thread.start()
+        if online is not None:
+            threading.Thread(target=online, args=(stop,), daemon=True, name="presence").start()
         yield
         stop.set()
         thread.join(timeout=5)

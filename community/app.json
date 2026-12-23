@@ -8,6 +8,10 @@
       "description": "The server's id, 712199738023477271",
       "required": true
     },
+    "ANTHROPIC_API_KEY": {
+      "description": "Claude API key; with it Claude Haiku writes the announcement texts, without it they carry the feed's summary",
+      "required": false
+    },
     "NEWS_INTERVAL_SECONDS": {
       "description": "Seconds between news checks (default 900)",
       "required": false
