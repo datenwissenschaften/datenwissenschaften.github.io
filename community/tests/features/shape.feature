@@ -16,7 +16,7 @@ Feature: The server matches the layout
       | 🧰 OPEN SOURCE | ❓・help, 💡・ideas, 🐞・bug-reports                                     |
       | 🔊 VOICE       | 🔊・General                                                             |
       | 🛠️ STAFF       | 👋・joins-leaves, 🎓・staff-chat, 📛・moderation-logs                  |
-    And the roles "Team", "Client", "Article pings" and "Release pings" exist
+    And the roles "Team", "Client" and "Article pings" exist
 
   Scenario: Existing channels keep their messages
     When the bot shapes the server
@@ -70,7 +70,7 @@ Feature: The server matches the layout
     And Discord's mention spam rule is unchanged
     And the report says "kept AutoMod rule Block Mention Spam (not made by the bot)"
 
-  Scenario: New members pick article and release pings
+  Scenario: New members pick article pings
     When the bot shapes the server
-    Then onboarding offers "📰 New articles" with "Article pings" and "📦 New releases" with "Release pings"
+    Then onboarding offers only "📰 New articles" with "Article pings"
     And onboarding starts members in every public text channel

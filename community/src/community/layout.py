@@ -56,7 +56,7 @@ class Ping:
 class Feed:
     url: str
     prefix: str
-    role: str
+    role: str | None = None  # the role a post pings; releases ping nobody (members found it too noisy)
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +131,6 @@ def _check(layout: Layout) -> None:
     roles = {role.key for role in layout.roles}
     used_channels = {layout.server.rules, layout.server.updates, layout.server.joins, layout.news.channel}
     used_channels |= {key for card in layout.welcome for key in MENTION.findall(card.text)}
-    used_roles = {"team"} | {ping.role for ping in layout.pings} | {feed.role for feed in layout.news.feeds}
+    used_roles = {"team"} | {ping.role for ping in layout.pings} | {feed.role for feed in layout.news.feeds if feed.role}
     if used_channels - channels or used_roles - roles:
         raise ValueError(f"layout: unknown keys {sorted((used_channels - channels) | (used_roles - roles))}")

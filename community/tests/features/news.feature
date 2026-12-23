@@ -31,7 +31,7 @@ Feature: News in the announcements channel
     And the blog has the article "Null results that finish" from "2026-12-22 09:00"
     When the bot checks the news
     Then the posts read "📰 Null results that finish", "📦 repo-steward v0.10.0" in that order
-    And the release post pings "Release pings" and sums up its notes
+    And the release post pings nobody and sums up its notes
 
   Scenario: Pre-releases are not announced
     Given repo-steward has the release "v0.11.0-rc.1" from "2026-12-23 08:00"

@@ -34,10 +34,6 @@ hoist = true
 key = "articles"
 name = "Article pings"
 
-[[roles]]
-key = "releases"
-name = "Release pings"
-
 [[categories]]
 key = "start"
 name = "🏁 START HERE"
@@ -151,18 +147,13 @@ text = """
 [Website](https://www.datenwissenschaften.com/en) · [Blog](https://www.datenwissenschaften.com/blog) · \
 [Open source](https://github.com/datenwissenschaften) · [Work with me](https://www.datenwissenschaften.com/en/contact)
 
-Pick 📰 article pings or 📦 release pings in **Channels & Roles** at the top of the channel list."""
+Pick 📰 article pings in **Channels & Roles** at the top of the channel list. Releases are posted in {announcements} without pings."""
 
 # What new members pick in Channels & Roles.
 [[pings]]
 title = "📰 New articles"
 description = "Engineering notes from the blog"
 role = "articles"
-
-[[pings]]
-title = "📦 New releases"
-description = "Releases of the open-source tools"
-role = "releases"
 
 [news]
 channel = "announcements"
@@ -177,39 +168,31 @@ role = "articles"
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/repo-steward/releases.atom"
 prefix = "📦 repo-steward"
-role = "releases"
 
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/kanso/releases.atom"
 prefix = "📦 Kanso"
-role = "releases"
 
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/mamori/releases.atom"
 prefix = "📦 mamori"
-role = "releases"
 
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/ops-gate/releases.atom"
 prefix = "📦 ops-gate"
-role = "releases"
 
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/agentic-data-analyst/releases.atom"
 prefix = "📦 agentic-data-analyst"
-role = "releases"
 
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/experimentation-toolkit/releases.atom"
 prefix = "📦 experimentation-toolkit"
-role = "releases"
 
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/spark-data-quality/releases.atom"
 prefix = "📦 spark-data-quality"
-role = "releases"
 
 [[news.feeds]]
 url = "https://github.com/datenwissenschaften/datenwissenschaften-suite/releases.atom"
 prefix = "📦 Datenwissenschaften Suite"
-role = "releases"
