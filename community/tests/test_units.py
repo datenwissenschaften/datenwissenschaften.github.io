@@ -112,10 +112,11 @@ def test_haiku_writes_from_the_full_notes_at_low_effort() -> None:
     assert body["messages"] == [{"role": "user", "content": "Title: mamori v2.0.0\n\nChanged ... the full notes"}]
 
 
-def test_a_refused_or_empty_reply_is_not_posted() -> None:
+def test_a_refused_empty_or_skipped_reply_is_not_posted() -> None:
     refused: dict[str, Any] = {"content": [], "stop_reason": "refusal"}
     blank: dict[str, Any] = {"content": [{"type": "text", "text": " "}], "stop_reason": "end_turn"}
-    for reply in (refused, blank):
+    nothing: dict[str, Any] = {"content": [{"type": "text", "text": "SKIP"}], "stop_reason": "end_turn"}
+    for reply in (refused, blank, nothing):
         with pytest.raises(Unusable):
             haiku_writer(claude(reply, []))(NOTES)
 

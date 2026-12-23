@@ -14,7 +14,11 @@ tool. If the note names a breaking change, end with one sentence that starts wit
 users must change, without repeating command signatures.
 
 Tone: engaging and professional, plain English, concrete. No hype words, no emoji, no Markdown, no lists, no links, \
-no greeting. Reply with the text only."""
+no greeting. Reply with the text only.
+
+If the input says too little for a useful announcement, for example only a version number or a link to a changelog, \
+reply with exactly SKIP and nothing else."""
+SKIP = "SKIP"
 
 
 class Unusable(ValueError):
@@ -33,7 +37,7 @@ def haiku_writer(client: anthropic.Anthropic):
             messages=[{"role": "user", "content": f"Title: {entry.title}\n\n{entry.text}"}],
         )
         text = " ".join(block.text for block in response.content if block.type == "text").strip()
-        if response.stop_reason != "end_turn" or not text:
+        if response.stop_reason != "end_turn" or not text or text == SKIP:
             raise Unusable(f"stop reason {response.stop_reason}, {len(text)} characters")
         return text if len(text) <= MOST else text[:MOST].rsplit(" ", 1)[0] + " …"
 

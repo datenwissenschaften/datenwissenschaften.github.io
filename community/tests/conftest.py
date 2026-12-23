@@ -46,6 +46,8 @@ class FakeDiscord:
             "system_channel_id": None,
         }
         self.roles: dict[str, Json] = {}
+        self.crossposts_limited = False  # Discord allows about 10 crossposts per channel and hour
+        self.slept: list[float] = []
         self.channels: dict[str, Json] = {}
         self.messages: dict[str, list[Json]] = {}
         self.automod: list[Json] = []
@@ -186,6 +188,8 @@ class FakeDiscord:
     def crosspost(self, _: None, channel: str, id: str) -> Any:
         if self.channels[channel]["type"] != 5:
             return self.invalid("Only announcement channels publish")
+        if self.crossposts_limited:
+            return httpx.Response(429, json={"message": "You are being rate limited.", "retry_after": 2400.0, "global": False})
         message = next(m for m in self.messages[channel] if m["id"] == id)
         message["published"] = True
         return message
@@ -244,7 +248,7 @@ def fake() -> FakeDiscord:
 
 @pytest.fixture
 def discord(fake: FakeDiscord) -> Discord:
-    return Discord("test-token", transport=httpx.MockTransport(fake.handle), sleep=lambda _: None)
+    return Discord("test-token", transport=httpx.MockTransport(fake.handle), sleep=fake.slept.append)
 
 
 @pytest.fixture

@@ -33,6 +33,14 @@ Feature: News in the announcements channel
     Then the posts read "📰 Null results that finish", "📦 repo-steward v0.10.0" in that order
     And the release post pings "Release pings" and sums up its notes
 
+  Scenario: Discord's crosspost limit holds back no post
+    Given Discord limits crossposts
+    And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"
+    And the blog has the article "Null results that finish" from "2026-12-22 09:00"
+    When the bot checks the news
+    Then "🔔・announcements" holds 2 posts
+    And the bot did not wait for Discord
+
   Scenario: The writer words the announcement from the full notes
     Given the writer turns every entry into "Merges green pull requests on its own now."
     And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"

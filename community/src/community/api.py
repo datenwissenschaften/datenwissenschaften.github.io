@@ -24,13 +24,16 @@ class Discord:
         )
         self._sleep = sleep
 
-    def call(self, method: str, path: str, body: object = None, params: dict[str, str] | None = None) -> Any:
-        for _ in range(ATTEMPTS):
+    def call(self, method: str, path: str, body: object = None, params: dict[str, str] | None = None, attempts: int = ATTEMPTS) -> Any:
+        """With attempts=1 a rate limit raises at once instead of being waited out."""
+        for attempt in range(1, attempts + 1):
             response = self._client.request(method, path, json=body, params=params)
             if response.status_code == 429:
+                if attempt == attempts:
+                    break
                 self._sleep(float(response.json().get("retry_after", 1)))
                 continue
             if response.is_error:
                 raise DiscordError(f"{method} {path}: {response.status_code} {response.text[:500]}")
             return response.json() if response.content else None
-        raise DiscordError(f"{method} {path}: still rate limited after {ATTEMPTS} attempts")
+        raise DiscordError(f"{method} {path}: still rate limited after {attempts} attempts")

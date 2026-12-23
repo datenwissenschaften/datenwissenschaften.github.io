@@ -151,6 +151,16 @@ def _writer(world: World, text: str) -> None:
     world.write = write
 
 
+@given("Discord limits crossposts")
+def _limited(fake: FakeDiscord) -> None:
+    fake.crossposts_limited = True
+
+
+@then("the bot did not wait for Discord")
+def _no_wait(fake: FakeDiscord) -> None:
+    assert fake.slept == []
+
+
 @given("the writer fails")
 def _failing_writer(world: World) -> None:
     def write(entry: Entry) -> str:
