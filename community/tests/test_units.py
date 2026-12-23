@@ -112,13 +112,27 @@ def test_haiku_writes_from_the_full_notes_at_low_effort() -> None:
     assert body["messages"] == [{"role": "user", "content": "Title: mamori v2.0.0\n\nChanged ... the full notes"}]
 
 
-def test_a_refused_empty_or_skipped_reply_is_not_posted() -> None:
+def test_a_refused_or_empty_reply_is_not_posted() -> None:
     refused: dict[str, Any] = {"content": [], "stop_reason": "refusal"}
     blank: dict[str, Any] = {"content": [{"type": "text", "text": " "}], "stop_reason": "end_turn"}
-    nothing: dict[str, Any] = {"content": [{"type": "text", "text": "SKIP"}], "stop_reason": "end_turn"}
-    for reply in (refused, blank, nothing):
+    for reply in (refused, blank):
         with pytest.raises(Unusable):
             haiku_writer(claude(reply, []))(NOTES)
+
+
+def test_notes_with_nothing_to_say_get_no_text() -> None:
+    reply: dict[str, Any] = {"content": [{"type": "text", "text": "SKIP"}], "stop_reason": "end_turn"}
+    assert haiku_writer(claude(reply, []))(NOTES) == ""
+
+
+def test_a_long_reply_ends_at_its_last_whole_sentence() -> None:
+    first = "Mamori now hardens any Debian machine. " * 10
+    reply: dict[str, Any] = {
+        "content": [{"type": "text", "text": first + "Breaking: harden.sh takes new arguments now."}],
+        "stop_reason": "end_turn",
+    }
+    text = haiku_writer(claude(reply, []))(NOTES)
+    assert len(text) <= 400 and text.endswith("machine.") and "…" not in text
 
 
 class FakeGateway:

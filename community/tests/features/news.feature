@@ -59,6 +59,13 @@ Feature: News in the announcements channel
     Then the post says "Merges green pull requests on its own now."
     And the writer read the release's full notes
 
+  Scenario: Notes with nothing to say give a post with only the linked title
+    Given the writer finds nothing to say
+    And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"
+    When the bot checks the news
+    Then the only post reads "📦 repo-steward v0.10.0"
+    And the post has no text
+
   Scenario: A writer that fails leaves the plain summary
     Given the writer fails
     And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"

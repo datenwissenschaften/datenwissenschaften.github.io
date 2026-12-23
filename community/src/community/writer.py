@@ -9,7 +9,7 @@ PROMPT = """You write the text of an announcement in the Datenwissenschaften Dis
 Franke's data and AI consultancy and its open-source tools. You get the title and the full text of a new release note \
 or blog article.
 
-Write two or three short sentences, at most 300 characters: what is new and why it matters to the people who run the \
+Write two or three short sentences, at most 250 characters in all: what is new and why it matters to the people who run the \
 tool. If the note names a breaking change, end with one sentence that starts with "Breaking:" and says plainly what \
 users must change, without repeating command signatures.
 
@@ -17,7 +17,7 @@ Tone: engaging and professional, plain English, concrete. No hype words, no emoj
 no greeting. Reply with the text only.
 
 If the input says too little for a useful announcement, for example only a version number or a link to a changelog, \
-reply with exactly SKIP and nothing else."""
+reply with exactly SKIP and nothing else; the post then shows only its linked title."""
 SKIP = "SKIP"
 
 
@@ -37,8 +37,17 @@ def haiku_writer(client: anthropic.Anthropic):
             messages=[{"role": "user", "content": f"Title: {entry.title}\n\n{entry.text}"}],
         )
         text = " ".join(block.text for block in response.content if block.type == "text").strip()
-        if response.stop_reason != "end_turn" or not text or text == SKIP:
+        if response.stop_reason != "end_turn" or not text:
             raise Unusable(f"stop reason {response.stop_reason}, {len(text)} characters")
-        return text if len(text) <= MOST else text[:MOST].rsplit(" ", 1)[0] + " …"
+        return "" if text == SKIP else trimmed(text)
 
     return write
+
+
+def trimmed(text: str) -> str:
+    """At most MOST characters, ending at the last whole sentence that fits (at a word only when none does)."""
+    if len(text) <= MOST:
+        return text
+    cut = text[:MOST]
+    end = max(cut.rfind(". "), cut.rfind(".\n"))
+    return cut[: end + 1] if end > 0 else cut.rsplit(" ", 1)[0] + " …"
