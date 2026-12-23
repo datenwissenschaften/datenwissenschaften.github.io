@@ -11,3 +11,6 @@ chat/.ruff_cache
 booking/.venv
 booking/.pytest_cache
 booking/.ruff_cache
+community/.venv
+community/.pytest_cache
+community/.ruff_cache

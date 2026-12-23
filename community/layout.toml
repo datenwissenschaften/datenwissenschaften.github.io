@@ -1,0 +1,215 @@
+# The Datenwissenschaften Discord as it should be. The bot makes the server match this file after every deploy.
+# A channel with an `id` is an existing one the layout adopts (it keeps its messages); `was` names it had before.
+# Text may mention a channel or role of this file as {key}.
+
+color = 0xFF0D35
+
+[server]
+description = "Data platforms, machine learning in production and AI agents, with Dr. Martin Franke and the open-source tools of Datenwissenschaften."
+# Members need a verified email and five minutes on Discord before they write.
+verification_level = 2
+explicit_content_filter = 2
+# Notify only on mentions.
+default_message_notifications = 1
+preferred_locale = "en-US"
+rules = "welcome"
+updates = "moderation_logs"
+joins = "joins_leaves"
+# Leftovers of the old layout: deleted when they match a name here and the layout names them nowhere else.
+remove = ["--- * ---", "Users: *"]
+
+[[roles]]
+key = "team"
+name = "Team"
+color = 0xFF0D35
+hoist = true
+
+[[roles]]
+key = "client"
+name = "Client"
+color = 0x8A0F2E
+hoist = true
+
+[[roles]]
+key = "articles"
+name = "Article pings"
+
+[[roles]]
+key = "releases"
+name = "Release pings"
+
+[[categories]]
+key = "start"
+name = "🏁 START HERE"
+
+[[categories.channels]]
+key = "welcome"
+name = "👋・welcome"
+access = "readonly"
+topic = "What Datenwissenschaften is, the rules and every link."
+
+[[categories.channels]]
+key = "announcements"
+id = "727180709227397160"
+name = "🔔・announcements"
+type = "announcement"
+access = "readonly"
+topic = "New articles and releases. Follow it to get them in your own server."
+
+[[categories]]
+key = "community"
+name = "💬 COMMUNITY"
+
+[[categories.channels]]
+key = "general"
+id = "727181336452005888"
+name = "💬・general"
+topic = "Data, machine learning and AI agents in production."
+
+[[categories.channels]]
+key = "showcase"
+name = "🚀・showcase"
+topic = "What you built, with or without our tools."
+
+[[categories]]
+key = "open_source"
+name = "🧰 OPEN SOURCE"
+
+[[categories.channels]]
+key = "help"
+name = "❓・help"
+topic = "Questions about repo-steward, Kanso, mamori, ops-gate, agentic-data-analyst and the other tools."
+
+[[categories.channels]]
+key = "ideas"
+name = "💡・ideas"
+topic = "What should the tools do next?"
+
+[[categories.channels]]
+key = "bug_reports"
+name = "🐞・bug-reports"
+topic = "Something broken? Name the tool, its version and what you saw."
+
+[[categories]]
+key = "voice"
+name = "🔊 VOICE"
+
+[[categories.channels]]
+key = "lounge"
+name = "🔊・General"
+type = "voice"
+was = ["Meeting"]
+
+[[categories]]
+key = "staff"
+name = "🛠️ STAFF"
+access = "team"
+
+[[categories.channels]]
+key = "joins_leaves"
+name = "👋・joins-leaves"
+access = "team"
+
+[[categories.channels]]
+key = "staff_chat"
+id = "1047419630299385937"
+name = "🎓・staff-chat"
+access = "team"
+
+[[categories.channels]]
+key = "moderation_logs"
+name = "📛・moderation-logs"
+access = "team"
+topic = "AutoMod alerts and Discord's notes for community servers."
+
+# The welcome channel's post, one card each, edited in place.
+[[welcome]]
+title = "👋 Welcome to Datenwissenschaften"
+text = """
+The community of **Dr. Martin Franke**'s data science and AI consultancy. We talk data platforms, machine learning \
+in production and AI agents, and we build the tools for them in the open."""
+
+[[welcome]]
+title = "🧭 Where to go"
+text = """
+{announcements} new articles and releases
+{general} data, ML and AI agents · {showcase} what you built
+{help} questions about the tools · {ideas} what should they do next? · {bug_reports} something broken?"""
+
+[[welcome]]
+title = "📜 Rules"
+text = """
+1. Be kind and professional. No harassment, hate or slurs.
+2. No spam, self-promotion or links to other servers.
+3. No scams or fake giveaways. The team never DMs you first.
+4. Keep client and personal data out of public channels.
+5. English, please, so everyone can follow."""
+
+[[welcome]]
+title = "🔗 Links"
+text = """
+[Website](https://www.datenwissenschaften.com/en) · [Blog](https://www.datenwissenschaften.com/blog) · \
+[Open source](https://github.com/datenwissenschaften) · [Work with me](https://www.datenwissenschaften.com/en/contact)
+
+Pick 📰 article pings or 📦 release pings in **Channels & Roles** at the top of the channel list."""
+
+# What new members pick in Channels & Roles.
+[[pings]]
+title = "📰 New articles"
+description = "Engineering notes from the blog"
+role = "articles"
+
+[[pings]]
+title = "📦 New releases"
+description = "Releases of the open-source tools"
+role = "releases"
+
+[news]
+channel = "announcements"
+# Entries older than this are never posted, so a new feed does not flood the channel with its history.
+max_age_days = 2
+
+[[news.feeds]]
+url = "https://www.datenwissenschaften.com/blog/rss.xml"
+prefix = "📰"
+role = "articles"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/repo-steward/releases.atom"
+prefix = "📦 repo-steward"
+role = "releases"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/kanso/releases.atom"
+prefix = "📦 Kanso"
+role = "releases"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/mamori/releases.atom"
+prefix = "📦 mamori"
+role = "releases"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/ops-gate/releases.atom"
+prefix = "📦 ops-gate"
+role = "releases"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/agentic-data-analyst/releases.atom"
+prefix = "📦 agentic-data-analyst"
+role = "releases"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/experimentation-toolkit/releases.atom"
+prefix = "📦 experimentation-toolkit"
+role = "releases"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/spark-data-quality/releases.atom"
+prefix = "📦 spark-data-quality"
+role = "releases"
+
+[[news.feeds]]
+url = "https://github.com/datenwissenschaften/datenwissenschaften-suite/releases.atom"
+prefix = "📦 Datenwissenschaften Suite"
+role = "releases"

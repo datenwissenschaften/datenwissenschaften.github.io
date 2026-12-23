@@ -128,6 +128,26 @@ and stops once no such event is within 10 minutes before its start to 15 minutes
 For an ad-hoc call, book a slot or add an event with a meet.datenwissenschaften.com link to the calendar. Martin's login
 is in `/etc/jitsi-on-demand/martin-login` on the host, readable by root only.
 
+## Discord community
+
+`community/` is the Datenwissenschaften Discord's bot, the Dokku app `datenwissenschaften-community` (no domain; its
+proxy is off). `community/layout.toml` is the server as it should be: roles, categories and channels with their
+permissions, the welcome post, the pings members pick in Channels & Roles, and the news feeds. On every start the bot
+makes the server match it, so a merged layout change is live after the deploy; running it again changes nothing. It
+adopts existing channels by `id` or former name (`was`), so they keep their messages, and of what the layout does not
+name it deletes only empty categories and voice channels matching `server.remove`, never a text channel. It also
+turns on the Community features, AutoMod (harmful words, spam, mention spam, alerts in #moderation-logs) and onboarding.
+
+Every 15 minutes it posts new blog articles and releases of the open-source repositories to #announcements, pings
+the matching role and publishes the post to following servers. An entry counts as new when it is at most two days old
+and its link is not among the channel's last 100 messages. `GET /status` (inside the container) shows what the last
+start changed and what the last news check posted or failed on.
+
+The bot needs `DISCORD_TOKEN` and `DISCORD_GUILD`. It joins with Manage Server, Manage Roles, Manage Channels,
+View Channels, Send Messages (also in threads), Create Threads, Embed Links, Read Message History and Mention
+Everyone (for the ping roles), not Administrator. Its role must sit above Team, Client and the ping roles. `make
+check` in `community/` runs the linter, formatter, types and the scenarios against an in-memory Discord.
+
 ## Deployment
 
 Pushes to `main` build in GitHub Actions and deploy to the Dokku app `datenwissenschaften`.
