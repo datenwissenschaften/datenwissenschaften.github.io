@@ -9,7 +9,7 @@ from xml.etree import ElementTree
 import httpx
 from loguru import logger
 
-from community.api import Discord
+from community.api import Discord, DiscordError
 from community.layout import Feed, Layout
 from community.shape import Shaped
 
@@ -115,7 +115,11 @@ def check_news(
         }
         body = {"content": f"<@&{role}>", "allowed_mentions": {"roles": [role]}, "embeds": [embed]}
         message = discord.call("POST", f"/channels/{channel}/messages", body)
-        discord.call("POST", f"/channels/{channel}/messages/{message['id']}/crosspost")
+        try:
+            # Crossposts only reach following servers and Discord allows about 10 an hour, so the posts never wait for them.
+            discord.call("POST", f"/channels/{channel}/messages/{message['id']}/crosspost", attempts=1)
+        except DiscordError as error:
+            logger.warning("Not published to followers: {}", error)
         posted.add(entry.link)
         report.posted.append(title)
     return report
