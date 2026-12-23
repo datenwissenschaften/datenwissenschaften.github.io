@@ -228,7 +228,7 @@ def before_the_community(fake: FakeDiscord) -> None:
     video = fake.add_channel("--- VIDEO ---", 4)
     fake.add_channel("Meeting", 2, video)
     stats = fake.add_channel("--- STATS ---", 4)
-    fake.add_channel("Users: 4", 2, stats)
+    fake.add_channel("Users: 4", 2, stats)  # Statbot writes a no-break space
     for text in ("https://speedlab.datenwissenschaften.com", "https://www.datenwissenschaften.com/en"):
         fake.post(OLD_GENERAL, "1", content=text)
 

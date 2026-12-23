@@ -16,7 +16,7 @@ rules = "welcome"
 updates = "moderation_logs"
 joins = "joins_leaves"
 # Leftovers of the old layout: deleted when they match a name here and the layout names them nowhere else.
-remove = ["--- * ---", "Users: *"]
+remove = ["--- * ---", "Users:*"]  # Statbot puts a no-break space after the colon
 
 [[roles]]
 key = "team"

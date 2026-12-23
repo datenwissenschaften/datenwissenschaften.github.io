@@ -239,7 +239,7 @@ def _no_writes(fake: FakeDiscord) -> None:
 
 @then(parsers.parse('the channels "{a}", "{b}", "{c}" and "{d}" are gone'))
 def _gone(fake: FakeDiscord, a: str, b: str, c: str, d: str) -> None:
-    names = {channel["name"] for channel in fake.channels.values()}
+    names = {channel["name"].replace(" ", " ") for channel in fake.channels.values()}
     assert not {a, b, c, d} & names
 
 
