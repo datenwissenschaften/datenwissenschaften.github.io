@@ -29,10 +29,6 @@ works is in the README ("Discord community"); this file keeps the decisions and 
 
 ## Open steps
 
-1. Delete the 13 old messages Martin confirmed (11 link posts of his in #general, June to November 2026, and the two
-   "bot was added" notices in #news) with the bot, before the first deploy opens #general.
-2. The Discord application "Datenwissenschaften Community" (the older "Datenwissenschaften" application is the
-   RetroSpeedLab maintainer's bot and stays untouched). Martin sets its token on the Dokku app and adds the bot to the
-   server as Administrator. Done on mado: the app exists without proxy or domain, with `DISCORD_GUILD`.
-3. Merge and deploy; check the server and `/status`.
-4. Remove Statbot, IFTTT, Zapier and MEE6 from the server.
+1. Martin resets the bot token once more (the first one was pasted into a chat) and sets it on the Dokku app.
+2. Merge and deploy; check the server and `/status`.
+3. Remove Statbot, IFTTT, Zapier and MEE6 from the server.
