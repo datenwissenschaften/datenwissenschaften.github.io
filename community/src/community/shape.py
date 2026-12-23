@@ -213,6 +213,10 @@ class _Shaper:
                 self.call("POST", path, {**want, "trigger_type": trigger, "trigger_metadata": metadata})
                 self.report.append(f"created AutoMod rule {name}")
                 continue
+            if found.get("creator_id") != self.me:
+                # Discord answers 404 when a bot edits another creator's rule (Discord's own AutoMod made one in 2022).
+                self.report.append(f"kept AutoMod rule {found['name']} (not made by the bot)")
+                continue
             actions = [(a["type"], a.get("metadata", {}).get("channel_id")) for a in found["actions"]]
             current_metadata = {key: found.get("trigger_metadata", {}).get(key) for key in metadata}
             if (found["name"], found["enabled"], actions, current_metadata) != (

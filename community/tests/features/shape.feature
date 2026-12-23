@@ -62,6 +62,13 @@ Feature: The server matches the layout
     Then AutoMod blocks harmful words, spam and mention spam
     And every AutoMod rule alerts "📛・moderation-logs"
 
+  Scenario: Discord's own AutoMod rule is kept, since bots cannot change it
+    Given Discord's own AutoMod rule against mention spam
+    When the bot shapes the server
+    Then AutoMod blocks harmful words, spam and mention spam
+    And Discord's mention spam rule is unchanged
+    And the report says "kept AutoMod rule Block Mention Spam (not made by the bot)"
+
   Scenario: New members pick article and release pings
     When the bot shapes the server
     Then onboarding offers "📰 New articles" with "Article pings" and "📦 New releases" with "Release pings"

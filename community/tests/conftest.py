@@ -191,14 +191,16 @@ class FakeDiscord:
     def create_rule(self, body: Json) -> Any:
         if any(rule["trigger_type"] == body["trigger_type"] for rule in self.automod):
             return self.invalid("One rule per trigger type")
-        rule = {"id": self.next_id(), "guild_id": GUILD, **body}
+        rule = {"id": self.next_id(), "guild_id": GUILD, "creator_id": BOT, **body}
         # Discord fills in the metadata fields a rule leaves out.
         rule["trigger_metadata"] = {"allow_list": [], **body.get("trigger_metadata", {})}
         self.automod.append(rule)
         return rule
 
-    def patch_rule(self, body: Json, id: str) -> Json:
+    def patch_rule(self, body: Json, id: str) -> Any:
         rule = next(r for r in self.automod if r["id"] == id)
+        if rule["creator_id"] != BOT:  # as on the real server: another creator's rule is not found for the bot
+            return httpx.Response(404, json={"message": "404: Not Found", "code": 0})
         rule.update(body)
         return rule
 
