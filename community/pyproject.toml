@@ -4,10 +4,12 @@ version = "1.0.0"
 description = "Keeps the Datenwissenschaften Discord in the shape of layout.toml and posts new articles and releases"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic>=1",
     "fastapi>=0.165.2",
     "httpx>=0.28.1",
     "loguru>=0.8.0",
     "uvicorn>=0.56.0",
+    "websockets>=15",
 ]
 
 [build-system]

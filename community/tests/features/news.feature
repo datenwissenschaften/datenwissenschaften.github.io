@@ -33,6 +33,19 @@ Feature: News in the announcements channel
     Then the posts read "📰 Null results that finish", "📦 repo-steward v0.10.0" in that order
     And the release post pings "Release pings" and sums up its notes
 
+  Scenario: The writer words the announcement from the full notes
+    Given the writer turns every entry into "Merges green pull requests on its own now."
+    And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"
+    When the bot checks the news
+    Then the post says "Merges green pull requests on its own now."
+    And the writer read the release's full notes
+
+  Scenario: A writer that fails leaves the plain summary
+    Given the writer fails
+    And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"
+    When the bot checks the news
+    Then the post says "What's new Merges green pull requests."
+
   Scenario: A feed that fails does not stop the others
     Given the blog's feed fails
     And repo-steward has the release "v0.10.0" from "2026-12-23 08:00"
