@@ -64,7 +64,7 @@ class FakeDiscord:
     def add_channel(self, name: str, type: int = 0, parent: str | None = None, id: str | None = None, private: bool = False) -> str:
         id = id or self.next_id()
         overwrites = [{"id": GUILD, "type": 0, "allow": "0", "deny": str(1 << 10)}] if private else []
-        position = len([c for c in self.channels.values() if c["parent_id"] == parent])
+        position = len(self.channels)  # like Discord: a new channel goes last, so adopted old ones sort before it
         self.channels[id] = {
             "id": id,
             "type": type,
@@ -166,7 +166,10 @@ class FakeDiscord:
         self.channels[id].update(body)
         return self.channels[id]
 
-    def move_channels(self, body: list[Json]) -> None:
+    def move_channels(self, body: list[Json]) -> Any:
+        # Discord counts every parent_id sent, even an unchanged one (seen on the real server 2026-12-23).
+        if sum("parent_id" in move for move in body) > 1:
+            return httpx.Response(400, json={"message": "Only one channel can have a parent_id modified at a time", "code": 40009})
         for move in body:
             self.channels[move["id"]].update(move)
 

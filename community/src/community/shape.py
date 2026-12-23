@@ -155,8 +155,9 @@ class _Shaper:
         if ranked(categories) == categories and all(ranked(ids) == ids for ids in children):
             return
         moves: list[Json] = [{"id": id, "position": index} for index, id in enumerate(categories)]
-        for parent, ids in zip(categories, children, strict=True):
-            moves += [{"id": id, "position": index, "parent_id": parent} for index, id in enumerate(ids)]
+        # place() has already put each channel in its category; Discord takes only one parent_id per bulk move.
+        for ids in children:
+            moves += [{"id": id, "position": index} for index, id in enumerate(ids)]
         self.call("PATCH", f"/guilds/{self.guild_id}/channels", moves)
         for move in moves:
             self.channels[move["id"]] = {**self.channels[move["id"]], **move}
