@@ -161,6 +161,11 @@ def _no_wait(fake: FakeDiscord) -> None:
     assert fake.slept == []
 
 
+@given("the writer finds nothing to say")
+def _silent_writer(world: World) -> None:
+    world.write = lambda entry: ""
+
+
 @given("the writer fails")
 def _failing_writer(world: World) -> None:
     def write(entry: Entry) -> str:
@@ -434,6 +439,11 @@ def _release_post(fake: FakeDiscord, role: str) -> None:
 @then(parsers.parse('the only post reads "{title}"'))
 def _only_post(fake: FakeDiscord, title: str) -> None:
     assert [post["embeds"][0]["title"] for post in posts(fake)] == [title]
+
+
+@then("the post has no text")
+def _no_text(fake: FakeDiscord) -> None:
+    assert ["description" in post["embeds"][0] for post in posts(fake)] == [False]
 
 
 @then(parsers.parse('the post says "{text}"'))

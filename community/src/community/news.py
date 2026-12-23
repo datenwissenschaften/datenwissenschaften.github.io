@@ -123,10 +123,11 @@ def check_news(
         embed = {
             "title": title,
             "url": entry.link,
-            "description": describe(entry, write),
             "color": layout.color,
             "timestamp": entry.published.isoformat(),
         }
+        if text := describe(entry, write):  # empty when the notes say nothing; the linked title is the post
+            embed["description"] = text
         body = {"content": f"<@&{role}>", "allowed_mentions": {"roles": [role]}, "embeds": [embed]}
         message = discord.call("POST", f"/channels/{channel}/messages", body)
         try:
