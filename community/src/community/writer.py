@@ -39,7 +39,7 @@ def haiku_writer(client: anthropic.Anthropic):
         text = " ".join(block.text for block in response.content if block.type == "text").strip()
         if response.stop_reason != "end_turn" or not text:
             raise Unusable(f"stop reason {response.stop_reason}, {len(text)} characters")
-        return "" if text == SKIP else trimmed(text)
+        return "" if SKIP in text else trimmed(text)  # Haiku sometimes explains the skip instead of only saying it
 
     return write
 

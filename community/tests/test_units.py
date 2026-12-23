@@ -121,8 +121,11 @@ def test_a_refused_or_empty_reply_is_not_posted() -> None:
 
 
 def test_notes_with_nothing_to_say_get_no_text() -> None:
-    reply: dict[str, Any] = {"content": [{"type": "text", "text": "SKIP"}], "stop_reason": "end_turn"}
-    assert haiku_writer(claude(reply, []))(NOTES) == ""
+    # Seen live: Haiku explained its rule instead of answering with the bare word.
+    explained = "I can't write a useful announcement from this. The rules for a thin input call for SKIP."
+    for text in ("SKIP", explained):
+        reply: dict[str, Any] = {"content": [{"type": "text", "text": text}], "stop_reason": "end_turn"}
+        assert haiku_writer(claude(reply, []))(NOTES) == "", text
 
 
 def test_a_long_reply_ends_at_its_last_whole_sentence() -> None:
