@@ -243,10 +243,11 @@ def _channel_list(fake: FakeDiscord, datatable: list[list[str]]) -> None:
     assert listed == datatable[1:]
 
 
-@then(parsers.parse('the roles "{a}", "{b}", "{c}" and "{d}" exist'))
-def _roles(fake: FakeDiscord, a: str, b: str, c: str, d: str) -> None:
+@then(parsers.parse('the roles "{a}", "{b}" and "{c}" exist'))
+def _roles(fake: FakeDiscord, a: str, b: str, c: str) -> None:
     names = {role["name"] for role in fake.roles.values()}
-    assert {a, b, c, d} <= names
+    assert {a, b, c} <= names
+    assert "Release pings" not in names
 
 
 @then(parsers.parse('the old #news is "{name}", an announcement channel'))
@@ -382,11 +383,11 @@ def _automod_alerts(fake: FakeDiscord, name: str) -> None:
         assert alerts == [channel_id(fake, name)], rule["name"]
 
 
-@then(parsers.parse('onboarding offers "{a}" with "{role_a}" and "{b}" with "{role_b}"'))
-def _onboarding(fake: FakeDiscord, a: str, role_a: str, b: str, role_b: str) -> None:
+@then(parsers.parse('onboarding offers only "{title}" with "{role}"'))
+def _onboarding(fake: FakeDiscord, title: str, role: str) -> None:
     assert fake.onboarding["enabled"]
     options = [(o["title"], o["role_ids"]) for prompt in fake.onboarding["prompts"] for o in prompt["options"]]
-    assert options == [(a, [role_id(fake, role_a)]), (b, [role_id(fake, role_b)])]
+    assert options == [(title, [role_id(fake, role)])]
 
 
 @then("onboarding starts members in every public text channel")
@@ -429,10 +430,10 @@ def _order(fake: FakeDiscord, first: str, second: str) -> None:
     assert [post["embeds"][0]["title"] for post in posts(fake)] == [first, second]
 
 
-@then(parsers.parse('the release post pings "{role}" and sums up its notes'))
-def _release_post(fake: FakeDiscord, role: str) -> None:
+@then("the release post pings nobody and sums up its notes")
+def _release_post(fake: FakeDiscord) -> None:
     post = posts(fake)[1]
-    assert post["content"] == f"<@&{role_id(fake, role)}>"
+    assert not post.get("content") and post["allowed_mentions"] == {"parse": []}
     assert post["embeds"][0]["description"] == "What's new Merges green pull requests."
 
 

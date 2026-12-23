@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
+from typing import Any
 from xml.etree import ElementTree
 
 import httpx
@@ -118,7 +119,6 @@ def check_news(
             if entry.link and entry.link not in posted and entry.published >= oldest and not PRERELEASE.search(entry.title)
         ]
     for entry, feed in sorted(fresh, key=lambda pair: pair[0].published):
-        role = shaped.roles[feed.role]
         title = headline(feed.prefix, entry.title)
         embed = {
             "title": title,
@@ -128,7 +128,10 @@ def check_news(
         }
         if text := describe(entry, write):  # empty when the notes say nothing; the linked title is the post
             embed["description"] = text
-        body = {"content": f"<@&{role}>", "allowed_mentions": {"roles": [role]}, "embeds": [embed]}
+        body: dict[str, Any] = {"allowed_mentions": {"parse": []}, "embeds": [embed]}
+        if feed.role:
+            role = shaped.roles[feed.role]
+            body |= {"content": f"<@&{role}>", "allowed_mentions": {"roles": [role]}}
         message = discord.call("POST", f"/channels/{channel}/messages", body)
         try:
             # Crossposts only reach following servers and Discord allows about 10 an hour, so the posts never wait for them.

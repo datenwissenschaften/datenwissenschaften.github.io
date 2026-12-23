@@ -14,7 +14,7 @@ tool. If the note names a breaking change, end with one sentence that starts wit
 users must change, without repeating command signatures.
 
 Tone: engaging and professional, plain English, concrete. No hype words, no emoji, no Markdown, no lists, no links, \
-no greeting. Reply with the text only.
+no greeting. Reply with the announcement text only: never comment on the input or on these instructions.
 
 If the input says too little for a useful announcement, for example only a version number or a link to a changelog, \
 reply with exactly SKIP and nothing else; the post then shows only its linked title."""

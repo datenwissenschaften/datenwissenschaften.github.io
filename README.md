@@ -141,7 +141,7 @@ and takes pinging everyone, creating emoji or stickers and creating events away 
 
 Every 15 minutes it posts new blog articles and releases of the open-source repositories to #announcements, in a few
 sentences Claude Haiku writes from the full notes (the feed's plain summary without `ANTHROPIC_API_KEY` or when Haiku
-fails), pings the matching role and publishes the post to following servers. An entry counts as new when it is at most two days old
+fails), pings Article pings for a new article (releases ping nobody; members found that noisy) and publishes the post to following servers. An entry counts as new when it is at most two days old
 and its link is not among the channel's last 100 messages. `GET /status` (inside the container) shows what the last
 start changed and what the last news check posted or failed on.
 
