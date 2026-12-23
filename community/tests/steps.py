@@ -239,7 +239,7 @@ def _no_writes(fake: FakeDiscord) -> None:
 
 @then(parsers.parse('the channels "{a}", "{b}", "{c}" and "{d}" are gone'))
 def _gone(fake: FakeDiscord, a: str, b: str, c: str, d: str) -> None:
-    names = {channel["name"] for channel in fake.channels.values()}
+    names = {channel["name"].replace(" ", " ") for channel in fake.channels.values()}
     assert not {a, b, c, d} & names
 
 
@@ -252,6 +252,14 @@ def _kept(fake: FakeDiscord, a: str, b: str, c: str) -> None:
 @then(parsers.parse('the report names "{name}" as not in the layout'))
 def _reported(world: World, name: str) -> None:
     assert f"not in the layout: {name}" in shaped(world).report
+
+
+@then("members cannot ping everyone, add emoji or stickers, or create events, but can still read and write")
+def _everyone(fake: FakeDiscord) -> None:
+    allowed = int(fake.roles[GUILD]["permissions"])
+    for bit in (1 << 17, 1 << 43, 1 << 44):  # mention everyone, create expressions, create events
+        assert not allowed & bit, bit
+    assert allowed & VIEW and allowed & SEND
 
 
 @then(parsers.parse('the report says "{line}"'))

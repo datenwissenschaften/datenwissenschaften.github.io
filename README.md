@@ -136,7 +136,8 @@ permissions, the welcome post, the pings members pick in Channels & Roles, and t
 makes the server match it, so a merged layout change is live after the deploy; running it again changes nothing. It
 adopts existing channels by `id` or former name (`was`), so they keep their messages, and of what the layout does not
 name it deletes only empty categories and voice channels matching `server.remove`, never a text channel. It also
-turns on the Community features, AutoMod (harmful words, spam, mention spam, alerts in #moderation-logs) and onboarding.
+turns on the Community features, AutoMod (harmful words, spam, mention spam, alerts in #moderation-logs) and onboarding,
+and takes pinging everyone, creating emoji or stickers and creating events away from @everyone.
 
 Every 15 minutes it posts new blog articles and releases of the open-source repositories to #announcements, pings
 the matching role and publishes the post to following servers. An entry counts as new when it is at most two days old
