@@ -30,5 +30,5 @@ works is in the README ("Discord community"); this file keeps the decisions and 
 ## Open steps
 
 1. Martin resets the bot token once more (the first one was pasted into a chat) and sets it on the Dokku app.
-2. Merge and deploy; check the server and `/status`.
-3. Remove Statbot, IFTTT, Zapier and MEE6 from the server.
+   Everything else is live since 2026-12-23: the layout, the old bots kicked, the old messages deleted, Haiku-written
+   announcements and the online presence. The bot borrows the ask service's Claude key until it gets its own.

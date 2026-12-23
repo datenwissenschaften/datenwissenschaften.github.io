@@ -431,6 +431,11 @@ def _release_post(fake: FakeDiscord, role: str) -> None:
     assert post["embeds"][0]["description"] == "What's new Merges green pull requests."
 
 
+@then(parsers.parse('the only post reads "{title}"'))
+def _only_post(fake: FakeDiscord, title: str) -> None:
+    assert [post["embeds"][0]["title"] for post in posts(fake)] == [title]
+
+
 @then(parsers.parse('the post says "{text}"'))
 def _post_says(fake: FakeDiscord, text: str) -> None:
     assert [post["embeds"][0]["description"] for post in posts(fake)] == [text]
