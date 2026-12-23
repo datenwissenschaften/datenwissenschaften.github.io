@@ -84,6 +84,23 @@ jobs:
       - name: Checks
         run: make check
 
+  check-community:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: community
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.13.0
+
+      - name: Checks
+        run: make check
+
   deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -205,6 +222,38 @@ jobs:
           echo "url=${remote}" >> "$GITHUB_OUTPUT"
 
       # book.datenwissenschaften.com: Dokku builds booking/Dockerfile, the slot picker's API (booking/).
+      - name: Push to Dokku
+        uses: dokku/github-action@v1.7.0
+        with:
+          git_remote_url: ${{ steps.remote.outputs.url }}
+          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+          branch: main
+
+  deploy-community:
+    needs: [check, check-community]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The app's remote is the site's remote with its own app name. The masks keep the server's address out of
+      # the log, where the Dokku action prints it on the host-key scan and the push.
+      - name: Derive the remote of datenwissenschaften-community
+        id: remote
+        env:
+          SITE_REMOTE: ${{ secrets.DOKKU_GIT_REMOTE_URL }}
+        run: |
+          address="${SITE_REMOTE#*@}"
+          address="${address%%/*}"
+          echo "::add-mask::${address%:*}"
+          remote="${SITE_REMOTE%/*}/datenwissenschaften-community"
+          echo "::add-mask::${remote}"
+          echo "url=${remote}" >> "$GITHUB_OUTPUT"
+
+      # The Discord bot (community/): it makes the server match community/layout.toml on start and posts the news.
       - name: Push to Dokku
         uses: dokku/github-action@v1.7.0
         with:

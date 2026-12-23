@@ -1,0 +1,34 @@
+{
+  "env": {
+    "DISCORD_TOKEN": {
+      "description": "The bot token of the Datenwissenschaften application in the Discord Developer Portal",
+      "required": true
+    },
+    "DISCORD_GUILD": {
+      "description": "The server's id, 712199738023477271",
+      "required": true
+    },
+    "NEWS_INTERVAL_SECONDS": {
+      "description": "Seconds between news checks (default 900)",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  },
+  "healthchecks": {
+    "web": [
+      {
+        "type": "startup",
+        "name": "Community startup",
+        "description": "Wait until the server is shaped and the app answers",
+        "path": "/health",
+        "attempts": 30,
+        "timeout": 5,
+        "wait": 2
+      }
+    ]
+  }
+}
