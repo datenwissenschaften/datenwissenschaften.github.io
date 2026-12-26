@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-Access = Literal["public", "readonly", "team"]
+Access = Literal["public", "readonly", "team", "private"]
 Kind = Literal["text", "announcement", "voice"]
 # {key} in a card's text: a channel of the layout.
 MENTION = re.compile(r"\{(\w+)\}")

@@ -111,6 +111,8 @@ class _Shaper:
             return [overwrite(self.guild_id, ROLE, deny=WRITE), overwrite(team, ROLE, allow=WRITE), bot]
         if access == "team":
             return [overwrite(self.guild_id, ROLE, deny=VIEW), overwrite(team, ROLE, allow=VIEW), bot]
+        if access == "private":  # the owner sees every channel anyway
+            return [overwrite(self.guild_id, ROLE, deny=VIEW), bot]
         return []
 
     def find(self, entry: Category | Channel, kinds: tuple[int, ...]) -> Json | None:
