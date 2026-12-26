@@ -77,10 +77,10 @@ const year = new Date().getFullYear()
               <p v-for="(paragraph, index) in principle.paragraphs" :key="index">{{ paragraph }}</p>
             </li>
             <li>
-              <h3>{{ c.rights.dpo.title }}</h3>
+              <h3>{{ c.rights.contact.title }}</h3>
               <p>
-                {{ c.rights.dpo.before }}
-                <a :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>{{ c.rights.dpo.after }}
+                {{ c.rights.contact.before }}
+                <a :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>{{ c.rights.contact.after }}
               </p>
             </li>
           </ol>

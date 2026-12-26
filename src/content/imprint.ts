@@ -92,9 +92,9 @@ const en = {
         paragraphs: ['Where personal data is transferred to a third country or international organisation, we ensure that an appropriate transfer mechanism and adequate safeguards are in place as required by the GDPR.'],
       },
     ] as Principle[],
-    dpo: {
-      title: 'Data Protection Officer',
-      before: 'To ask a data protection question or exercise your rights, contact our Data Protection Officer, Dr. Martin Franke, at',
+    contact: {
+      title: 'Privacy contact',
+      before: 'Our managing director, Dr. Martin Franke, is the contact for data protection questions. To ask a question or exercise your rights, write to him at',
       after: '.',
     },
   },
@@ -140,7 +140,7 @@ const en = {
     ] as Principle[],
     thanks: 'Thank you for entrusting Dr. Franke Datenwissenschaften OÜ with your data. We are committed to maintaining high standards of data protection and privacy.',
     effective: 'Effective date: 11 December 2023',
-    reviewed: 'Last reviewed: 8 December 2026',
+    reviewed: 'Last reviewed: 27 December 2026',
     rights: 'All rights reserved.',
   },
 }
@@ -235,9 +235,9 @@ const de: typeof en = {
         paragraphs: ['Werden personenbezogene Daten an ein Drittland oder eine internationale Organisation übermittelt, stellen wir sicher, dass ein geeigneter Übermittlungsmechanismus und angemessene Garantien gemäß der DSGVO bestehen.'],
       },
     ],
-    dpo: {
-      title: 'Datenschutzbeauftragter',
-      before: 'Für Fragen zum Datenschutz oder zur Ausübung Ihrer Rechte wenden Sie sich bitte an unseren Datenschutzbeauftragten, Dr. Martin Franke, unter',
+    contact: {
+      title: 'Ansprechpartner für Datenschutz',
+      before: 'Unser Geschäftsführer, Dr. Martin Franke, ist Ansprechpartner für Fragen zum Datenschutz. Für Fragen oder zur Ausübung Ihrer Rechte erreichen Sie ihn unter',
       after: '.',
     },
   },
@@ -283,7 +283,7 @@ const de: typeof en = {
     ],
     thanks: 'Vielen Dank, dass Sie der Dr. Franke Datenwissenschaften OÜ Ihre Daten anvertrauen. Wir legen großen Wert auf einen hohen Standard bei Datenschutz und Privatsphäre.',
     effective: 'Gültig ab: 11. Dezember 2023',
-    reviewed: 'Zuletzt überprüft: 8. Dezember 2026',
+    reviewed: 'Zuletzt überprüft: 27. Dezember 2026',
     rights: 'Alle Rechte vorbehalten.',
   },
 }
