@@ -17,6 +17,7 @@ export const pages = {
   contact: { en: '/en/contact', de: '/de/kontakt' },
   'case-study': { en: '/en/case-study', de: '/de/fallstudien' },
   imprint: { en: '/en/imprint', de: '/de/impressum' },
+  security: { en: '/en/security', de: '/de/sicherheit' },
 } as const
 
 export type PageKey = keyof typeof pages

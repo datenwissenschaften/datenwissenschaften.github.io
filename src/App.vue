@@ -121,6 +121,7 @@ function toggleTheme() {
         <a :href="`mailto:${EMAIL}`">{{ site.footer.email }}</a>
         <RouterLink :to="path('contact', 'book')">{{ site.footer.bookCall }}</RouterLink>
         <RouterLink :to="path('imprint')">{{ site.footer.imprint }}</RouterLink>
+        <RouterLink :to="path('security')">{{ site.footer.security }}</RouterLink>
         <RouterLink
           :to="alternatePath(otherLocale)"
           :hreflang="otherLocale"
