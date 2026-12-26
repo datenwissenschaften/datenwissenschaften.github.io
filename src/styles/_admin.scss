@@ -212,3 +212,12 @@
   justify-content: space-between;
   gap: 12px;
 }
+
+.admin-summary {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.admin-summary pre {
+  overflow-x: auto;
+}

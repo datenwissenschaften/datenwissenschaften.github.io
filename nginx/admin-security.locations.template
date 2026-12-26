@@ -1,0 +1,33 @@
+# Rendered by the nginx image at container start from the app's environment (see the Dockerfile); included in
+# the server block of nginx.conf. The owner's sign-in is checked first, then the evidence service is read
+# server-side with the read token, so the browser never talks to it and never sees the token.
+location = /admin/api/security {
+    set $security_api "${SECURITY_API_URL}";
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=300s;
+    if ($security_api = "") {
+        return 503;
+    }
+    auth_request /_owner/check;
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Cache-Control "no-store" always;
+    proxy_set_header Authorization "Bearer ${EVIDENCE_READ_TOKEN}";
+    proxy_set_header Cookie "";
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_pass $security_api/api/overview;
+}
+
+location = /_owner/check {
+    internal;
+    set $owner_check "${OWNER_CHECK_URL}";
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=300s;
+    proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_set_header X-Gate-Host $host;
+    proxy_set_header X-Gate-Method $request_method;
+    proxy_pass $owner_check;
+}
