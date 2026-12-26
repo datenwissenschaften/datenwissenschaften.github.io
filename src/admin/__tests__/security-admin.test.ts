@@ -1,25 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber'
 import { expect, vi } from 'vitest'
-import {
-  countsLine,
-  evidenceStatus,
-  fetchSecurity,
-  percent,
-  severities,
-  summaryHtml,
-  type Overview,
-} from '../security'
+import { evidenceStatus, fetchSecurity, type Overview } from '../security'
 
 const feature = await loadFeature('src/admin/__tests__/security-admin.feature')
 
-const OVERVIEW: Overview = {
-  today: '2026-12-26',
-  evidence: [{ category: 'trivy', status: 'fresh', date: '2026-12-20', counts: { high: 1 }, summary: 'ok', history: [] }],
-  uptime: { rows: [], error: null },
-  hosts: { rows: [], error: 'not configured' },
-  alerts: { rows: [], error: 'not connected' },
-  events: [],
-}
+const OVERVIEW = JSON.parse(readFileSync('src/admin/__fixtures__/overview.json', 'utf8')) as Overview
 
 describeFeature(feature, ({ Scenario }) => {
   let calls: [string, RequestInit | undefined][] = []
@@ -67,35 +53,5 @@ describeFeature(feature, ({ Scenario }) => {
     Then('"fresh" evidence is "ok"', () => expect(evidenceStatus('fresh')).toBe('ok'))
     And('"stale" evidence is "failed"', () => expect(evidenceStatus('stale')).toBe('failed'))
     And('"missing" evidence is "unknown"', () => expect(evidenceStatus('missing')).toBe('unknown'))
-  })
-
-  Scenario('The history has a column for every severity it has seen', ({ Given, Then }) => {
-    let history: { date: string; counts: Record<string, number> }[] = []
-    Given('a history with "high" on one day and "critical" and "low" on another', () => {
-      history = [
-        { date: '2026-12-20', counts: { high: 1 } },
-        { date: '2026-12-13', counts: { critical: 0, low: 4 } },
-      ]
-    })
-    Then('the history columns are "critical, high, low"', () =>
-      expect(severities(history)).toEqual(['critical', 'high', 'low']),
-    )
-  })
-
-  Scenario('A summary is rendered without raw HTML', ({ Then, And }) => {
-    let html = ''
-    Then('the summary "**2 open ports** <script>alert(1)</script>" renders "<strong>2 open ports</strong>"', () => {
-      html = summaryHtml('**2 open ports** <script>alert(1)</script>')
-      expect(html).toContain('<strong>2 open ports</strong>')
-    })
-    And('the rendered summary has no script element', () => expect(html).not.toContain('<script>'))
-  })
-
-  Scenario('Figures read plainly', ({ Then, And }) => {
-    Then('the percentage 40.25 reads "40.3%"', () => expect(percent(40.25)).toBe('40.3%'))
-    And('a missing percentage reads "–"', () => expect(percent(null)).toBe('–'))
-    And('the counts {"high": 1, "low": 2} read "high 1 · low 2"', () =>
-      expect(countsLine({ high: 1, low: 2 })).toBe('high 1 · low 2'),
-    )
   })
 })

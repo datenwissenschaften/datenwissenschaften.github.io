@@ -29,8 +29,11 @@ export const routes: RouteRecordRaw[] = [
   ),
   { path: BLOG_PATH, name: 'blog', component: () => import('./views/BlogIndexView.vue'), meta: { locale: 'en', blog: true } },
   { path: `${BLOG_PATH}/:slug`, name: 'blog-post', component: () => import('./views/BlogPostView.vue'), meta: { locale: 'en', blog: true } },
-  // The owner's server inventory; the Dokku proxy gates it behind the sign-in, and it stays out of the sitemap.
+  // The owner's admin pages; the Dokku proxy gates them behind the sign-in, and they stay out of the sitemap.
   { path: ADMIN_PATH, name: 'admin', component: () => import('./views/AdminView.vue'), meta: { locale: 'en', admin: true } },
+  { path: `${ADMIN_PATH}/company`, name: 'admin-company', component: () => import('./views/AdminCompanyView.vue'), meta: { locale: 'en', admin: true } },
+  { path: `${ADMIN_PATH}/projects`, name: 'admin-projects', component: () => import('./views/AdminProjectsView.vue'), meta: { locale: 'en', admin: true } },
+  { path: `${ADMIN_PATH}/servers`, name: 'admin-servers', component: () => import('./views/AdminServersView.vue'), meta: { locale: 'en', admin: true } },
   // Prerendered to 404.html and de/404.html; nginx serves them with a real 404 status.
   { path: '/404', name: 'not-found', component: NotFoundView, meta: { locale: 'en' } },
   { path: '/de/404', name: 'not-found-de-page', component: NotFoundView, meta: { locale: 'de' } },

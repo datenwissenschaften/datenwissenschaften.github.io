@@ -1,0 +1,55 @@
+Feature: Admin dashboard data
+  Every figure on the admin pages comes from one mapping, written for a busy reader: plain labels, one unit per
+  column, local times and a summary that says what matters first.
+
+  Scenario: All healthy reads as one calm line
+    Given a healthy estate with 9 apps and fresh evidence
+    When the overview summary is written
+    Then it reads "All 9 apps running. Evidence fresh."
+
+  Scenario: One problem comes first
+    Given a healthy estate with 9 apps and fresh evidence
+    And the timer "certbot.timer" on "alpha" failed at "2026-12-26T02:00:00Z"
+    When the overview summary is written
+    Then it reads "1 issue: alpha · Certificate renewal failed at 26 Dec, 03:00. All 9 apps running. Evidence fresh."
+
+  Scenario: Several problems are counted and the first two named
+    Given a healthy estate with 9 apps and fresh evidence
+    And the timer "certbot.timer" on "alpha" failed at "2026-12-26T02:00:00Z"
+    And the app "sitari-app" on "alpha" is stopped
+    And the check "api.example.com" is down
+    And "greenbone" evidence is 31 days old
+    And "bravo" has 15 updates pending, none for security
+    When the overview summary is written
+    Then it starts with "3 issues: "
+    And it names "alpha · Certificate renewal failed at 26 Dec, 03:00" and "sitari-app stopped" and "and 1 more"
+    And it reads on "8 of 9 apps running. Evidence fresh except greenbone (31 days). 15 updates pending on bravo."
+
+  Scenario: Pending security updates and a needed reboot are issues
+    Given a healthy estate with 9 apps and fresh evidence
+    And "kamado" has 15 security updates pending
+    And "mado" needs a reboot
+    When the overview summary is written
+    Then it starts with "2 issues: kamado: 15 security updates pending; mado needs a reboot."
+
+  Scenario: CPU is shown as a share of the host
+    Given the app "runner" uses 723.4 % CPU on a host with 12 cores
+    Then its CPU reads "60 %" with the note "723 % of one core, 12 cores"
+
+  Scenario: An app on two hosts is one row
+    Given the app "books" runs on "alpha" with 9 MB and on "bravo" with 180 MB
+    When the app rows are built
+    Then there is one "books" row on "alpha, bravo" using 189.0 MB
+
+  Scenario: Uptime shows the 30-day figure, and today only when it is below target
+    Then 99.95 over 30 days and 100 today reads "100.0 %"
+    And 99.12 over 30 days and 96.5 today reads "99.1 % · today 96.5 %"
+
+  Scenario: Job names read plainly, with the raw name kept
+    Then the job "apt-daily-upgrade.timer" reads "Automatic updates"
+    And the job "backup-nightly.sh" reads "Backup nightly"
+
+  Scenario: Times are local, ages are short, sizes have one decimal
+    Then "2026-12-26T02:00:00Z" reads "26 Dec, 03:00" in Berlin
+    And "2026-12-26T07:00:00Z" was "2 h ago" at "2026-12-26T09:00:00Z"
+    And 3040870400 bytes read "3.0 GB"

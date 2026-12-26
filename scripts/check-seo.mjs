@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const dist = process.argv[2] ?? 'dist'
-const ADMIN_PAGE = 'en/admin/index.html'
+const ADMIN_PAGES = ['en/admin/index.html', 'en/admin/company/index.html', 'en/admin/projects/index.html', 'en/admin/servers/index.html']
 const read = (file) => readFileSync(join(dist, file), 'utf8')
 const index = (url) => `${new URL(url).pathname.slice(1)}/index.html`
 const alternates = (markup) => Object.fromEntries(
@@ -109,8 +109,10 @@ for (const url of urls) {
 const prerendered = readdirSync(dist, { recursive: true })
   .filter((file) => file.split(/[\\/]/).at(-1) === 'index.html')
   .map((file) => file.replaceAll('\\', '/'))
-  // The owner's admin page is noindex and stays out of the sitemap.
-  .filter((file) => file !== ADMIN_PAGE)
-assert(read(ADMIN_PAGE).includes('name="robots" content="noindex, nofollow"'), 'The admin page must be noindex')
+  // The owner's admin pages are noindex and stay out of the sitemap.
+  .filter((file) => !ADMIN_PAGES.includes(file))
+for (const page of ADMIN_PAGES) {
+  assert(read(page).includes('name="robots" content="noindex, nofollow"'), `${page} must be noindex`)
+}
 assert.deepEqual(new Set(prerendered), new Set([...urls].map(index)), 'Sitemap coverage differs from prerendered pages')
 console.log(`SEO checks passed for ${urls.size} canonical pages and 2 localized 404 pages.`)

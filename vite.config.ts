@@ -9,6 +9,8 @@ import { ADMIN_PATH } from './src/admin/inventory'
 import { BLOG_PATH, blogUrl, FEED_PATH, postPath } from './src/blog'
 import { locales, pageAlternates, pages, pageUrl, SITE_URL, type PageKey } from './src/i18n'
 
+const ADMIN_PAGES = [ADMIN_PATH, ...['company', 'projects', 'servers'].map((page) => `${ADMIN_PATH}/${page}`)]
+
 const BLOG_MODULE = 'virtual:blog'
 const ALTCHA_WIDGET = 'altcha-widget'
 const RESOLVED_BLOG_MODULE = `\0${BLOG_MODULE}`
@@ -57,8 +59,8 @@ export default defineConfig({
   },
   ssgOptions: {
     dirStyle: 'nested',
-    // The admin page prerenders as an empty shell; its data loads in the browser after the sign-in.
-    includedRoutes: () => [...pagePaths, ADMIN_PATH, '/404', '/de/404'],
+    // The admin pages prerender as empty shells; their data loads in the browser after the sign-in.
+    includedRoutes: () => [...pagePaths, ...ADMIN_PAGES, '/404', '/de/404'],
     onFinished() {
       const dist = fileURLToPath(new URL('./dist', import.meta.url))
       // nginx serves these files with a real 404 status for unknown URLs.

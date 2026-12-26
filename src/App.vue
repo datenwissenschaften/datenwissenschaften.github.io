@@ -134,6 +134,6 @@ function toggleTheme() {
       </div>
     </footer>
 
-    <ChatLauncher />
+    <ChatLauncher v-if="!route.meta.admin" />
   </div>
 </template>

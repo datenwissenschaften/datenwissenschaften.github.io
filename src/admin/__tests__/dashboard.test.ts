@@ -1,0 +1,165 @@
+import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber'
+import { expect } from 'vitest'
+import { appRows, cpuShare, issues, overviewSummary, type Facts } from '../dashboard'
+import { ago, bytes, jobLabel, localTime, uptimeLabel } from '../format'
+import type { App, Inventory, Server } from '../inventory'
+import type { Overview } from '../security'
+
+const feature = await loadFeature('src/admin/__tests__/dashboard.feature')
+const ZONE = 'Europe/Berlin'
+const AT = '2026-12-26T08:00:00Z'
+
+const app = (name: string, running = true, memoryMb = 50): App => ({
+  name, running, processes: running ? 1 : 0, cpu_percent: 1, memory_bytes: memoryMb * 1e6, domains: [],
+})
+const server = (host: string, apps: App[]): Server => ({
+  host, role: 'web server', online: true, reported_at: AT, metrics: null, apps,
+  system: { services: [], units: [], timers: [], jobs: [], reported_at: AT, stale: false },
+  monitors: [], uptime: null,
+})
+const overview = (): Overview => ({
+  today: '2026-12-26',
+  evidence: [{ category: 'trivy', status: 'fresh', date: '2026-12-26', counts: {}, summary: '', history: [] }],
+  uptime: { rows: [], error: null }, hosts: { rows: [], error: null }, alerts: { rows: [], error: 'slot' },
+  events: [],
+  company: { findings: {}, isms: { rows: [], error: 'slot' }, business: { rows: [], error: 'slot' },
+    bookings: { rows: [], error: 'slot' }, tools: { rows: [], error: null }, calendar: { rows: [], error: null } },
+  servers: { mamori: { rows: [], error: 'no report yet' }, wireguard: { rows: [], error: 'no report yet' },
+    dns: { rows: [], error: 'not configured' } },
+  projects: { github: { rows: [], error: 'slot' } },
+})
+
+describeFeature(feature, ({ Scenario }) => {
+  let facts: Facts
+  let text = ''
+
+  const healthy = () => {
+    const names = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'sitari-app']
+    const inventory: Inventory = {
+      servers: [server('alpha', names.map((name) => app(name)))],
+      uptime: { reported_at: AT, stale: false, others: [] },
+      external: [],
+    }
+    facts = { inventory, overview: overview(), timeZone: ZONE, now: new Date('2026-12-26T09:00:00Z') }
+  }
+  const alpha = () => facts.inventory.servers[0]
+
+  Scenario('All healthy reads as one calm line', ({ Given, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    When('the overview summary is written', () => {
+      text = overviewSummary(facts)
+    })
+    Then('it reads "All 9 apps running. Evidence fresh."', () => expect(text).toBe('All 9 apps running. Evidence fresh.'))
+  })
+
+  Scenario('One problem comes first', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('the timer "certbot.timer" on "alpha" failed at "2026-12-26T02:00:00Z"', () => {
+      alpha().system!.timers.push({ name: 'certbot.timer', last_run: '2026-12-26T02:00:00Z', result: 'failed' })
+    })
+    When('the overview summary is written', () => {
+      text = overviewSummary(facts)
+    })
+    Then('it reads "1 issue: alpha · Certificate renewal failed at 26 Dec, 03:00. All 9 apps running. Evidence fresh."', () =>
+      expect(text).toBe('1 issue: alpha · Certificate renewal failed at 26 Dec, 03:00. All 9 apps running. Evidence fresh.'),
+    )
+  })
+
+  Scenario('Several problems are counted and the first two named', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('the timer "certbot.timer" on "alpha" failed at "2026-12-26T02:00:00Z"', () => {
+      alpha().system!.timers.push({ name: 'certbot.timer', last_run: '2026-12-26T02:00:00Z', result: 'failed' })
+    })
+    And('the app "sitari-app" on "alpha" is stopped', () => {
+      alpha().apps.find((a) => a.name === 'sitari-app')!.running = false
+    })
+    And('the check "api.example.com" is down', () => {
+      alpha().monitors.push({ name: 'api.example.com', domain: 'api.example.com', status: 'down', day_percent: 96, month_percent: 99 })
+    })
+    And('"greenbone" evidence is 31 days old', () => {
+      facts.overview.evidence.push({ category: 'greenbone', status: 'stale', date: '2026-11-25', counts: {}, summary: '', history: [] })
+    })
+    And('"bravo" has 15 updates pending, none for security', () => {
+      facts.overview.servers.mamori = { rows: [{ host: 'bravo', received_at: AT, pending_updates: 15, security_updates: 0,
+        reboot_required: false, last_boot: AT, ufw: 'active', fail2ban: 'active', crowdsec: 'active', mamori_version: '2' }], error: null }
+    })
+    When('the overview summary is written', () => {
+      text = overviewSummary(facts)
+    })
+    Then('it starts with "3 issues: "', () => expect(text.startsWith('3 issues: ')).toBe(true))
+    And('it names "alpha · Certificate renewal failed at 26 Dec, 03:00" and "sitari-app stopped" and "and 1 more"', () => {
+      expect(text).toContain('3 issues: alpha · Certificate renewal failed at 26 Dec, 03:00; sitari-app stopped; and 1 more.')
+      expect(issues(facts)).toHaveLength(3)
+    })
+    And('it reads on "8 of 9 apps running. Evidence fresh except greenbone (31 days). 15 updates pending on bravo."', () =>
+      expect(text.endsWith('8 of 9 apps running. Evidence fresh except greenbone (31 days). 15 updates pending on bravo.')).toBe(true),
+    )
+  })
+
+  Scenario('Pending security updates and a needed reboot are issues', ({ Given, And, When, Then }) => {
+    const mamori = (host: string, security: number, reboot: boolean) => ({ host, received_at: AT, pending_updates: security,
+      security_updates: security, reboot_required: reboot, last_boot: AT, ufw: 'active', fail2ban: 'active', crowdsec: 'active', mamori_version: '2' })
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('"kamado" has 15 security updates pending', () => {
+      facts.overview.servers.mamori = { rows: [mamori('kamado', 15, false)], error: null }
+    })
+    And('"mado" needs a reboot', () => {
+      facts.overview.servers.mamori.rows.push(mamori('mado', 0, true))
+    })
+    When('the overview summary is written', () => {
+      text = overviewSummary(facts)
+    })
+    Then('it starts with "2 issues: kamado: 15 security updates pending; mado needs a reboot."', () =>
+      expect(text.startsWith('2 issues: kamado: 15 security updates pending; mado needs a reboot.')).toBe(true),
+    )
+  })
+
+  Scenario('CPU is shown as a share of the host', ({ Given, Then }) => {
+    let share = { text: '', note: '' }
+    Given('the app "runner" uses 723.4 % CPU on a host with 12 cores', () => {
+      share = cpuShare(723.4, 12)
+    })
+    Then('its CPU reads "60 %" with the note "723 % of one core, 12 cores"', () =>
+      expect(share).toEqual({ text: '60 %', note: '723 % of one core, 12 cores', value: 60.28333333333333 }),
+    )
+  })
+
+  Scenario('An app on two hosts is one row', ({ Given, When, Then }) => {
+    let rows: ReturnType<typeof appRows> = []
+    Given('the app "books" runs on "alpha" with 9 MB and on "bravo" with 180 MB', () => {
+      healthy()
+      facts.inventory.servers = [server('alpha', [app('books', true, 9)]), server('bravo', [app('books', true, 180)])]
+    })
+    When('the app rows are built', () => {
+      rows = appRows(facts)
+    })
+    Then('there is one "books" row on "alpha, bravo" using 189.0 MB', () => {
+      expect(rows).toHaveLength(1)
+      expect([rows[0].app, rows[0].hosts, bytes(rows[0].memory)]).toEqual(['books', 'alpha, bravo', '189.0 MB'])
+    })
+  })
+
+  Scenario('Uptime shows the 30-day figure, and today only when it is below target', ({ Then, And }) => {
+    Then('99.95 over 30 days and 100 today reads "100.0 %"', () => expect(uptimeLabel(99.95, 100)).toBe('100.0 %'))
+    And('99.12 over 30 days and 96.5 today reads "99.1 % · today 96.5 %"', () =>
+      expect(uptimeLabel(99.12, 96.5)).toBe('99.1 % · today 96.5 %'),
+    )
+  })
+
+  Scenario('Job names read plainly, with the raw name kept', ({ Then, And }) => {
+    Then('the job "apt-daily-upgrade.timer" reads "Automatic updates"', () =>
+      expect(jobLabel('apt-daily-upgrade.timer')).toBe('Automatic updates'),
+    )
+    And('the job "backup-nightly.sh" reads "Backup nightly"', () => expect(jobLabel('backup-nightly.sh')).toBe('Backup nightly'))
+  })
+
+  Scenario('Times are local, ages are short, sizes have one decimal', ({ Then, And }) => {
+    Then('"2026-12-26T02:00:00Z" reads "26 Dec, 03:00" in Berlin', () =>
+      expect(localTime('2026-12-26T02:00:00Z', ZONE)).toBe('26 Dec, 03:00'),
+    )
+    And('"2026-12-26T07:00:00Z" was "2 h ago" at "2026-12-26T09:00:00Z"', () =>
+      expect(ago('2026-12-26T07:00:00Z', new Date('2026-12-26T09:00:00Z'))).toBe('2 h ago'),
+    )
+    And('3040870400 bytes read "3.0 GB"', () => expect(bytes(3040870400)).toBe('3.0 GB'))
+  })
+})

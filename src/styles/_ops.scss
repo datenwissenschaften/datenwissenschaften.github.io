@@ -1,0 +1,502 @@
+/* Ops dashboard building blocks: a small type scale, dense tables, a status strip and tabs. */
+:root {
+  --ops-ok: #3ccf7f;
+  --ops-unknown: #9da2a4;
+  --ops-failed: var(--accent-soft);
+  --ops-row-problem: rgba(255, 90, 110, 0.08);
+}
+
+:root[data-theme='light'] {
+  --ops-ok: #1f7a47;
+  --ops-unknown: #656a6c;
+  --ops-row-problem: rgba(138, 15, 46, 0.07);
+}
+
+/* This page is a tool: no decorative grid behind it. */
+html.ops-page body::before {
+  display: none;
+}
+
+.ops {
+  padding-block: 112px 64px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ops h1 {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.ops h2 {
+  margin: 28px 0 10px;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.ops h3 {
+  margin: 20px 0 8px;
+  font-size: 0.875rem;
+}
+
+.ops p {
+  margin: 0 0 8px;
+  text-align: left;
+  hyphens: manual;
+}
+
+.ops a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.ops a:hover,
+.ops a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.ops-muted {
+  color: var(--muted);
+}
+
+.ops-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ops-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ops-ok);
+  vertical-align: middle;
+  flex: none;
+}
+
+.ops-dot[data-status='failed'] {
+  background: var(--ops-failed);
+  box-shadow: 0 0 0 3px var(--ops-row-problem);
+}
+
+.ops-dot[data-status='unknown'] {
+  background: transparent;
+  border: 1.5px solid var(--ops-unknown);
+}
+
+.ops-dot[data-status='off'] {
+  background: var(--line-strong);
+}
+
+/* Status strip */
+.ops-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 28px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+}
+
+.ops-state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.ops-state[data-status='failed'] strong {
+  color: var(--ops-failed);
+}
+
+.ops-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+}
+
+.ops-numbers div {
+  min-width: 0;
+}
+
+.ops-numbers dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.ops-numbers dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ops-numbers [data-status='failed'] dd {
+  color: var(--ops-failed);
+}
+
+.ops-attention {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.ops-attention li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+}
+
+.ops-attention .ops-dot {
+  transform: translateY(-1px);
+}
+
+/* Tabs */
+.ops-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: 20px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ops-tablist button {
+  margin-bottom: -1px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ops-tablist button[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ops-tablist button:hover {
+  color: var(--text);
+}
+
+.ops-tablist button:focus-visible,
+.ops-panel:focus-visible,
+.ops-table th button:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+.ops-count {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--ops-row-problem);
+  color: var(--ops-failed);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables: the width of the page, text wraps, low-priority columns give way on narrow screens. */
+.ops-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* The same kind of column has the same width in every table. */
+.ops-table .ops-w-num {
+  width: 6.5rem;
+}
+
+.ops-table .ops-w-time {
+  width: 8.5rem;
+}
+
+.ops-table .ops-w-short {
+  width: 7rem;
+}
+
+.ops-table .ops-nowrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ops-table th,
+.ops-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+
+.ops-table th {
+  padding-block: 4px;
+  border-bottom-color: var(--line-strong);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ops-table th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ops-table th[aria-sort='ascending'],
+.ops-table th[aria-sort='descending'] {
+  color: var(--text);
+}
+
+.ops-arrow {
+  display: inline-block;
+  width: 1ch;
+  margin-left: 2px;
+}
+
+.ops-table .ops-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ops-table .ops-status {
+  width: 28px;
+  padding-right: 0;
+}
+
+.ops-table tbody tr:hover {
+  background: var(--surface);
+}
+
+.ops-table tr.ops-problem {
+  background: var(--ops-row-problem);
+}
+
+.ops-table tr.ops-problem td {
+  color: var(--text);
+}
+
+.ops-empty {
+  color: var(--muted);
+}
+
+.ops-table code {
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 900px) {
+  .ops-table .ops-p2 {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .ops {
+    padding-block: 92px 48px;
+  }
+
+  .ops-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ops-table .ops-p3 {
+    display: none;
+  }
+
+  .ops-table .ops-w-num {
+    width: 4.5rem;
+  }
+
+  .ops-table .ops-w-time {
+    width: 7.5rem;
+  }
+
+  .ops-table .ops-w-short {
+    width: 5rem;
+  }
+
+  .ops-table th,
+  .ops-table td {
+    padding-inline: 6px;
+  }
+}
+
+/* Page frame */
+.ops-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.ops-head h1 {
+  margin: 0;
+}
+
+.ops-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.ops-switcher a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.ops-switcher a[aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+.ops-head .ops-meta {
+  margin: 0 0 0 auto;
+}
+
+.ops-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.ops-stale {
+  color: var(--ops-failed);
+}
+
+.ops-summary {
+  max-width: 70ch;
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
+}
+
+.ops-failure {
+  color: var(--ops-failed);
+  font-weight: 600;
+}
+
+.ops-section {
+  margin-top: 28px;
+}
+
+.ops-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.ops-section-head h2 {
+  margin: 0;
+}
+
+.ops-slot {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
+.ops-figures {
+  margin: 4px 0 8px;
+}
+
+.ops-figures dd {
+  font-size: 1rem;
+}
+
+.ops-more {
+  margin-top: 8px;
+}
+
+.ops-more > summary,
+.ops-project > summary {
+  cursor: pointer;
+}
+
+.ops-more > summary {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.ops-project {
+  border-bottom: 1px solid var(--line);
+}
+
+.ops-project > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  list-style-position: outside;
+}
+
+.ops-project[open] > summary {
+  padding-bottom: 4px;
+}
+
+.ops-project .ops-table {
+  margin: 0 0 12px;
+}
+
+.ops-pages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ops-pages li {
+  display: grid;
+  grid-template-columns: 18px 7rem minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ops-pages .ops-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .ops-head .ops-meta {
+    margin-left: 0;
+  }
+
+  .ops-pages li {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+  }
+
+  .ops-pages li .ops-muted {
+    display: none;
+  }
+}
