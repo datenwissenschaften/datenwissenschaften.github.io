@@ -1,9 +1,7 @@
-import MarkdownIt from 'markdown-it'
 import type { Status } from './inventory'
 
 // The site's own nginx checks the owner's sign-in, then reads the evidence service server-side with its read token.
 const SECURITY_URL = '/admin/api/security'
-const markdown = new MarkdownIt({ html: false, linkify: false })
 
 export type Freshness = 'fresh' | 'stale' | 'missing'
 
@@ -41,8 +39,10 @@ export interface Host {
   cpu: number | null
   memory: number | null
   disk: number | null
-  load: number | null
-  uptime_days: number
+  uptime_seconds: number | null
+  agent_version: string | null
+  last_seen: string | null
+  cores?: number | null
 }
 
 export interface Event {
@@ -52,13 +52,76 @@ export interface Event {
   client: string
 }
 
+export interface Report<Row> extends Section<Row> {
+  received_at?: string
+}
+
+export interface Mamori {
+  host: string
+  received_at: string
+  pending_updates: number
+  security_updates: number
+  reboot_required: boolean
+  last_boot: string | null
+  ufw: string
+  fail2ban: string
+  crowdsec: string
+  mamori_version: string | null
+}
+
+export interface Peer {
+  name: string
+  endpoint: string | null
+  allowed_ips: string
+  latest_handshake: string | null
+  received_bytes: number
+  sent_bytes: number
+}
+
+export interface Tool {
+  name: string
+  url: string
+  up: boolean
+  code: number | null
+  ms: number
+}
+
+export interface Deadline {
+  subject: string
+  kind: string
+  date: string | null
+  days: number | null
+  status: Status
+  note: string | null
+}
+
+export interface Totals {
+  month: { hours: number; euros: number }
+  year: { hours: number; euros: number }
+  as_of: string
+}
+
 export interface Overview {
   today: string
   evidence: Evidence[]
   uptime: Section<Monitor>
-  hosts: Section<Host>
+  hosts: Report<Host>
   alerts: Section<Record<string, unknown>>
   events: Event[]
+  company: {
+    findings: Record<string, number>
+    isms: Section<Record<string, unknown>>
+    business: Section<Totals>
+    bookings: Section<Record<string, unknown>>
+    tools: Section<Tool>
+    calendar: Section<Deadline>
+  }
+  servers: {
+    mamori: Section<Mamori>
+    wireguard: Report<Peer>
+    dns: Section<{ queries: number; blocked: number; percent: number }>
+  }
+  projects: { github: Section<Record<string, unknown>> }
 }
 
 const FRESHNESS: Record<Freshness, Status> = { fresh: 'ok', stale: 'failed', missing: 'unknown' }
@@ -70,16 +133,3 @@ export async function fetchSecurity(): Promise<Overview> {
 }
 
 export const evidenceStatus = (freshness: Freshness): Status => FRESHNESS[freshness]
-
-export const severities = (history: HistoryEntry[]) =>
-  [...new Set(history.flatMap((entry) => Object.keys(entry.counts)))].sort()
-
-/** markdown-it with HTML off escapes any raw HTML in a scan summary. */
-export const summaryHtml = (summary: string) => markdown.render(summary)
-
-export const percent = (value: number | null) => (value === null ? '–' : `${value.toFixed(1)}%`)
-
-export const countsLine = (counts: Record<string, number>) =>
-  Object.entries(counts)
-    .map(([name, count]) => `${name} ${count}`)
-    .join(' · ')

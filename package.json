@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint src --ext .ts,.vue",
     "check:seo": "node scripts/check-seo.mjs",
+    "check:admin": "node scripts/check-admin-layout.mjs",
     "test": "vitest run"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "eslint-plugin-vue": "^10.4.0",
     "feed": "^6.0.0",
     "gray-matter": "^4.0.3",
+    "playwright": "1.65.2",
     "sass": "^1.102.0",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.38.0",

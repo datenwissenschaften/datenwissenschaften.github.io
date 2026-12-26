@@ -1,0 +1,354 @@
+{
+ "today": "2026-12-26",
+ "evidence": [
+  {
+   "category": "backups",
+   "status": "missing",
+   "history": []
+  },
+  {
+   "category": "greenbone",
+   "status": "stale",
+   "date": "2026-11-25",
+   "received_at": "2026-11-25T05:00:00+00:00",
+   "counts": {
+    "high": 1,
+    "medium": 4
+   },
+   "summary": "Scan summary for greenbone.",
+   "history": [
+    {
+     "date": "2026-11-25",
+     "counts": {
+      "high": 1,
+      "medium": 4
+     }
+    }
+   ]
+  },
+  {
+   "category": "nmap",
+   "status": "fresh",
+   "date": "2026-12-26",
+   "received_at": "2026-12-26T05:00:00+00:00",
+   "counts": {
+    "high": 2,
+    "low": 1
+   },
+   "summary": "Scan summary for nmap.",
+   "history": [
+    {
+     "date": "2026-12-26",
+     "counts": {
+      "high": 2,
+      "low": 1
+     }
+    },
+    {
+     "date": "2026-12-19",
+     "counts": {
+      "high": 3,
+      "low": 1
+     }
+    }
+   ]
+  },
+  {
+   "category": "patching",
+   "status": "fresh",
+   "date": "2026-12-26",
+   "received_at": "2026-12-26T05:00:00+00:00",
+   "counts": {
+    "security": 15,
+    "other": 0
+   },
+   "summary": "Scan summary for patching.",
+   "history": [
+    {
+     "date": "2026-12-26",
+     "counts": {
+      "security": 15,
+      "other": 0
+     }
+    }
+   ]
+  },
+  {
+   "category": "trivy",
+   "status": "fresh",
+   "date": "2026-12-26",
+   "received_at": "2026-12-26T05:00:00+00:00",
+   "counts": {
+    "critical": 12,
+    "high": 140,
+    "medium": 610
+   },
+   "summary": "Scan summary for trivy.",
+   "history": [
+    {
+     "date": "2026-12-26",
+     "counts": {
+      "critical": 12,
+      "high": 140,
+      "medium": 610
+     }
+    },
+    {
+     "date": "2026-12-19",
+     "counts": {
+      "critical": 14,
+      "high": 151,
+      "medium": 640
+     }
+    }
+   ]
+  },
+  {
+   "category": "wazuh",
+   "status": "missing",
+   "history": []
+  }
+ ],
+ "uptime": {
+  "rows": [],
+  "error": null
+ },
+ "hosts": {
+  "rows": [
+   {
+    "name": "Alpha",
+    "status": "up",
+    "cpu": 31.2,
+    "memory": 48.2,
+    "disk": 32.0,
+    "uptime_seconds": 301505,
+    "agent_version": "1.0.0",
+    "last_seen": "2026-12-26T08:54:30+00:00",
+    "cores": 4
+   },
+   {
+    "name": "Bravo",
+    "status": "up",
+    "cpu": 70.4,
+    "memory": 43.4,
+    "disk": 17.9,
+    "uptime_seconds": 23596,
+    "agent_version": "1.0.0",
+    "last_seen": "2026-12-26T08:54:40+00:00",
+    "cores": 12
+   },
+   {
+    "name": "Charlie",
+    "status": "up",
+    "cpu": 12.5,
+    "memory": 34.0,
+    "disk": 19.0,
+    "uptime_seconds": 86400,
+    "agent_version": "1.0.0",
+    "last_seen": "2026-12-26T08:54:20+00:00",
+    "cores": 4
+   }
+  ],
+  "error": null,
+  "received_at": "2026-12-26T08:55:00+00:00"
+ },
+ "alerts": {
+  "rows": [],
+  "error": "not connected: the alerts API is not reachable yet"
+ },
+ "events": [
+  {
+   "at": "2026-12-26T08:55:00+00:00",
+   "kind": "upload",
+   "detail": "hosts/2026-12-26",
+   "client": "10.0.0.1"
+  },
+  {
+   "at": "2026-12-26T05:00:00+00:00",
+   "kind": "upload",
+   "detail": "trivy/2026-12-26",
+   "client": "10.0.0.3"
+  },
+  {
+   "at": "2026-12-26T04:10:00+00:00",
+   "kind": "upload refused",
+   "detail": "wrong or missing token",
+   "client": "192.0.2.7"
+  }
+ ],
+ "company": {
+  "findings": {
+   "critical": 12,
+   "high": 143,
+   "medium": 614,
+   "low": 1
+  },
+  "isms": {
+   "rows": [],
+   "error": "not connected: the ISMS register posts its tasks later"
+  },
+  "business": {
+   "rows": [],
+   "error": "Dropbox not connected"
+  },
+  "bookings": {
+   "rows": [],
+   "error": "not connected: the booking service keeps no list of bookings"
+  },
+  "tools": {
+   "rows": [
+    {
+     "name": "Vault",
+     "url": "https://vault.example.org",
+     "up": true,
+     "code": 200,
+     "ms": 84
+    },
+    {
+     "name": "Errors",
+     "url": "https://errors.example.org",
+     "up": true,
+     "code": 200,
+     "ms": 140
+    },
+    {
+     "name": "Mail",
+     "url": "https://mail.example.org",
+     "up": true,
+     "code": 401,
+     "ms": 210
+    },
+    {
+     "name": "Docs",
+     "url": "https://docs.example.org",
+     "up": false,
+     "code": null,
+     "ms": 5003
+    }
+   ],
+   "error": null
+  },
+  "calendar": {
+   "rows": [
+    {
+     "subject": "web.example.com",
+     "kind": "certificate",
+     "date": "2027-01-01T12:00:00+00:00",
+     "days": 6,
+     "status": "failed",
+     "note": null
+    },
+    {
+     "subject": "example.com",
+     "kind": "registration",
+     "date": "2027-01-20T00:00:00+00:00",
+     "days": 25,
+     "status": "unknown",
+     "note": null
+    },
+    {
+     "subject": "www.example.org",
+     "kind": "certificate",
+     "date": "2027-02-09T11:54:32+00:00",
+     "days": 45,
+     "status": "ok",
+     "note": null
+    },
+    {
+     "subject": "security.txt",
+     "kind": "security.txt",
+     "date": "2027-12-01T00:00:00+00:00",
+     "days": 340,
+     "status": "ok",
+     "note": null
+    },
+    {
+     "subject": "example.de",
+     "kind": "registration",
+     "date": null,
+     "days": null,
+     "status": "unknown",
+     "note": "no expiry published"
+    }
+   ],
+   "error": null
+  }
+ },
+ "servers": {
+  "mamori": {
+   "rows": [
+    {
+     "host": "alpha",
+     "received_at": "2026-12-26T08:00:00+00:00",
+     "pending_updates": 0,
+     "security_updates": 0,
+     "reboot_required": false,
+     "last_boot": "2026-12-22T03:30:00+00:00",
+     "ufw": "active",
+     "fail2ban": "active",
+     "crowdsec": "active",
+     "mamori_version": "2.2.0"
+    },
+    {
+     "host": "bravo",
+     "received_at": "2026-12-26T08:00:00+00:00",
+     "pending_updates": 15,
+     "security_updates": 15,
+     "reboot_required": true,
+     "last_boot": "2026-12-26T02:22:00+00:00",
+     "ufw": "active",
+     "fail2ban": "active",
+     "crowdsec": "inactive",
+     "mamori_version": "2.2.0"
+    }
+   ],
+   "error": null
+  },
+  "wireguard": {
+   "rows": [
+    {
+     "name": "bravo",
+     "endpoint": "192.0.2.10:51820",
+     "allowed_ips": "10.0.0.3/32",
+     "latest_handshake": "2026-12-26T08:54:10+00:00",
+     "received_bytes": 1288490188,
+     "sent_bytes": 3355443
+    },
+    {
+     "name": "charlie",
+     "endpoint": "192.0.2.11:51820",
+     "allowed_ips": "10.0.0.2/32",
+     "latest_handshake": "2026-12-26T08:53:00+00:00",
+     "received_bytes": 52428800,
+     "sent_bytes": 10485760
+    },
+    {
+     "name": "delta",
+     "endpoint": null,
+     "allowed_ips": "10.0.0.5/32",
+     "latest_handshake": null,
+     "received_bytes": 0,
+     "sent_bytes": 0
+    }
+   ],
+   "error": null,
+   "received_at": "2026-12-26T08:55:00+00:00"
+  },
+  "dns": {
+   "rows": [
+    {
+     "queries": 536900,
+     "blocked": 11998,
+     "percent": 2.23
+    }
+   ],
+   "error": null
+  }
+ },
+ "projects": {
+  "github": {
+   "rows": [],
+   "error": "not connected: no GitHub token yet"
+  }
+ }
+}

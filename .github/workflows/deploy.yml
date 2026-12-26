@@ -41,6 +41,11 @@ jobs:
       - name: Check prerendered SEO output
         run: npm run check:seo
 
+      - name: Check the admin layout in a browser
+        run: |
+          npx playwright install --with-deps chromium
+          npm run check:admin
+
   check-ask:
     runs-on: ubuntu-latest
     defaults:

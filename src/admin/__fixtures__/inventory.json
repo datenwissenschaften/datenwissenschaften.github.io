@@ -1,0 +1,314 @@
+{
+ "servers": [
+  {
+   "host": "alpha",
+   "role": "web server",
+   "online": true,
+   "reported_at": "2026-12-26T08:55:00Z",
+   "metrics": {
+    "cpu_percent": 31,
+    "memory_percent": 48,
+    "disks": {
+     "/": {
+      "percent": 32
+     }
+    },
+    "gpus": []
+   },
+   "apps": [
+    {
+     "name": "datenwissenschaften-site",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 0.4,
+     "memory_bytes": 39845888,
+     "domains": [
+      "www.example.org"
+     ]
+    },
+    {
+     "name": "retro-speedlab-web",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 2.1,
+     "memory_bytes": 220200960,
+     "domains": [
+      "web.example.com"
+     ]
+    },
+    {
+     "name": "retro-speedlab-api",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 6.3,
+     "memory_bytes": 671088640,
+     "domains": [
+      "api.example.com"
+     ]
+    },
+    {
+     "name": "books",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 0.0,
+     "memory_bytes": 9437184,
+     "domains": [
+      "books.example.net"
+     ]
+    },
+    {
+     "name": "vault",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 0.2,
+     "memory_bytes": 67108864,
+     "domains": [
+      "vault.example.org"
+     ]
+    },
+    {
+     "name": "sitari-app",
+     "running": false,
+     "processes": 0,
+     "cpu_percent": 0,
+     "memory_bytes": 0,
+     "domains": [
+      "sitari.example.net"
+     ]
+    }
+   ],
+   "system": {
+    "services": [
+     {
+      "name": "site-db",
+      "plugin": "postgres",
+      "running": true,
+      "data_bytes": 52428800,
+      "links": [
+       "retro-speedlab-api"
+      ]
+     }
+    ],
+    "units": [
+     {
+      "name": "nginx",
+      "state": "active",
+      "enabled": true
+     },
+     {
+      "name": "docker",
+      "state": "active",
+      "enabled": true
+     }
+    ],
+    "timers": [
+     {
+      "name": "certbot.timer",
+      "last_run": "2026-12-26T03:00:00Z",
+      "result": "failed"
+     },
+     {
+      "name": "apt-daily-upgrade.timer",
+      "last_run": "2026-12-26T06:12:00Z",
+      "result": "success"
+     },
+     {
+      "name": "logrotate.timer",
+      "last_run": "2026-12-26T00:00:00Z",
+      "result": "success"
+     }
+    ],
+    "jobs": [
+     {
+      "name": "backup-nightly.sh",
+      "schedule": "30 2 * * *",
+      "last_run": "2026-12-26T02:30:00Z",
+      "failed": false
+     }
+    ],
+    "reported_at": "2026-12-26T08:55:00Z",
+    "stale": false
+   },
+   "monitors": [
+    {
+     "name": "www.example.org",
+     "domain": "www.example.org",
+     "status": "up",
+     "day_percent": 100.0,
+     "month_percent": 99.95
+    },
+    {
+     "name": "web.example.com",
+     "domain": "web.example.com",
+     "status": "up",
+     "day_percent": 100.0,
+     "month_percent": 99.98
+    },
+    {
+     "name": "api.example.com",
+     "domain": "api.example.com",
+     "status": "down",
+     "day_percent": 96.5,
+     "month_percent": 99.12
+    },
+    {
+     "name": "vault.example.org",
+     "domain": "vault.example.org",
+     "status": "up",
+     "day_percent": 100.0,
+     "month_percent": 99.95
+    },
+    {
+     "name": "books.example.net",
+     "domain": "books.example.net",
+     "status": "up",
+     "day_percent": 100.0,
+     "month_percent": 99.9
+    }
+   ],
+   "uptime": {
+    "monitors": 5,
+    "down": 1,
+    "day_percent": 99.3,
+    "month_percent": 99.79
+   }
+  },
+  {
+   "host": "bravo",
+   "role": "home server",
+   "online": true,
+   "reported_at": "2026-12-26T08:55:00Z",
+   "metrics": {
+    "cpu_percent": 70,
+    "memory_percent": 43,
+    "disks": {
+     "/": {
+      "percent": 18
+     }
+    },
+    "gpus": []
+   },
+   "apps": [
+    {
+     "name": "books",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 0.8,
+     "memory_bytes": 188743680,
+     "domains": []
+    },
+    {
+     "name": "retro-speedlab-runner",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 723.4,
+     "memory_bytes": 3040870400,
+     "domains": []
+    },
+    {
+     "name": "demo-app",
+     "running": true,
+     "processes": 1,
+     "cpu_percent": 0.1,
+     "memory_bytes": 23068672,
+     "domains": []
+    }
+   ],
+   "system": {
+    "services": [],
+    "units": [
+     {
+      "name": "nginx",
+      "state": "active",
+      "enabled": true
+     }
+    ],
+    "timers": [
+     {
+      "name": "agent-update.timer",
+      "last_run": "2026-12-26T04:00:00Z",
+      "result": "success"
+     },
+     {
+      "name": "docker-builder-prune.timer",
+      "last_run": null,
+      "result": ""
+     }
+    ],
+    "jobs": [
+     {
+      "name": "image-scan-weekly.sh",
+      "schedule": "0 4 * * 1",
+      "last_run": "2026-12-21T04:00:00Z",
+      "failed": false
+     }
+    ],
+    "reported_at": "2026-12-26T08:55:00Z",
+    "stale": false
+   },
+   "monitors": [],
+   "uptime": null
+  },
+  {
+   "host": "charlie",
+   "role": "monitoring",
+   "online": true,
+   "reported_at": "2026-12-26T08:55:00Z",
+   "metrics": {
+    "cpu_percent": 12,
+    "memory_percent": 34,
+    "disks": {
+     "/": {
+      "percent": 19
+     }
+    },
+    "gpus": []
+   },
+   "apps": [],
+   "system": {
+    "services": [],
+    "units": [
+     {
+      "name": "pihole-FTL",
+      "state": "active",
+      "enabled": true
+     }
+    ],
+    "timers": [],
+    "jobs": [],
+    "reported_at": "2026-12-26T08:55:00Z",
+    "stale": false
+   },
+   "monitors": [],
+   "uptime": null
+  }
+ ],
+ "uptime": {
+  "reported_at": "2026-12-26T08:55:00Z",
+  "stale": false,
+  "others": [
+   {
+    "name": "charlie - SSH",
+    "domain": null,
+    "status": "up",
+    "day_percent": 100.0,
+    "month_percent": 99.95
+   },
+   {
+    "name": "Backup nightly",
+    "domain": null,
+    "status": "up",
+    "day_percent": 100.0,
+    "month_percent": 100.0
+   }
+  ]
+ },
+ "external": [
+  {
+   "name": "Example registrar",
+   "role": "domains",
+   "status": "ok",
+   "detail": "reachable"
+  }
+ ]
+}
