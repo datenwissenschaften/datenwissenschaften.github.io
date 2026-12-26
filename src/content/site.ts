@@ -31,6 +31,7 @@ const en = {
     email: 'Email',
     bookCall: 'Book a call',
     imprint: 'Imprint & privacy',
+    security: 'Security & trust',
   },
   notFound: {
     eyebrow: 'Error 404',
@@ -65,6 +66,7 @@ const de: typeof en = {
     email: 'E-Mail',
     bookCall: 'Termin vereinbaren',
     imprint: 'Impressum & Datenschutz',
+    security: 'Sicherheit & Vertrauen',
   },
   notFound: {
     eyebrow: 'Fehler 404',

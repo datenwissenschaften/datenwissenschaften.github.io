@@ -12,6 +12,7 @@ const views = {
   contact: () => import('./views/ContactView.vue'),
   'case-study': () => import('./views/CaseStudyView.vue'),
   imprint: () => import('./views/ImprintView.vue'),
+  security: () => import('./views/SecurityView.vue'),
 } satisfies Record<PageKey, unknown>
 
 const NotFoundView = () => import('./views/NotFoundView.vue')

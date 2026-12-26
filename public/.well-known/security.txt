@@ -1,0 +1,5 @@
+Contact: mailto:martin.franke@datenwissenschaften.com
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, de
+Canonical: https://www.datenwissenschaften.com/.well-known/security.txt
+Policy: https://www.datenwissenschaften.com/en/security#report

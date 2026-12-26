@@ -111,6 +111,20 @@ const meta: Record<PageKey, Localized<PageMeta>> = {
       name: 'Impressum & Datenschutz',
     },
   },
+  security: {
+    en: {
+      title: 'Security & Trust | Dr. Franke Datenwissenschaften',
+      description:
+        'How Dr. Franke Datenwissenschaften OÜ protects client data: ISMS status (ISO/IEC 27001 and 27701 in preparation), scope, principles and security contact.',
+      name: 'Security & trust',
+    },
+    de: {
+      title: 'Sicherheit & Vertrauen | Dr. Franke Datenwissenschaften',
+      description:
+        'Wie die Dr. Franke Datenwissenschaften OÜ Kundendaten schützt: ISMS-Status (ISO/IEC 27001 und 27701 in Vorbereitung), Geltungsbereich, Grundsätze und Sicherheitskontakt.',
+      name: 'Sicherheit & Vertrauen',
+    },
+  },
 }
 
 const pageTypes: Partial<Record<PageKey, string>> = {
