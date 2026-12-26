@@ -1,6 +1,8 @@
 // How the admin pages write times, sizes, shares and names: local, short, one unit, plain words.
 
 export const UPTIME_TARGET = 99.9
+// Any critical finding is a warning; high findings only when there are more than this.
+export const HIGH_FINDINGS_THRESHOLD = 1
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -38,6 +40,8 @@ export const uptimeLabel = (month: number, day: number) =>
 
 export const duration = (seconds: number) =>
   seconds >= 86400 ? `${Math.floor(seconds / 86400)} d` : `${Math.floor(seconds / 3600)} h`
+
+export const whole = (value: number) => value.toLocaleString('en-GB')
 
 export const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 

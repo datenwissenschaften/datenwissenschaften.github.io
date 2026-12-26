@@ -183,6 +183,60 @@
    "medium": 614,
    "low": 1
   },
+  "targets": {
+   "rows": [
+    {
+     "target": "base-image:1.0",
+     "kind": "image",
+     "category": "trivy",
+     "critical": 7,
+     "high": 60,
+     "scanned": "2026-12-26"
+    },
+    {
+     "target": "web-app:2.3",
+     "kind": "image",
+     "category": "trivy",
+     "critical": 3,
+     "high": 41,
+     "scanned": "2026-12-26"
+    },
+    {
+     "target": "host-a.example",
+     "kind": "host",
+     "category": "nmap",
+     "critical": 0,
+     "high": 2,
+     "scanned": "2026-12-26"
+    },
+    {
+     "target": "worker:5",
+     "kind": "image",
+     "category": "trivy",
+     "critical": 2,
+     "high": 30,
+     "scanned": "2026-12-26"
+    },
+    {
+     "target": "proxy:1.27",
+     "kind": "image",
+     "category": "trivy",
+     "critical": 0,
+     "high": 9,
+     "scanned": "2026-12-26"
+    }
+   ],
+   "error": null,
+   "affected": {
+    "critical": {
+     "image": 3
+    },
+    "high": {
+     "image": 4,
+     "host": 1
+    }
+   }
+  },
   "isms": {
    "rows": [],
    "error": "not connected: the ISMS register posts its tasks later"
@@ -349,6 +403,9 @@
   "github": {
    "rows": [],
    "error": "not connected: no GitHub token yet"
-  }
+  },
+  "stopped_on_purpose": [
+   "sitari-legacy"
+  ]
  }
 }

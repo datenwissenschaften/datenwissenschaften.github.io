@@ -3,12 +3,14 @@
   --ops-ok: #3ccf7f;
   --ops-unknown: #9da2a4;
   --ops-failed: var(--accent-soft);
+  --ops-warn: #f0b341;
   --ops-row-problem: rgba(255, 90, 110, 0.08);
 }
 
 :root[data-theme='light'] {
   --ops-ok: #1f7a47;
   --ops-unknown: #656a6c;
+  --ops-warn: #8a5700;
   --ops-row-problem: rgba(138, 15, 46, 0.07);
 }
 
@@ -87,6 +89,10 @@ html.ops-page body::before {
   box-shadow: 0 0 0 3px var(--ops-row-problem);
 }
 
+.ops-dot[data-status='warn'] {
+  background: var(--ops-warn);
+}
+
 .ops-dot[data-status='unknown'] {
   background: transparent;
   border: 1.5px solid var(--ops-unknown);
@@ -119,6 +125,10 @@ html.ops-page body::before {
   color: var(--ops-failed);
 }
 
+.ops-state[data-status='warn'] strong {
+  color: var(--ops-warn);
+}
+
 .ops-numbers {
   display: flex;
   flex-wrap: wrap;
@@ -143,6 +153,10 @@ html.ops-page body::before {
 
 .ops-numbers [data-status='failed'] dd {
   color: var(--ops-failed);
+}
+
+.ops-numbers [data-status='warn'] dd {
+  color: var(--ops-warn);
 }
 
 .ops-attention {
@@ -296,6 +310,11 @@ html.ops-page body::before {
 
 .ops-table tr.ops-problem td {
   color: var(--text);
+}
+
+/* Stopped on purpose: greyed, it needs no attention. */
+.ops-table tr.ops-off td {
+  color: var(--muted);
 }
 
 .ops-empty {

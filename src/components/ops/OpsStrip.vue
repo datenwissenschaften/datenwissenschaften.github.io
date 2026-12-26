@@ -21,7 +21,7 @@ const state = computed(() => overall(props.attention))
     </dl>
     <ul v-if="attention.length" class="ops-attention">
       <li v-for="(item, index) in attention" :key="index">
-        <OpsDot status="failed" />
+        <OpsDot :status="item.status ?? 'failed'" />
         <a v-if="item.href" :href="item.href">{{ item.text }}</a>
         <span v-else>{{ item.text }}</span>
       </li>

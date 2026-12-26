@@ -212,6 +212,14 @@
      "cpu_percent": 0.1,
      "memory_bytes": 23068672,
      "domains": []
+    },
+    {
+     "name": "sitari-legacy",
+     "running": false,
+     "processes": 0,
+     "cpu_percent": 0,
+     "memory_bytes": 0,
+     "domains": []
     }
    ],
    "system": {

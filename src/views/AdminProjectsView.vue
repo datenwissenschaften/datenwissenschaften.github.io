@@ -22,12 +22,16 @@ const columns: Column<AppRow>[] = [
   { key: 'uptime', label: '30 days', numeric: true, format: (row) => (row.uptime === null ? '–' : `${row.uptime.toFixed(1)} %`) },
   { key: 'uptimeDay', label: 'Today', numeric: true, priority: 3, format: (row) => (row.uptimeDay !== null && row.uptimeDay < UPTIME_TARGET ? `${row.uptimeDay.toFixed(1)} %` : '–') },
   { key: 'url', label: 'Address', nowrap: true, priority: 2, format: (row) => row.urls[0] ?? '–' },
+  // shows only in a project with an app stopped on purpose
+  { key: 'note', label: 'Note', nowrap: true, format: (row) => (row.status === 'off' ? 'Stopped on purpose' : '–') },
 ]
 
 const line = (project: (typeof projects.value)[number]) => {
-  const running = project.apps.length - project.stopped.length
-  const parts = [`${running} of ${project.apps.length} running`]
+  const off = project.apps.filter((row) => row.status === 'off').length
+  const active = project.apps.length - off
+  const parts = active ? [`${active - project.stopped.length} of ${active} running`] : []
   if (project.stopped.length) parts.push(`${project.stopped.join(', ')} stopped`)
+  if (off) parts.push(`${off} stopped on purpose`)
   if (project.uptime !== null) parts.push(`${project.uptime.toFixed(1)} % worst 30 days`)
   return parts.join(' · ')
 }

@@ -101,6 +101,20 @@ export interface Totals {
   as_of: string
 }
 
+export interface Target {
+  target: string
+  kind: string
+  category: string
+  critical: number
+  high: number
+  scanned: string
+}
+
+export interface Targets extends Section<Target> {
+  // how many targets have critical or high findings, per kind (image, host)
+  affected: { critical: Record<string, number>; high: Record<string, number> }
+}
+
 export interface Overview {
   today: string
   evidence: Evidence[]
@@ -110,6 +124,7 @@ export interface Overview {
   events: Event[]
   company: {
     findings: Record<string, number>
+    targets: Targets
     isms: Section<Record<string, unknown>>
     business: Section<Totals>
     bookings: Section<Record<string, unknown>>
@@ -121,7 +136,8 @@ export interface Overview {
     wireguard: Report<Peer>
     dns: Section<{ queries: number; blocked: number; percent: number }>
   }
-  projects: { github: Section<Record<string, unknown>> }
+  // stopped_on_purpose: app names from the security service's configuration
+  projects: { github: Section<Record<string, unknown>>; stopped_on_purpose: string[] }
 }
 
 const FRESHNESS: Record<Freshness, Status> = { fresh: 'ok', stale: 'failed', missing: 'unknown' }

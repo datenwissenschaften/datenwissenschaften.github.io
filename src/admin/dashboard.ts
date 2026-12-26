@@ -1,9 +1,9 @@
 // One mapping from the inventory and the security overview to what the admin pages show: rows, issues, numbers
 // and the summaries. Pages only lay these out.
-import { ago, jobLabel, localTime, minutesSince, UPTIME_TARGET } from './format'
+import { ago, HIGH_FINDINGS_THRESHOLD, jobLabel, localTime, minutesSince, UPTIME_TARGET, whole } from './format'
 import { projectOf, type Project } from './groups'
 import { jobStatus, monitorStatus, serviceStatus, timerStatus, unitStatus, type Inventory, type Monitor, type Status } from './inventory'
-import type { KeyNumber } from './ops'
+import { STATUS_RANK, type KeyNumber } from './ops'
 import type { Evidence, Overview } from './security'
 
 export interface Facts {
@@ -19,6 +19,8 @@ export interface Issue {
   text: string
   href: string
   page: Page
+  // a warning needs attention but is no failure
+  status?: 'warn'
 }
 
 export interface AppRow {
@@ -56,8 +58,10 @@ const coresOf = (facts: Facts, host: string) =>
 /** One row per app; an app that runs on two hosts (such as a proxy and its app) is one row. */
 export function appRows(facts: Facts): AppRow[] {
   const rows = new Map<string, AppRow>()
+  const intended = new Set(facts.overview.projects.stopped_on_purpose)
   for (const server of facts.inventory.servers) {
     for (const app of server.apps) {
+      const status: Status = app.running ? 'ok' : intended.has(app.name) ? 'off' : 'failed'
       const monitors = server.monitors.filter((monitor) => monitor.domain !== null && app.domains.includes(monitor.domain))
       const share = cpuShare(app.cpu_percent, coresOf(facts, server.host))
       const found = rows.get(app.name)
@@ -66,7 +70,7 @@ export function appRows(facts: Facts): AppRow[] {
       if (found === undefined) {
         rows.set(app.name, {
           key: app.name,
-          status: app.running ? 'ok' : 'failed',
+          status,
           app: app.name,
           project: projectOf(app.name),
           hosts: server.host,
@@ -84,7 +88,8 @@ export function appRows(facts: Facts): AppRow[] {
       found.hosts = `${found.hosts}, ${server.host}`
       found.processes += app.processes
       found.memory += app.memory_bytes
-      if (!app.running) found.status = 'failed'
+      // failed wins; a part that runs wins over one stopped on purpose
+      if (status === 'failed' || (status === 'ok' && found.status === 'off')) found.status = status
       if (app.running && (found.cpu === null || share.value > found.cpu)) {
         Object.assign(found, { cpu: share.value, cpuText: share.text, cpuNote: share.note })
       }
@@ -200,18 +205,44 @@ export function issues(facts: Facts): Issue[] {
   if (report && minutesSince(report, now) > HOST_REPORT_MINUTES) {
     found.push({ text: `Host statistics stale, last ${ago(report, now)}`, href: pageHref('servers', 'hosts'), page: 'servers' })
   }
+  const findings = findingsText(overview)
+  if (findings) found.push({ text: findings, href: pageHref('company', 'evidence'), page: 'company', status: 'warn' })
   return found
 }
 
-export function issueSentence(found: Issue[]): string | null {
+const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`)
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+/** "202 critical findings in 18 images and 4 hosts; most in a, b and c", or null when nothing warns. */
+export function findingsText(overview: Overview): string | null {
+  const { findings, targets } = overview.company
+  const critical = findings.critical ?? 0
+  const high = findings.high ?? 0
+  const severity = critical > 0 ? 'critical' : high > HIGH_FINDINGS_THRESHOLD ? 'high' : null
+  if (severity === null) return null
+  const where = Object.entries(targets.affected[severity])
+    .sort((a, b) => b[1] - a[1])
+    .map(([kind, count]) => plural(count, kind))
+  const worst = targets.rows.filter((row) => row[severity] > 0).slice(0, 3).map((row) => row.target)
+  const count = severity === 'critical' ? critical : high
+  return `${whole(count)} ${severity} findings${where.length ? ` in ${list(where)}` : ''}${worst.length ? `; most in ${list(worst)}` : ''}`
+}
+
+const findingsSentence = (overview: Overview) => {
+  const text = findingsText(overview)
+  return text ? `${text}.` : null
+}
+
+/** Issues only; warnings get their own sentence. */
+export function issueSentence(all: Issue[]): string | null {
+  const found = all.filter((issue) => issue.status !== 'warn')
   if (!found.length) return null
   const [first, second] = found.map((issue) => issue.text)
   if (found.length === 1) return `1 issue: ${first}.`
   if (found.length === 2) return `2 issues: ${first}; ${second}.`
   return `${found.length} issues: ${first}; ${second}; and ${found.length - 2} more.`
 }
-
-const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`)
 
 export function evidenceSentence(overview: Overview): string {
   const stale = overview.evidence.filter((item) => item.status === 'stale')
@@ -228,16 +259,29 @@ export function updatesSentence(overview: Overview): string | null {
   return rest.length ? `${first} and ${list(rest)}.` : `${first}.`
 }
 
-export function appsSentence(facts: Facts): string {
+/** Apps that should run, and how many of them do; apps stopped on purpose count apart. */
+function appCounts(facts: Facts) {
   const rows = appRows(facts)
-  const running = rows.filter((row) => row.status !== 'failed').length
-  return running === rows.length ? `All ${rows.length} apps running.` : `${running} of ${rows.length} apps running.`
+  const off = rows.filter((row) => row.status === 'off').length
+  return { rows, off, active: rows.length - off, running: rows.filter((row) => row.status === 'ok').length }
+}
+
+export function appsSentence(facts: Facts): string {
+  const { off, active, running } = appCounts(facts)
+  if (off) return `${running} of ${active} apps active, ${off} stopped on purpose.`
+  return running === active ? `All ${active} apps running.` : `${running} of ${active} apps running.`
 }
 
 const sentences = (...parts: (string | null)[]) => parts.filter((part): part is string => part !== null).join(' ')
 
 export const overviewSummary = (facts: Facts) =>
-  sentences(issueSentence(issues(facts)), appsSentence(facts), evidenceSentence(facts.overview), updatesSentence(facts.overview))
+  sentences(
+    issueSentence(issues(facts)),
+    appsSentence(facts),
+    findingsSentence(facts.overview),
+    evidenceSentence(facts.overview),
+    updatesSentence(facts.overview),
+  )
 
 export const pageIssues = (facts: Facts, page: Page) => issues(facts).filter((issue) => issue.page === page)
 
@@ -245,7 +289,7 @@ export function companySummary(facts: Facts): string {
   const next = facts.overview.company.calendar.rows.find((row) => row.days !== null)
   // a deadline within a week is already an issue; otherwise name the next one
   const deadline = next && next.status !== 'failed' ? `Next deadline: ${next.subject} ${next.kind} in ${next.days} days.` : null
-  return sentences(issueSentence(pageIssues(facts, 'company')), evidenceSentence(facts.overview), deadline)
+  return sentences(issueSentence(pageIssues(facts, 'company')), findingsSentence(facts.overview), evidenceSentence(facts.overview), deadline)
 }
 
 export function projectsSummary(facts: Facts): string {
@@ -267,13 +311,12 @@ const worst = (values: (number | null)[]) => {
 }
 
 export function overviewNumbers(facts: Facts): KeyNumber[] {
-  const apps = appRows(facts)
-  const running = apps.filter((row) => row.status !== 'failed').length
+  const { rows: apps, active, running } = appCounts(facts)
   const uptime = worst(apps.map((row) => row.uptime))
   const failedJobs = jobRows(facts).filter((row) => row.status === 'failed').length
   const ages = facts.overview.evidence.map((item) => ageInDays(item, facts.overview.today)).filter((age): age is number => age !== null)
   return [
-    { label: 'Apps running', value: `${running} / ${apps.length}`, status: running === apps.length ? 'ok' : 'failed' },
+    { label: 'Apps running', value: `${running} / ${active}`, status: running === active ? 'ok' : 'failed' },
     { label: 'Worst 30-day uptime', value: uptime === null ? '–' : `${uptime.toFixed(1)} %`, status: uptime !== null && uptime < UPTIME_TARGET ? 'failed' : 'ok' },
     { label: 'Hosts reporting', value: String(facts.overview.hosts.rows.length) },
     { label: 'Failed jobs', value: String(failedJobs), status: failedJobs ? 'failed' : 'ok' },
@@ -288,8 +331,8 @@ export function companyNumbers(facts: Facts): KeyNumber[] {
   const next = calendar.rows.find((row) => row.days !== null)
   const up = tools.rows.filter((row) => row.up).length
   return [
-    { label: 'Critical findings', value: String(findings.critical ?? 0) },
-    { label: 'High findings', value: String(findings.high ?? 0) },
+    { label: 'Critical findings', value: whole(findings.critical ?? 0), status: findings.critical ? 'warn' : 'ok' },
+    { label: 'High findings', value: whole(findings.high ?? 0), status: (findings.high ?? 0) > HIGH_FINDINGS_THRESHOLD ? 'warn' : 'ok' },
     { label: 'Stale evidence', value: String(stale), status: stale ? 'failed' : 'ok' },
     { label: 'Next deadline', value: next ? `${next.days} d` : '–', status: next?.status ?? 'ok' },
     { label: 'Tools answering', value: `${up} / ${tools.rows.length}`, status: up === tools.rows.length ? 'ok' : 'failed' },
@@ -297,13 +340,12 @@ export function companyNumbers(facts: Facts): KeyNumber[] {
 }
 
 export function projectNumbers(facts: Facts): KeyNumber[] {
-  const apps = appRows(facts)
-  const running = apps.filter((row) => row.status !== 'failed').length
+  const { rows: apps, active, running } = appCounts(facts)
   const down = checkRows(facts).filter((row) => row.status === 'failed').length
   const uptime = worst(apps.map((row) => row.uptime))
   return [
     { label: 'Projects', value: String(new Set(apps.map((row) => row.project)).size) },
-    { label: 'Apps running', value: `${running} / ${apps.length}`, status: running === apps.length ? 'ok' : 'failed' },
+    { label: 'Apps running', value: `${running} / ${active}`, status: running === active ? 'ok' : 'failed' },
     { label: 'Checks down', value: String(down), status: down ? 'failed' : 'ok' },
     { label: 'Worst 30-day uptime', value: uptime === null ? '–' : `${uptime.toFixed(1)} %`, status: uptime !== null && uptime < UPTIME_TARGET ? 'failed' : 'ok' },
   ]
@@ -334,7 +376,7 @@ export interface ProjectRow {
   uptime: number | null
 }
 
-/** Projects with problems first; each carries its app rows. */
+/** Projects with problems first and those stopped on purpose last; each carries its app rows. */
 export function projectRows(facts: Facts): ProjectRow[] {
   const apps = appRows(facts)
   const down = new Set(checkRows(facts).filter((row) => row.status === 'failed').map((row) => row.check))
@@ -344,7 +386,8 @@ export function projectRows(facts: Facts): ProjectRow[] {
       const mine = apps.filter((row) => row.project === project)
       const stopped = mine.filter((row) => row.status === 'failed').map((row) => row.app)
       const failing = stopped.length > 0 || mine.some((row) => row.urls.some((url) => down.has(url)))
-      return { project, status: failing ? ('failed' as Status) : ('ok' as Status), apps: mine, stopped, uptime: worst(mine.map((row) => row.uptime)) }
+      const status: Status = failing ? 'failed' : mine.every((row) => row.status === 'off') ? 'off' : 'ok'
+      return { project, status, apps: mine, stopped, uptime: worst(mine.map((row) => row.uptime)) }
     })
-    .sort((a, b) => (a.status === b.status ? 0 : a.status === 'failed' ? -1 : 1))
+    .sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status])
 }
