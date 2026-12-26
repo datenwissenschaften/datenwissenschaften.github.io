@@ -118,6 +118,13 @@ name = "📛・moderation-logs"
 access = "team"
 topic = "AutoMod alerts and Discord's notes for community servers."
 
+# Serious Wazuh alerts from kamado, posted by a webhook; only the owner and the bot see it.
+[[categories.channels]]
+key = "security_alerts"
+name = "🚨・security-alerts"
+access = "private"
+topic = "Wazuh alerts at level 10 and above, and critical vulnerabilities."
+
 # The welcome channel's post, one card each, edited in place.
 [[welcome]]
 title = "👋 Welcome to Datenwissenschaften"
