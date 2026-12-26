@@ -326,6 +326,65 @@
     }
    ],
    "error": null
+  },
+  "wazuh": {
+   "rows": [
+    {
+     "id": "19007",
+     "description": "SCA check failed: Ensure the firewall is enabled",
+     "level": 7,
+     "count": 620
+    },
+    {
+     "id": "533",
+     "description": "Listened ports status (netstat) changed (new port opened or closed).",
+     "level": 7,
+     "count": 70
+    },
+    {
+     "id": "5758",
+     "description": "Maximum authentication attempts exceeded.",
+     "level": 8,
+     "count": 4
+    },
+    {
+     "id": "62123",
+     "description": "Windows Defender: Antimalware platform detected potentially unwanted software",
+     "level": 12,
+     "count": 1
+    }
+   ],
+   "error": null,
+   "received_at": "2026-12-26T08:23:00+00:00",
+   "since": "2026-12-25T08:23:00+00:00",
+   "total": 695,
+   "by_level": {
+    "12": 1,
+    "8": 4,
+    "7": 690
+   },
+   "by_agent": {
+    "laptop": 350,
+    "alpha": 200,
+    "bravo": 145
+   },
+   "agents": {
+    "rows": [
+     {
+      "name": "alpha",
+      "status": "active"
+     },
+     {
+      "name": "bravo",
+      "status": "active"
+     },
+     {
+      "name": "laptop",
+      "status": "active"
+     }
+    ],
+    "error": null
+   }
   }
  },
  "servers": {

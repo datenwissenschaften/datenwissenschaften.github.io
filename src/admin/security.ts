@@ -115,6 +115,23 @@ export interface Targets extends Section<Target> {
   affected: { critical: Record<string, number>; high: Record<string, number> }
 }
 
+export interface WazuhRule {
+  id: string
+  description: string
+  level: number
+  count: number
+}
+
+// The last 24 hours of Wazuh alerts at level 7 and above (rows: the top 10 rules) and each agent's state.
+export interface Wazuh extends Section<WazuhRule> {
+  received_at?: string
+  since?: string
+  total?: number
+  by_level?: Record<string, number>
+  by_agent?: Record<string, number>
+  agents: Section<{ name: string; status: string }>
+}
+
 export interface Overview {
   today: string
   evidence: Evidence[]
@@ -130,6 +147,7 @@ export interface Overview {
     bookings: Section<Record<string, unknown>>
     tools: Section<Tool>
     calendar: Section<Deadline>
+    wazuh: Wazuh
   }
   servers: {
     mamori: Section<Mamori>

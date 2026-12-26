@@ -1,6 +1,6 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber'
 import { expect } from 'vitest'
-import { appRows, companyNumbers, companySummary, cpuShare, issues, overviewNumbers, overviewSummary, pageIssues, type Facts } from '../dashboard'
+import { appRows, companyNumbers, companySummary, cpuShare, issues, overviewNumbers, overviewSummary, pageIssues, wazuhText, type Facts } from '../dashboard'
 import { ago, bytes, jobLabel, localTime, uptimeLabel } from '../format'
 import { overall } from '../ops'
 import type { App, Inventory, Server } from '../inventory'
@@ -24,7 +24,8 @@ const overview = (): Overview => ({
   uptime: { rows: [], error: null }, hosts: { rows: [], error: null }, alerts: { rows: [], error: 'slot' },
   events: [],
   company: { findings: {}, targets: { rows: [], error: 'no targets reported yet', affected: { critical: {}, high: {} } }, isms: { rows: [], error: 'slot' }, business: { rows: [], error: 'slot' },
-    bookings: { rows: [], error: 'slot' }, tools: { rows: [], error: null }, calendar: { rows: [], error: null } },
+    bookings: { rows: [], error: 'slot' }, tools: { rows: [], error: null }, calendar: { rows: [], error: null },
+    wazuh: { rows: [], error: 'no report yet', agents: { rows: [], error: 'not configured' } } },
   servers: { mamori: { rows: [], error: 'no report yet' }, wireguard: { rows: [], error: 'no report yet' },
     dns: { rows: [], error: 'not configured' } },
   projects: { github: { rows: [], error: 'slot' }, stopped_on_purpose: [] },
@@ -239,5 +240,27 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
     Then('the company status is "<label>" and "<status>"', () =>
       expect(overall(pageIssues(facts, 'company'))).toEqual({ label: variables.label, status: variables.status }),
     )
+  })
+
+  Scenario('Wazuh alerts read by level and agent, and an agent that is not active is an issue', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('Wazuh counted 1 alert at level 12 and 2 at level 7 in 24 hours, all from "laptop"', () => {
+      facts.overview.company.wazuh = {
+        ...facts.overview.company.wazuh, error: null, total: 3, by_level: { '12': 1, '7': 2 }, by_agent: { laptop: 3 },
+        since: '2026-12-25T09:00:00+00:00', received_at: AT,
+        rows: [{ id: '19007', description: 'SCA check failed', level: 7, count: 2 }, { id: '62123', description: 'Malware', level: 12, count: 1 }],
+      }
+    })
+    And('the Wazuh agent "laptop" is "disconnected"', () => {
+      facts.overview.company.wazuh.agents = { rows: [{ name: 'laptop', status: 'disconnected' }], error: null }
+    })
+    When('the company summary is written', () => {
+      text = companySummary(facts)
+    })
+    Then('it starts with "1 issue: Wazuh agent laptop disconnected."', () => expect(text.startsWith('1 issue: Wazuh agent laptop disconnected.')).toBe(true))
+    And('the Wazuh line reads "3 alerts at level 7 and above in 24 h: 1 at level 12, 2 at level 7. By agent: laptop 3."', () =>
+      expect(wazuhText(facts.overview.company.wazuh)).toBe('3 alerts at level 7 and above in 24 h: 1 at level 12, 2 at level 7. By agent: laptop 3.'),
+    )
+    And('"Wazuh alerts (24 h)" reads "3"', () => expect(number('Wazuh alerts (24 h)')).toMatchObject({ value: '3' }))
   })
 })

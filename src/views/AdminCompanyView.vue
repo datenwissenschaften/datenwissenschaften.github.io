@@ -4,10 +4,10 @@ import AdminFrame from '../components/ops/AdminFrame.vue'
 import OpsSection from '../components/ops/OpsSection.vue'
 import OpsSlot from '../components/ops/OpsSlot.vue'
 import OpsTable from '../components/ops/OpsTable.vue'
-import { ageInDays, companyNumbers, companySummary, pageIssues } from '../admin/dashboard'
+import { ageInDays, companyNumbers, companySummary, pageIssues, wazuhText } from '../admin/dashboard'
 import { ago, localDate, localTime, whole } from '../admin/format'
 import type { Column } from '../admin/ops'
-import { evidenceStatus, type Target } from '../admin/security'
+import { evidenceStatus, type Target, type WazuhRule } from '../admin/security'
 import { useAdmin } from '../admin/useAdmin'
 
 const { facts, failures } = useAdmin()
@@ -73,7 +73,7 @@ const targetColumns: Column<Target>[] = [
   // a scan date, not a moment: shown as the day it names
   { key: 'scanned', label: 'Last scan', width: 'time', nowrap: true, format: (row) => localDate(row.scanned, 'UTC') },
 ]
-const toolColumns: Column<{ key: string; status: string; name: string; code: number | null; ms: number }>[] = [
+const toolColumns: Column<{ key: string; status: string; name: string; url: string; code: number | null; ms: number }>[] = [
   { key: 'status', label: 'Status' },
   { key: 'name', label: 'Tool', nowrap: true },
   { key: 'code', label: 'Answer', numeric: true, format: (row) => (row.code === null ? 'none' : String(row.code)) },
@@ -109,6 +109,21 @@ const eventColumns: Column<(typeof events.value)[number]>[] = [
   { key: 'kind', label: 'Event', width: 'time', nowrap: true, format: (row) => row.kind.charAt(0).toUpperCase() + row.kind.slice(1) },
   { key: 'detail', label: 'Detail', nowrap: true, priority: 3 },
   { key: 'client', label: 'Client', width: 'short', nowrap: true, priority: 3 },
+]
+const wazuh = computed(() => facts.value?.overview.company.wazuh)
+const ruleColumns: Column<WazuhRule>[] = [
+  { key: 'level', label: 'Level', numeric: true },
+  { key: 'id', label: 'Rule', width: 'short', nowrap: true },
+  { key: 'description', label: 'Description', nowrap: true },
+  { key: 'count', label: 'Alerts', numeric: true, format: (row) => whole(row.count) },
+]
+const agents = computed(() =>
+  (wazuh.value?.agents.rows ?? []).map((row) => ({ ...row, key: row.name, status: row.status === 'active' ? 'ok' : 'failed', state: row.status.replace('_', ' ') })),
+)
+const agentColumns: Column<(typeof agents.value)[number]>[] = [
+  { key: 'status', label: 'Status' },
+  { key: 'name', label: 'Agent', nowrap: true },
+  { key: 'state', label: 'State', width: 'short', nowrap: true },
 ]
 const business = computed(() => facts.value?.overview.company.business)
 const euros = (value: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value)
@@ -148,8 +163,18 @@ const euros = (value: number) => new Intl.NumberFormat('en-GB', { style: 'curren
             :initial-sort="{ key: 'date', direction: 'desc' }"
           />
         </details>
-        <OpsSlot label="Security alerts" :reason="facts.overview.alerts.error ?? 'none'" />
         <OpsSlot label="Open ISMS tasks" :reason="facts.overview.company.isms.error ?? 'none'" />
+      </OpsSection>
+
+      <OpsSection id="wazuh" title="Wazuh alerts" :as-of="wazuh?.received_at ? localTime(wazuh.received_at, facts.timeZone) : undefined">
+        <OpsSlot v-if="wazuh?.error" label="Alerts of the last 24 hours" :reason="wazuh.error" />
+        <template v-else-if="wazuh">
+          <p>{{ wazuhText(wazuh) }}</p>
+          <OpsTable caption="Top rules, last 24 hours, level 7 and above" :columns="ruleColumns" :rows="wazuh.rows" :row-key="(row) => row.id" :initial-sort="{ key: 'count', direction: 'desc' }" />
+        </template>
+        <h3>Agents</h3>
+        <OpsSlot v-if="wazuh?.agents.error" label="Agents" :reason="wazuh.agents.error" />
+        <OpsTable v-else caption="Wazuh agents" :columns="agentColumns" :rows="agents" :row-key="(row) => row.key" />
       </OpsSection>
 
       <OpsSection id="business" title="Business">
@@ -165,7 +190,11 @@ const euros = (value: number) => new Intl.NumberFormat('en-GB', { style: 'curren
       </OpsSection>
 
       <OpsSection id="tools" title="Company tools" :as-of="ago(facts.now.toISOString(), now())">
-        <OpsTable caption="Company tools" :columns="toolColumns" :rows="tools" :row-key="(row) => row.key" />
+        <OpsTable caption="Company tools" :columns="toolColumns" :rows="tools" :row-key="(row) => row.key">
+          <template #cell-name="{ row }">
+            <a :href="row.url" rel="noopener">{{ row.name }}</a>
+          </template>
+        </OpsTable>
         <h3>Outside services</h3>
         <OpsTable caption="Outside services" :columns="externalColumns" :rows="external" :row-key="(row) => row.key" />
       </OpsSection>

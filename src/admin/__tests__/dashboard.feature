@@ -91,3 +91,12 @@ Feature: Admin dashboard data
       | 0    | OK        | ok     |
       | 1    | OK        | ok     |
       | 2    | 1 warning | warn   |
+
+  Scenario: Wazuh alerts read by level and agent, and an agent that is not active is an issue
+    Given a healthy estate with 9 apps and fresh evidence
+    And Wazuh counted 1 alert at level 12 and 2 at level 7 in 24 hours, all from "laptop"
+    And the Wazuh agent "laptop" is "disconnected"
+    When the company summary is written
+    Then it starts with "1 issue: Wazuh agent laptop disconnected."
+    And the Wazuh line reads "3 alerts at level 7 and above in 24 h: 1 at level 12, 2 at level 7. By agent: laptop 3."
+    And "Wazuh alerts (24 h)" reads "3"

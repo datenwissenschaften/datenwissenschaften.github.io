@@ -4,7 +4,7 @@ import { ago, HIGH_FINDINGS_THRESHOLD, jobLabel, localTime, minutesSince, UPTIME
 import { projectOf, type Project } from './groups'
 import { jobStatus, monitorStatus, serviceStatus, timerStatus, unitStatus, type Inventory, type Monitor, type Status } from './inventory'
 import { STATUS_RANK, type KeyNumber } from './ops'
-import type { Evidence, Overview } from './security'
+import type { Evidence, Overview, Wazuh } from './security'
 
 export interface Facts {
   inventory: Inventory
@@ -187,6 +187,9 @@ export function issues(facts: Facts): Issue[] {
   for (const deadline of overview.company.calendar.rows.filter((item) => item.status === 'failed')) {
     found.push({ text: `${deadline.subject} ${deadline.kind} expires in ${deadline.days} days`, href: pageHref('company', 'calendar'), page: 'company' })
   }
+  for (const agent of overview.company.wazuh.agents.rows.filter((item) => item.status !== 'active')) {
+    found.push({ text: `Wazuh agent ${agent.name} ${agent.status.replace('_', ' ')}`, href: pageHref('company', 'wazuh'), page: 'company' })
+  }
   for (const tool of overview.company.tools.rows.filter((item) => !item.up)) {
     found.push({ text: `${tool.name} not answering`, href: pageHref('company', 'tools'), page: 'company' })
   }
@@ -235,6 +238,17 @@ const findingsSentence = (overview: Overview) => {
 }
 
 /** Issues only; warnings get their own sentence. */
+export function wazuhText(wazuh: Wazuh): string {
+  if (wazuh.error || wazuh.total === undefined) return ''
+  const levels = Object.entries(wazuh.by_level ?? {})
+    .sort(([a], [b]) => Number(b) - Number(a))
+    .map(([level, count]) => `${count} at level ${level}`)
+  const agents = Object.entries(wazuh.by_agent ?? {}).map(([name, count]) => `${name} ${count}`)
+  const byLevel = levels.length ? `: ${levels.join(', ')}` : ''
+  const byAgent = agents.length ? ` By agent: ${agents.join(', ')}.` : ''
+  return `${plural(wazuh.total, 'alert')} at level 7 and above in 24 h${byLevel}.${byAgent}`
+}
+
 export function issueSentence(all: Issue[]): string | null {
   const found = all.filter((issue) => issue.status !== 'warn')
   if (!found.length) return null
@@ -326,7 +340,7 @@ export function overviewNumbers(facts: Facts): KeyNumber[] {
 }
 
 export function companyNumbers(facts: Facts): KeyNumber[] {
-  const { findings, calendar, tools } = facts.overview.company
+  const { findings, calendar, tools, wazuh } = facts.overview.company
   const stale = facts.overview.evidence.filter((item) => item.status === 'stale').length
   const next = calendar.rows.find((row) => row.days !== null)
   const up = tools.rows.filter((row) => row.up).length
@@ -336,6 +350,7 @@ export function companyNumbers(facts: Facts): KeyNumber[] {
     { label: 'Stale evidence', value: String(stale), status: stale ? 'failed' : 'ok' },
     { label: 'Next deadline', value: next ? `${next.days} d` : '–', status: next?.status ?? 'ok' },
     { label: 'Tools answering', value: `${up} / ${tools.rows.length}`, status: up === tools.rows.length ? 'ok' : 'failed' },
+    { label: 'Wazuh alerts (24 h)', value: wazuh.error || wazuh.total === undefined ? '–' : whole(wazuh.total) },
   ]
 }
 
