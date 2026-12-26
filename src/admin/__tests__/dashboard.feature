@@ -53,3 +53,41 @@ Feature: Admin dashboard data
     Then "2026-12-26T02:00:00Z" reads "26 Dec, 03:00" in Berlin
     And "2026-12-26T07:00:00Z" was "2 h ago" at "2026-12-26T09:00:00Z"
     And 3040870400 bytes read "3.0 GB"
+
+  Scenario: Apps stopped on purpose are greyed, never issues, and not counted as running
+    Given a healthy estate with 9 apps and fresh evidence
+    And the apps "a7" and "a8" on "alpha" are stopped
+    And "a7" and "a8" are stopped on purpose
+    When the overview summary is written
+    Then it reads "7 of 7 apps active, 2 stopped on purpose. Evidence fresh."
+    And the "a7" row is "off"
+    And "Apps running" reads "7 / 7"
+
+  Scenario: An app stopped by accident is still an issue next to ones stopped on purpose
+    Given a healthy estate with 9 apps and fresh evidence
+    And the apps "a7" and "a8" on "alpha" are stopped
+    And "a8" is stopped on purpose
+    When the overview summary is written
+    Then it reads "1 issue: a7 stopped. 7 of 8 apps active, 1 stopped on purpose. Evidence fresh."
+
+  Scenario: Critical findings give a warning that names where they are
+    Given a healthy estate with 9 apps and fresh evidence
+    And the scans found 202 critical and 4799 high findings, the critical ones in 12 images and 2 hosts
+    And the most affected targets are "image-a:1, host-b, image-c:2, image-d:3"
+    When the company summary is written
+    Then it reads "202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. Evidence fresh."
+    And the company status is "1 warning" and "warn"
+    And "Critical findings" reads "202" and is "warn"
+    And "High findings" reads "4,799" and is "warn"
+
+  Scenario Outline: High findings warn above the threshold
+    Given a healthy estate with 9 apps and fresh evidence
+    And the scans found 0 critical and <high> high findings, the high ones in <high> images
+    When the company summary is written
+    Then the company status is "<label>" and "<status>"
+
+    Examples:
+      | high | label     | status |
+      | 0    | OK        | ok     |
+      | 1    | OK        | ok     |
+      | 2    | 1 warning | warn   |

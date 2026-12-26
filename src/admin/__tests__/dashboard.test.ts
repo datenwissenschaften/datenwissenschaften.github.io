@@ -1,7 +1,8 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber'
 import { expect } from 'vitest'
-import { appRows, cpuShare, issues, overviewSummary, type Facts } from '../dashboard'
+import { appRows, companyNumbers, companySummary, cpuShare, issues, overviewNumbers, overviewSummary, pageIssues, type Facts } from '../dashboard'
 import { ago, bytes, jobLabel, localTime, uptimeLabel } from '../format'
+import { overall } from '../ops'
 import type { App, Inventory, Server } from '../inventory'
 import type { Overview } from '../security'
 
@@ -22,14 +23,14 @@ const overview = (): Overview => ({
   evidence: [{ category: 'trivy', status: 'fresh', date: '2026-12-26', counts: {}, summary: '', history: [] }],
   uptime: { rows: [], error: null }, hosts: { rows: [], error: null }, alerts: { rows: [], error: 'slot' },
   events: [],
-  company: { findings: {}, isms: { rows: [], error: 'slot' }, business: { rows: [], error: 'slot' },
+  company: { findings: {}, targets: { rows: [], error: 'no targets reported yet', affected: { critical: {}, high: {} } }, isms: { rows: [], error: 'slot' }, business: { rows: [], error: 'slot' },
     bookings: { rows: [], error: 'slot' }, tools: { rows: [], error: null }, calendar: { rows: [], error: null } },
   servers: { mamori: { rows: [], error: 'no report yet' }, wireguard: { rows: [], error: 'no report yet' },
     dns: { rows: [], error: 'not configured' } },
-  projects: { github: { rows: [], error: 'slot' } },
+  projects: { github: { rows: [], error: 'slot' }, stopped_on_purpose: [] },
 })
 
-describeFeature(feature, ({ Scenario }) => {
+describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
   let facts: Facts
   let text = ''
 
@@ -161,5 +162,82 @@ describeFeature(feature, ({ Scenario }) => {
       expect(ago('2026-12-26T07:00:00Z', new Date('2026-12-26T09:00:00Z'))).toBe('2 h ago'),
     )
     And('3040870400 bytes read "3.0 GB"', () => expect(bytes(3040870400)).toBe('3.0 GB'))
+  })
+
+  const stopApps = (first: string, second: string) => {
+    for (const name of [first, second]) alpha().apps.find((a) => a.name === name)!.running = false
+  }
+  const number = (label: string) => [...overviewNumbers(facts), ...companyNumbers(facts)].find((item) => item.label === label)!
+
+  Scenario('Apps stopped on purpose are greyed, never issues, and not counted as running', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('the apps "a7" and "a8" on "alpha" are stopped', () => stopApps('a7', 'a8'))
+    And('"a7" and "a8" are stopped on purpose', () => {
+      facts.overview.projects.stopped_on_purpose = ['a7', 'a8']
+    })
+    When('the overview summary is written', () => {
+      text = overviewSummary(facts)
+    })
+    Then('it reads "7 of 7 apps active, 2 stopped on purpose. Evidence fresh."', () =>
+      expect(text).toBe('7 of 7 apps active, 2 stopped on purpose. Evidence fresh.'),
+    )
+    And('the "a7" row is "off"', () => expect(appRows(facts).find((row) => row.app === 'a7')!.status).toBe('off'))
+    And('"Apps running" reads "7 / 7"', () => expect(number('Apps running')).toMatchObject({ value: '7 / 7', status: 'ok' }))
+  })
+
+  Scenario('An app stopped by accident is still an issue next to ones stopped on purpose', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('the apps "a7" and "a8" on "alpha" are stopped', () => stopApps('a7', 'a8'))
+    And('"a8" is stopped on purpose', () => {
+      facts.overview.projects.stopped_on_purpose = ['a8']
+    })
+    When('the overview summary is written', () => {
+      text = overviewSummary(facts)
+    })
+    Then('it reads "1 issue: a7 stopped. 7 of 8 apps active, 1 stopped on purpose. Evidence fresh."', () =>
+      expect(text).toBe('1 issue: a7 stopped. 7 of 8 apps active, 1 stopped on purpose. Evidence fresh.'),
+    )
+  })
+
+  const findings = (critical: number, high: number, affected: Overview['company']['targets']['affected']) => {
+    facts.overview.company.findings = { critical, high, medium: 10 }
+    facts.overview.company.targets = { rows: [], error: null, affected }
+  }
+
+  Scenario('Critical findings give a warning that names where they are', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('the scans found 202 critical and 4799 high findings, the critical ones in 12 images and 2 hosts', () =>
+      findings(202, 4799, { critical: { host: 2, image: 12 }, high: { image: 20, host: 2 } }),
+    )
+    And('the most affected targets are "image-a:1, host-b, image-c:2, image-d:3"', () => {
+      facts.overview.company.targets.rows = ['image-a:1', 'host-b', 'image-c:2', 'image-d:3'].map((target, index) => ({
+        target, kind: target.startsWith('host') ? 'host' : 'image', category: 'trivy', critical: 50 - index, high: 100, scanned: '2026-12-26',
+      }))
+    })
+    When('the company summary is written', () => {
+      text = companySummary(facts)
+    })
+    Then('it reads "202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. Evidence fresh."', () =>
+      expect(text).toBe('202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. Evidence fresh.'),
+    )
+    And('the company status is "1 warning" and "warn"', () =>
+      expect(overall(pageIssues(facts, 'company'))).toEqual({ label: '1 warning', status: 'warn' }),
+    )
+    And('"Critical findings" reads "202" and is "warn"', () => expect(number('Critical findings')).toMatchObject({ value: '202', status: 'warn' }))
+    And('"High findings" reads "4,799" and is "warn"', () => expect(number('High findings')).toMatchObject({ value: '4,799', status: 'warn' }))
+  })
+
+  ScenarioOutline('High findings warn above the threshold', ({ Given, And, When, Then }, variables) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('the scans found 0 critical and <high> high findings, the high ones in <high> images', () => {
+      const high = Number(variables.high)
+      findings(0, high, { critical: {}, high: high ? { image: high } : {} })
+    })
+    When('the company summary is written', () => {
+      text = companySummary(facts)
+    })
+    Then('the company status is "<label>" and "<status>"', () =>
+      expect(overall(pageIssues(facts, 'company'))).toEqual({ label: variables.label, status: variables.status }),
+    )
   })
 })

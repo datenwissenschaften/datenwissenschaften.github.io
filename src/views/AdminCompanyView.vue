@@ -5,9 +5,9 @@ import OpsSection from '../components/ops/OpsSection.vue'
 import OpsSlot from '../components/ops/OpsSlot.vue'
 import OpsTable from '../components/ops/OpsTable.vue'
 import { ageInDays, companyNumbers, companySummary, pageIssues } from '../admin/dashboard'
-import { ago, localDate, localTime } from '../admin/format'
+import { ago, localDate, localTime, whole } from '../admin/format'
 import type { Column } from '../admin/ops'
-import { evidenceStatus } from '../admin/security'
+import { evidenceStatus, type Target } from '../admin/security'
 import { useAdmin } from '../admin/useAdmin'
 
 const { facts, failures } = useAdmin()
@@ -65,6 +65,14 @@ const historyColumns: Column<(typeof history.value)[number]>[] = [
   { key: 'date', label: 'Date', width: 'time', nowrap: true },
   ...severityColumns,
 ]
+const targets = computed(() => facts.value?.overview.company.targets)
+const targetColumns: Column<Target>[] = [
+  { key: 'target', label: 'Image or host', nowrap: true, hint: (row) => `${row.target} · ${row.category}` },
+  { key: 'critical', label: 'Critical', numeric: true, format: (row) => whole(row.critical) },
+  { key: 'high', label: 'High', numeric: true, format: (row) => whole(row.high) },
+  // a scan date, not a moment: shown as the day it names
+  { key: 'scanned', label: 'Last scan', width: 'time', nowrap: true, format: (row) => localDate(row.scanned, 'UTC') },
+]
 const toolColumns: Column<{ key: string; status: string; name: string; code: number | null; ms: number }>[] = [
   { key: 'status', label: 'Status' },
   { key: 'name', label: 'Tool', nowrap: true },
@@ -120,6 +128,16 @@ const euros = (value: number) => new Intl.NumberFormat('en-GB', { style: 'curren
     <template v-if="facts">
       <OpsSection id="evidence" title="Security evidence" :as-of="localTime(facts.now.toISOString(), facts.timeZone)">
         <OpsTable caption="Latest evidence per category" :columns="evidenceColumns" :rows="evidence" :row-key="(row) => row.key" />
+        <h3>Most affected</h3>
+        <OpsSlot v-if="targets?.error" label="Images and hosts" :reason="targets.error" />
+        <OpsTable
+          v-else
+          caption="Most affected images and hosts, worst first"
+          :columns="targetColumns"
+          :rows="targets?.rows ?? []"
+          :row-key="(row) => `${row.category}-${row.target}`"
+          :initial-sort="{ key: 'critical', direction: 'desc' }"
+        />
         <details class="ops-more">
           <summary>History</summary>
           <OpsTable

@@ -62,7 +62,7 @@ const choose = (column: Column<T>) => {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in sorted" :key="rowKey(row)" :class="{ 'ops-problem': cell(row, 'status') === 'failed' }">
+        <tr v-for="row in sorted" :key="rowKey(row)" :class="{ 'ops-problem': cell(row, 'status') === 'failed', 'ops-off': cell(row, 'status') === 'off' }">
           <td v-for="column in shownColumns" :key="column.key" :class="classes(column)" :title="tooltip(row, column)">
             <slot :name="`cell-${column.key}`" :row="row">
               <OpsDot v-if="column.key === 'status'" :status="cell(row, 'status') as Status" />

@@ -1,7 +1,7 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber'
 import { expect } from 'vitest'
 import { type Status } from '../inventory'
-import { chooseSort, overall, sortRows, tabAfter, tabFromHash, type Sort } from '../ops'
+import { chooseSort, overall, sortRows, tabAfter, tabFromHash, type Attention, type Sort } from '../ops'
 
 const feature = await loadFeature('src/admin/__tests__/ops-kit.feature')
 
@@ -20,14 +20,14 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
   let sort: Sort = { key: 'status', direction: 'asc' }
 
   Scenario('Problems sort before healthy rows by default', ({ Given, When, Then }) => {
-    Given('rows "alpha" ok, "bravo" failed, "charlie" unknown and "delta" off', () => {
-      rows = [row('alpha', 'ok'), row('bravo', 'failed'), row('charlie', 'unknown'), row('delta', 'off')]
+    Given('rows "alpha" ok, "bravo" failed, "charlie" unknown, "delta" off and "echo" warn', () => {
+      rows = [row('alpha', 'ok'), row('bravo', 'failed'), row('charlie', 'unknown'), row('delta', 'off'), row('echo', 'warn')]
     })
     When('they are sorted by status', () => {
       sorted = sortRows(rows, { key: 'status', direction: 'asc' })
     })
-    Then('the order is "bravo, charlie, alpha, delta"', () => {
-      expect(sorted.map((r) => r.name).join(', ')).toBe('bravo, charlie, alpha, delta')
+    Then('the order is "bravo, echo, charlie, alpha, delta"', () => {
+      expect(sorted.map((r) => r.name).join(', ')).toBe('bravo, echo, charlie, alpha, delta')
     })
   })
 
@@ -92,7 +92,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
   })
 
   Scenario('The status strip is OK without issues', ({ Given, Then }) => {
-    let items: string[] = []
+    let items: Attention[] = []
     Given('no attention items', () => {
       items = []
     })
@@ -100,18 +100,32 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
   })
 
   Scenario('The status strip counts the issues', ({ Given, Then }) => {
-    let items: string[] = []
+    let items: Attention[] = []
     Given('1 attention item', () => {
-      items = ['a']
+      items = [{ text: 'a' }]
     })
     Then('the strip says "1 issue" and is "failed"', () =>
       expect(overall(items)).toEqual({ label: '1 issue', status: 'failed' }),
     )
     Given('3 attention items', () => {
-      items = ['a', 'b', 'c']
+      items = [{ text: 'a' }, { text: 'b' }, { text: 'c' }]
     })
     Then('the strip says "3 issues" and is "failed"', () =>
       expect(overall(items)).toEqual({ label: '3 issues', status: 'failed' }),
+    )
+  })
+
+  Scenario('The status strip counts warnings apart from issues', ({ Given, Then }) => {
+    let items: Attention[] = []
+    Given('2 warnings', () => {
+      items = [{ text: 'a', status: 'warn' }, { text: 'b', status: 'warn' }]
+    })
+    Then('the strip says "2 warnings" and is "warn"', () => expect(overall(items)).toEqual({ label: '2 warnings', status: 'warn' }))
+    Given('1 attention item and 1 warning', () => {
+      items = [{ text: 'a' }, { text: 'b', status: 'warn' }]
+    })
+    Then('the strip says "1 issue, 1 warning" and is "failed"', () =>
+      expect(overall(items)).toEqual({ label: '1 issue, 1 warning', status: 'failed' }),
     )
   })
 })
