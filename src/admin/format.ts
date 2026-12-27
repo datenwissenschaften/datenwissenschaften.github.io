@@ -68,3 +68,13 @@ export function jobLabel(raw: string): string {
   const name = raw.replace(/\.(timer|service|sh|py)$/, '')
   return JOBS[name] ?? sentenceCase(name.replace(/[-_]+/g, ' '))
 }
+
+const RULE_HOSTS = 3
+
+/** A Wazuh rule's agents, busiest first: the top three with their alerts, then how many more. */
+export function ruleHosts(agents: Record<string, number> | undefined): string {
+  const sorted = Object.entries(agents ?? {}).sort(([, a], [, b]) => b - a)
+  if (!sorted.length) return '–'
+  const named = sorted.slice(0, RULE_HOSTS).map(([name, count]) => `${name} ${count}`).join(', ')
+  return sorted.length > RULE_HOSTS ? `${named} +${sorted.length - RULE_HOSTS}` : named
+}

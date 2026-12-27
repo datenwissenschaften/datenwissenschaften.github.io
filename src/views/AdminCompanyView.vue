@@ -5,7 +5,7 @@ import OpsSection from '../components/ops/OpsSection.vue'
 import OpsSlot from '../components/ops/OpsSlot.vue'
 import OpsTable from '../components/ops/OpsTable.vue'
 import { ageInDays, companyNumbers, companySummary, pageIssues, wazuhText } from '../admin/dashboard'
-import { ago, localDate, localTime, whole } from '../admin/format'
+import { ago, localDate, localTime, ruleHosts, whole } from '../admin/format'
 import type { Column } from '../admin/ops'
 import { evidenceStatus, type Target, type WazuhRule } from '../admin/security'
 import { useAdmin } from '../admin/useAdmin'
@@ -116,6 +116,7 @@ const ruleColumns: Column<WazuhRule>[] = [
   { key: 'id', label: 'Rule', width: 'short', nowrap: true },
   { key: 'description', label: 'Description', nowrap: true },
   { key: 'count', label: 'Alerts', numeric: true, format: (row) => whole(row.count) },
+  { key: 'agents', label: 'Hosts', nowrap: true, priority: 2, format: (row) => ruleHosts(row.agents) },
 ]
 const agents = computed(() =>
   (wazuh.value?.agents.rows ?? []).map((row) => ({ ...row, key: row.name, status: row.status === 'active' ? 'ok' : 'failed', state: row.status.replace('_', ' ') })),

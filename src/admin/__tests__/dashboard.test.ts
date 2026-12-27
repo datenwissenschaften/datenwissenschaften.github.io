@@ -1,7 +1,7 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber'
 import { expect } from 'vitest'
 import { appRows, companyNumbers, companySummary, cpuShare, issues, overviewNumbers, overviewSummary, pageIssues, wazuhText, type Facts } from '../dashboard'
-import { ago, bytes, jobLabel, localTime, uptimeLabel } from '../format'
+import { ago, bytes, jobLabel, localTime, ruleHosts, uptimeLabel } from '../format'
 import { overall } from '../ops'
 import type { App, Inventory, Server } from '../inventory'
 import type { Overview } from '../security'
@@ -153,6 +153,17 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
       expect(jobLabel('apt-daily-upgrade.timer')).toBe('Automatic updates'),
     )
     And('the job "backup-nightly.sh" reads "Backup nightly"', () => expect(jobLabel('backup-nightly.sh')).toBe('Backup nightly'))
+  })
+
+  Scenario('A Wazuh rule names its hosts, the three busiest and how many more', ({ Then, And }) => {
+    const hosts = (listed: string) => Object.fromEntries(listed.split(', ').map((pair) => [pair.split('=')[0], Number(pair.split('=')[1])]))
+    Then('the rule hosts "zenbook=353, mado=12" read "zenbook 353, mado 12"', () =>
+      expect(ruleHosts(hosts('zenbook=353, mado=12'))).toBe('zenbook 353, mado 12'),
+    )
+    And('the rule hosts "a=5, b=4, c=3, d=2, e=1" read "a 5, b 4, c 3 +2"', () =>
+      expect(ruleHosts(hosts('e=1, a=5, d=2, b=4, c=3'))).toBe('a 5, b 4, c 3 +2'),
+    )
+    And('no rule hosts read "–"', () => expect(ruleHosts(undefined)).toBe('–'))
   })
 
   Scenario('Times are local, ages are short, sizes have one decimal', ({ Then, And }) => {

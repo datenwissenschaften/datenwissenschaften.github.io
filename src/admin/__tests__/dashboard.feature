@@ -49,6 +49,11 @@ Feature: Admin dashboard data
     Then the job "apt-daily-upgrade.timer" reads "Automatic updates"
     And the job "backup-nightly.sh" reads "Backup nightly"
 
+  Scenario: A Wazuh rule names its hosts, the three busiest and how many more
+    Then the rule hosts "zenbook=353, mado=12" read "zenbook 353, mado 12"
+    And the rule hosts "a=5, b=4, c=3, d=2, e=1" read "a 5, b 4, c 3 +2"
+    And no rule hosts read "–"
+
   Scenario: Times are local, ages are short, sizes have one decimal
     Then "2026-12-26T02:00:00Z" reads "26 Dec, 03:00" in Berlin
     And "2026-12-26T07:00:00Z" was "2 h ago" at "2026-12-26T09:00:00Z"

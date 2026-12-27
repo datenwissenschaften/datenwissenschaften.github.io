@@ -120,6 +120,8 @@ export interface WazuhRule {
   description: string
   level: number
   count: number
+  // agent name: alerts of this rule; older security services send none
+  agents?: Record<string, number>
 }
 
 // The last 24 hours of Wazuh alerts at level 7 and above (rows: the top 10 rules) and each agent's state.
