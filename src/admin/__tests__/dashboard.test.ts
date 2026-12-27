@@ -1,7 +1,7 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber'
 import { expect } from 'vitest'
-import { appRows, companyNumbers, companySummary, cpuShare, issues, overviewNumbers, overviewSummary, pageIssues, wazuhText, type Facts } from '../dashboard'
-import { ago, bytes, jobLabel, localTime, uptimeLabel } from '../format'
+import { appRows, companyNumbers, companySummary, cpuShare, issues, overviewNumbers, overviewSummary, pageIssues, serverNumbers, serversSummary, wazuhText, type Facts } from '../dashboard'
+import { ago, bytes, jobLabel, localTime, ruleHosts, uptimeLabel } from '../format'
 import { overall } from '../ops'
 import type { App, Inventory, Server } from '../inventory'
 import type { Overview } from '../security'
@@ -29,6 +29,23 @@ const overview = (): Overview => ({
   servers: { mamori: { rows: [], error: 'no report yet' }, wireguard: { rows: [], error: 'no report yet' },
     dns: { rows: [], error: 'not configured' } },
   projects: { github: { rows: [], error: 'slot' }, stopped_on_purpose: [] },
+  iso: {
+    devices: { rows: [
+      { device: "Martin's PC", agent: 'zenbook', status: 'active', alerts: 0, by_level: {}, sca: null },
+      { device: 'MacBook Air', agent: 'macbook-air', status: 'not enrolled', alerts: 0, by_level: {}, sca: null },
+    ], error: null },
+    wazuh: { rows: [], error: null, total: 0, by_level: {} },
+    vaultwarden: {
+      uptime: { name: 'vault', domain: 'vault.example', status: 'up', day_percent: 100, month_percent: 99.95 },
+      backup: { category: 'backup-vaultwarden', status: 'fresh', date: '2026-12-26', counts: { last_run_failed: 0, restore_test_ok: 1 }, history: [] },
+      image: { rows: [], error: 'not scanned' },
+      host: { host: 'mado', received_at: AT, pending_updates: 0, security_updates: 0, reboot_required: false, last_boot: null, ufw: 'active', fail2ban: 'active', crowdsec: 'active', mamori_version: null },
+    },
+    findings: { critical: 0, high: 0 },
+    evidence: [{ category: 'backup-vaultwarden', status: 'fresh', date: '2026-12-26', counts: {}, summary: '', history: [] }],
+    deadlines: { rows: [{ subject: 'Internal audit', date: '2027-03-15', days: 78, status: 'ok' }], error: null },
+    tooling: { ok: true, problems: [] },
+  },
 })
 
 describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
@@ -91,7 +108,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
     Then('it starts with "3 issues: "', () => expect(text.startsWith('3 issues: ')).toBe(true))
     And('it names "alpha · Certificate renewal failed at 26 Dec, 03:00" and "sitari-app stopped" and "and 1 more"', () => {
       expect(text).toContain('3 issues: alpha · Certificate renewal failed at 26 Dec, 03:00; sitari-app stopped; and 1 more.')
-      expect(issues(facts)).toHaveLength(3)
+      expect(issues(facts).filter((issue) => issue.status !== 'warn')).toHaveLength(3)
     })
     And('it reads on "8 of 9 apps running. Evidence fresh except greenbone (31 days). 15 updates pending on bravo."', () =>
       expect(text.endsWith('8 of 9 apps running. Evidence fresh except greenbone (31 days). 15 updates pending on bravo.')).toBe(true),
@@ -155,6 +172,17 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
     And('the job "backup-nightly.sh" reads "Backup nightly"', () => expect(jobLabel('backup-nightly.sh')).toBe('Backup nightly'))
   })
 
+  Scenario('A Wazuh rule names its hosts, the three busiest and how many more', ({ Then, And }) => {
+    const hosts = (listed: string) => Object.fromEntries(listed.split(', ').map((pair) => [pair.split('=')[0], Number(pair.split('=')[1])]))
+    Then('the rule hosts "zenbook=353, mado=12" read "zenbook 353, mado 12"', () =>
+      expect(ruleHosts(hosts('zenbook=353, mado=12'))).toBe('zenbook 353, mado 12'),
+    )
+    And('the rule hosts "a=5, b=4, c=3, d=2, e=1" read "a 5, b 4, c 3 +2"', () =>
+      expect(ruleHosts(hosts('e=1, a=5, d=2, b=4, c=3'))).toBe('a 5, b 4, c 3 +2'),
+    )
+    And('no rule hosts read "–"', () => expect(ruleHosts(undefined)).toBe('–'))
+  })
+
   Scenario('Times are local, ages are short, sizes have one decimal', ({ Then, And }) => {
     Then('"2026-12-26T02:00:00Z" reads "26 Dec, 03:00" in Berlin', () =>
       expect(localTime('2026-12-26T02:00:00Z', ZONE)).toBe('26 Dec, 03:00'),
@@ -168,7 +196,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
   const stopApps = (first: string, second: string) => {
     for (const name of [first, second]) alpha().apps.find((a) => a.name === name)!.running = false
   }
-  const number = (label: string) => [...overviewNumbers(facts), ...companyNumbers(facts)].find((item) => item.label === label)!
+  const number = (label: string) => [...overviewNumbers(facts), ...companyNumbers(facts), ...serverNumbers(facts)].find((item) => item.label === label)!
 
   Scenario('Apps stopped on purpose are greyed, never issues, and not counted as running', ({ Given, And, When, Then }) => {
     Given('a healthy estate with 9 apps and fresh evidence', healthy)
@@ -215,14 +243,14 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
         target, kind: target.startsWith('host') ? 'host' : 'image', category: 'trivy', critical: 50 - index, high: 100, scanned: '2026-12-26',
       }))
     })
-    When('the company summary is written', () => {
-      text = companySummary(facts)
+    When('the servers summary is written', () => {
+      text = serversSummary(facts)
     })
-    Then('it reads "202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. Evidence fresh."', () =>
-      expect(text).toBe('202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. Evidence fresh.'),
+    Then('it reads "202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. No host statistics yet."', () =>
+      expect(text).toBe('202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. No host statistics yet.'),
     )
-    And('the company status is "1 warning" and "warn"', () =>
-      expect(overall(pageIssues(facts, 'company'))).toEqual({ label: '1 warning', status: 'warn' }),
+    And('the servers status is "1 warning" and "warn"', () =>
+      expect(overall(pageIssues(facts, 'servers'))).toEqual({ label: '1 warning', status: 'warn' }),
     )
     And('"Critical findings" reads "202" and is "warn"', () => expect(number('Critical findings')).toMatchObject({ value: '202', status: 'warn' }))
     And('"High findings" reads "4,799" and is "warn"', () => expect(number('High findings')).toMatchObject({ value: '4,799', status: 'warn' }))
@@ -234,11 +262,11 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
       const high = Number(variables.high)
       findings(0, high, { critical: {}, high: high ? { image: high } : {} })
     })
-    When('the company summary is written', () => {
-      text = companySummary(facts)
+    When('the servers summary is written', () => {
+      text = serversSummary(facts)
     })
-    Then('the company status is "<label>" and "<status>"', () =>
-      expect(overall(pageIssues(facts, 'company'))).toEqual({ label: variables.label, status: variables.status }),
+    Then('the servers status is "<label>" and "<status>"', () =>
+      expect(overall(pageIssues(facts, 'servers'))).toEqual({ label: variables.label, status: variables.status }),
     )
   })
 
@@ -254,13 +282,63 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
     And('the Wazuh agent "laptop" is "disconnected"', () => {
       facts.overview.company.wazuh.agents = { rows: [{ name: 'laptop', status: 'disconnected' }], error: null }
     })
-    When('the company summary is written', () => {
-      text = companySummary(facts)
+    When('the servers summary is written', () => {
+      text = serversSummary(facts)
     })
     Then('it starts with "1 issue: Wazuh agent laptop disconnected."', () => expect(text.startsWith('1 issue: Wazuh agent laptop disconnected.')).toBe(true))
     And('the Wazuh line reads "3 alerts at level 7 and above in 24 h: 1 at level 12, 2 at level 7. By agent: laptop 3."', () =>
       expect(wazuhText(facts.overview.company.wazuh)).toBe('3 alerts at level 7 and above in 24 h: 1 at level 12, 2 at level 7. By agent: laptop 3.'),
     )
     And('"Wazuh alerts (24 h)" reads "3"', () => expect(number('Wazuh alerts (24 h)')).toMatchObject({ value: '3' }))
+  })
+
+  const iso = () => facts.overview.iso
+  const ISO_LINE = 'Evidence fresh. ISMS tooling OK. Next ISMS deadline: Internal audit in 78 days.'
+
+  Scenario('The ISO summary shows only certification scope C, never server findings or other agents', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('the scans found 202 critical and 4799 high findings, the critical ones in 12 images and 2 hosts', () =>
+      findings(202, 4799, { critical: { host: 2, image: 12 }, high: { image: 20, host: 2 } }),
+    )
+    And('the Wazuh agent "mado" is "disconnected"', () => {
+      facts.overview.company.wazuh.agents = { rows: [{ name: 'mado', status: 'disconnected' }], error: null }
+    })
+    When('the company summary is written', () => {
+      text = companySummary(facts)
+    })
+    Then(`it reads "${ISO_LINE}"`, () => expect(text).toBe(ISO_LINE))
+    And('the company attention lists "MacBook Air not enrolled in Wazuh; Vaultwarden\'s image not scanned"', () =>
+      expect(pageIssues(facts, 'company').map((issue) => issue.text).join('; ')).toBe("MacBook Air not enrolled in Wazuh; Vaultwarden's image not scanned"),
+    )
+    And('"Critical in scope" reads "0" and is "ok"', () => expect(number('Critical in scope')).toMatchObject({ value: '0', status: 'ok' }))
+  })
+
+  Scenario('Vaultwarden, its host and the PC are ISO issues', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('Vaultwarden\'s backup is 3 days old and its host "mado" has 2 security updates pending', () => {
+      iso().evidence = [{ category: 'backup-vaultwarden', status: 'stale', date: '2026-12-23', counts: {}, summary: '', history: [] }]
+      iso().vaultwarden.host!.security_updates = 2
+    })
+    And('the Wazuh agent of "Martin\'s PC" is "disconnected"', () => {
+      iso().devices.rows[0].status = 'disconnected'
+    })
+    When('the company summary is written', () => {
+      text = companySummary(facts)
+    })
+    const expected = "2 issues: Wazuh agent zenbook (Martin's PC) disconnected; mado, Vaultwarden's host: 2 security updates pending. Evidence fresh except backup-vaultwarden (3 days). ISMS tooling OK. Next ISMS deadline: Internal audit in 78 days."
+    Then(`it reads "${expected}"`, () => expect(text).toBe(expected))
+  })
+
+  Scenario('ISMS tooling is one line', ({ Given, And, When, Then }) => {
+    Given('a healthy estate with 9 apps and fresh evidence', healthy)
+    And('ISMS tooling has the problem "ISMS not answering"', () => {
+      iso().tooling = { ok: false, problems: ['ISMS not answering'] }
+    })
+    When('the company summary is written', () => {
+      text = companySummary(facts)
+    })
+    Then('it starts with "1 issue: ISMS tooling not OK: ISMS not answering."', () =>
+      expect(text.startsWith('1 issue: ISMS tooling not OK: ISMS not answering.')).toBe(true),
+    )
   })
 })
