@@ -4,7 +4,7 @@ import { ago, HIGH_FINDINGS_THRESHOLD, jobLabel, localTime, minutesSince, UPTIME
 import { projectOf, type Project } from './groups'
 import { jobStatus, monitorStatus, serviceStatus, timerStatus, unitStatus, type Inventory, type Monitor, type Status } from './inventory'
 import { STATUS_RANK, type KeyNumber } from './ops'
-import type { Evidence, Overview, Wazuh } from './security'
+import type { Evidence, Iso, Overview, Wazuh } from './security'
 
 export interface Facts {
   inventory: Inventory
@@ -185,13 +185,15 @@ export function issues(facts: Facts): Issue[] {
     found.push({ text: `${row.check} down`, href: pageHref('servers', 'checks'), page: 'servers' })
   }
   for (const deadline of overview.company.calendar.rows.filter((item) => item.status === 'failed')) {
-    found.push({ text: `${deadline.subject} ${deadline.kind} expires in ${deadline.days} days`, href: pageHref('company', 'calendar'), page: 'company' })
+    found.push({ text: `${deadline.subject} ${deadline.kind} expires in ${deadline.days} days`, href: pageHref('servers', 'calendar'), page: 'servers' })
   }
-  for (const agent of overview.company.wazuh.agents.rows.filter((item) => item.status !== 'active')) {
-    found.push({ text: `Wazuh agent ${agent.name} ${agent.status.replace('_', ' ')}`, href: pageHref('company', 'wazuh'), page: 'company' })
+  // in-scope devices are ISO issues (isoIssues); every other agent belongs to server operations
+  const devices = new Set(overview.iso.devices.rows.map((row) => row.agent))
+  for (const agent of overview.company.wazuh.agents.rows.filter((item) => item.status !== 'active' && !devices.has(item.name))) {
+    found.push({ text: `Wazuh agent ${agent.name} ${agent.status.replace('_', ' ')}`, href: pageHref('servers', 'wazuh'), page: 'servers' })
   }
   for (const tool of overview.company.tools.rows.filter((item) => !item.up)) {
-    found.push({ text: `${tool.name} not answering`, href: pageHref('company', 'tools'), page: 'company' })
+    found.push({ text: `${tool.name} not answering`, href: pageHref('company', 'tools'), page: 'servers' })
   }
   for (const host of overview.servers.mamori.rows) {
     if (host.security_updates > 0) {
@@ -209,7 +211,29 @@ export function issues(facts: Facts): Issue[] {
     found.push({ text: `Host statistics stale, last ${ago(report, now)}`, href: pageHref('servers', 'hosts'), page: 'servers' })
   }
   const findings = findingsText(overview)
-  if (findings) found.push({ text: findings, href: pageHref('company', 'evidence'), page: 'company', status: 'warn' })
+  if (findings) found.push({ text: findings, href: pageHref('servers', 'evidence'), page: 'servers', status: 'warn' })
+  return [...found, ...isoIssues(overview.iso)]
+}
+
+/** The ISO page's issues: only certification scope C (devices, Vaultwarden and its host, the ISMS). */
+export function isoIssues(iso: Iso): Issue[] {
+  const found: Issue[] = []
+  const add = (text: string, anchor: string, status?: 'warn') => found.push({ text, href: pageHref('company', anchor), page: 'company', ...(status ? { status } : {}) })
+  for (const row of iso.devices.rows) {
+    if (row.status === 'not enrolled') add(`${row.device} not enrolled in Wazuh`, 'devices', 'warn')
+    else if (row.status !== 'active') add(`Wazuh agent ${row.agent} (${row.device}) ${row.status.replace('_', ' ')}`, 'devices')
+  }
+  const { uptime, backup, image, host } = iso.vaultwarden
+  if (uptime && uptime.status !== 'up') add(`Vaultwarden ${uptime.status}`, 'vaultwarden')
+  if (backup?.counts?.last_run_failed) add('Vaultwarden backup failed in its last run', 'vaultwarden')
+  if (backup?.counts?.restore_test_ok === 0) add('Vaultwarden restore test failed', 'vaultwarden')
+  if (host?.security_updates) add(`${host.host}, Vaultwarden's host: ${plural(host.security_updates, 'security update')} pending`, 'vaultwarden')
+  if (host?.reboot_required) add(`${host.host}, Vaultwarden's host, needs a reboot`, 'vaultwarden')
+  if (!iso.tooling.ok) add(`ISMS tooling not OK: ${iso.tooling.problems.join('; ')}`, 'isms')
+  for (const deadline of iso.deadlines.rows.filter((row) => row.status === 'failed')) add(`${deadline.subject} due in ${deadline.days} days`, 'isms')
+  const { critical, high } = iso.findings
+  if (critical || high > HIGH_FINDINGS_THRESHOLD) add(`${critical ? `${whole(critical)} critical` : `${whole(high)} high`} findings in Vaultwarden's image`, 'vaultwarden', 'warn')
+  if (image.error) add("Vaultwarden's image not scanned", 'vaultwarden', 'warn')
   return found
 }
 
@@ -238,7 +262,7 @@ const findingsSentence = (overview: Overview) => {
 }
 
 /** Issues only; warnings get their own sentence. */
-export function wazuhText(wazuh: Wazuh): string {
+export function wazuhText(wazuh: Pick<Wazuh, 'error' | 'total' | 'by_level' | 'by_agent'>): string {
   if (wazuh.error || wazuh.total === undefined) return ''
   const levels = Object.entries(wazuh.by_level ?? {})
     .sort(([a], [b]) => Number(b) - Number(a))
@@ -258,10 +282,10 @@ export function issueSentence(all: Issue[]): string | null {
   return `${found.length} issues: ${first}; ${second}; and ${found.length - 2} more.`
 }
 
-export function evidenceSentence(overview: Overview): string {
-  const stale = overview.evidence.filter((item) => item.status === 'stale')
-  const missing = overview.evidence.filter((item) => item.status === 'missing').map((item) => item.category)
-  const staleText = stale.map((item) => `${item.category} (${ageInDays(item, overview.today)} days)`)
+export function evidenceSentence(evidence: Evidence[], today: string): string {
+  const stale = evidence.filter((item) => item.status === 'stale')
+  const missing = evidence.filter((item) => item.status === 'missing').map((item) => item.category)
+  const staleText = stale.map((item) => `${item.category} (${ageInDays(item, today)} days)`)
   const base = stale.length ? `Evidence fresh except ${list(staleText)}` : 'Evidence fresh'
   return missing.length ? `${base}; none yet for ${list(missing)}.` : `${base}.`
 }
@@ -293,17 +317,19 @@ export const overviewSummary = (facts: Facts) =>
     issueSentence(issues(facts)),
     appsSentence(facts),
     findingsSentence(facts.overview),
-    evidenceSentence(facts.overview),
+    evidenceSentence(facts.overview.evidence, facts.overview.today),
     updatesSentence(facts.overview),
   )
 
 export const pageIssues = (facts: Facts, page: Page) => issues(facts).filter((issue) => issue.page === page)
 
+/** The ISO page: certification scope C only; server operations read on the Servers page. */
 export function companySummary(facts: Facts): string {
-  const next = facts.overview.company.calendar.rows.find((row) => row.days !== null)
+  const { iso, today } = facts.overview
+  const next = iso.deadlines.rows[0]
   // a deadline within a week is already an issue; otherwise name the next one
-  const deadline = next && next.status !== 'failed' ? `Next deadline: ${next.subject} ${next.kind} in ${next.days} days.` : null
-  return sentences(issueSentence(pageIssues(facts, 'company')), findingsSentence(facts.overview), evidenceSentence(facts.overview), deadline)
+  const deadline = next && next.status !== 'failed' ? `Next ISMS deadline: ${next.subject} in ${next.days} days.` : null
+  return sentences(issueSentence(pageIssues(facts, 'company')), evidenceSentence(iso.evidence, today), iso.tooling.ok ? 'ISMS tooling OK.' : null, deadline)
 }
 
 export function projectsSummary(facts: Facts): string {
@@ -316,7 +342,7 @@ export function projectsSummary(facts: Facts): string {
 export function serversSummary(facts: Facts): string {
   const hosts = facts.overview.hosts.rows.length
   const reporting = hosts ? `${hosts} hosts reporting.` : 'No host statistics yet.'
-  return sentences(issueSentence(pageIssues(facts, 'servers')), reporting, updatesSentence(facts.overview))
+  return sentences(issueSentence(pageIssues(facts, 'servers')), findingsSentence(facts.overview), reporting, updatesSentence(facts.overview))
 }
 
 const worst = (values: (number | null)[]) => {
@@ -340,17 +366,16 @@ export function overviewNumbers(facts: Facts): KeyNumber[] {
 }
 
 export function companyNumbers(facts: Facts): KeyNumber[] {
-  const { findings, calendar, tools, wazuh } = facts.overview.company
-  const stale = facts.overview.evidence.filter((item) => item.status === 'stale').length
-  const next = calendar.rows.find((row) => row.days !== null)
-  const up = tools.rows.filter((row) => row.up).length
+  const { findings, evidence, deadlines, tooling, wazuh } = facts.overview.iso
+  const stale = evidence.filter((item) => item.status !== 'fresh').length
+  const next = deadlines.rows[0]
   return [
-    { label: 'Critical findings', value: whole(findings.critical ?? 0), status: findings.critical ? 'warn' : 'ok' },
-    { label: 'High findings', value: whole(findings.high ?? 0), status: (findings.high ?? 0) > HIGH_FINDINGS_THRESHOLD ? 'warn' : 'ok' },
+    { label: 'Critical in scope', value: whole(findings.critical), status: findings.critical ? 'warn' : 'ok' },
+    { label: 'High in scope', value: whole(findings.high), status: findings.high > HIGH_FINDINGS_THRESHOLD ? 'warn' : 'ok' },
     { label: 'Stale evidence', value: String(stale), status: stale ? 'failed' : 'ok' },
-    { label: 'Next deadline', value: next ? `${next.days} d` : '–', status: next?.status ?? 'ok' },
-    { label: 'Tools answering', value: `${up} / ${tools.rows.length}`, status: up === tools.rows.length ? 'ok' : 'failed' },
-    { label: 'Wazuh alerts (24 h)', value: wazuh.error || wazuh.total === undefined ? '–' : whole(wazuh.total) },
+    { label: 'Next ISMS deadline', value: next ? `${next.days} d` : '–', status: next?.status ?? 'ok' },
+    { label: 'ISMS tooling', value: tooling.ok ? 'OK' : 'Not OK', status: tooling.ok ? 'ok' : 'failed' },
+    { label: 'Device alerts (24 h)', value: wazuh.error || wazuh.total === undefined ? '–' : whole(wazuh.total) },
   ]
 }
 
@@ -368,6 +393,7 @@ export function projectNumbers(facts: Facts): KeyNumber[] {
 
 export function serverNumbers(facts: Facts): KeyNumber[] {
   const { mamori, dns } = facts.overview.servers
+  const { findings, wazuh } = facts.overview.company
   const pending = mamori.rows.reduce((sum, row) => sum + row.pending_updates, 0)
   const reboots = mamori.rows.filter((row) => row.reboot_required).length
   const failedJobs = jobRows(facts).filter((row) => row.status === 'failed').length
@@ -380,6 +406,9 @@ export function serverNumbers(facts: Facts): KeyNumber[] {
     { label: 'Failed jobs', value: String(failedJobs), status: failedJobs ? 'failed' : 'ok' },
     { label: 'Checks down', value: String(down), status: down ? 'failed' : 'ok' },
     { label: 'DNS blocked today', value: blocked ? `${blocked.percent.toFixed(1)} %` : '–' },
+    { label: 'Critical findings', value: whole(findings.critical ?? 0), status: findings.critical ? 'warn' : 'ok' },
+    { label: 'High findings', value: whole(findings.high ?? 0), status: (findings.high ?? 0) > HIGH_FINDINGS_THRESHOLD ? 'warn' : 'ok' },
+    { label: 'Wazuh alerts (24 h)', value: wazuh.error || wazuh.total === undefined ? '–' : whole(wazuh.total) },
   ]
 }
 

@@ -134,6 +134,32 @@ export interface Wazuh extends Section<WazuhRule> {
   agents: Section<{ name: string; status: string }>
 }
 
+// ISO 27001/27701 certification scope C (consulting, client data), chosen by the security service's allow-list.
+export interface IsoDevice {
+  device: string
+  agent: string
+  // a Wazuh agent state, or "not enrolled" while the device has no agent
+  status: string
+  alerts: number | null
+  by_level: Record<string, number> | null
+  sca: { name: string; score: number; pass: number; fail: number; end_scan: string } | null
+}
+
+export interface Iso {
+  devices: Section<IsoDevice>
+  wazuh: Section<WazuhRule> & { total?: number; by_level?: Record<string, number>; since?: string; received_at?: string }
+  vaultwarden: {
+    uptime: { name: string; domain: string | null; status: string; day_percent: number; month_percent: number } | null
+    backup: Evidence | null
+    image: Section<{ name: string; counts: Record<string, number>; date: string }>
+    host: Mamori | null
+  }
+  findings: { critical: number; high: number }
+  evidence: Evidence[]
+  deadlines: Section<{ subject: string; date: string; days: number; status: 'ok' | 'failed' | 'unknown' }>
+  tooling: { ok: boolean; problems: string[] }
+}
+
 export interface Overview {
   today: string
   evidence: Evidence[]
@@ -158,6 +184,7 @@ export interface Overview {
   }
   // stopped_on_purpose: app names from the security service's configuration
   projects: { github: Section<Record<string, unknown>>; stopped_on_purpose: string[] }
+  iso: Iso
 }
 
 const FRESHNESS: Record<Freshness, Status> = { fresh: 'ok', stale: 'failed', missing: 'unknown' }

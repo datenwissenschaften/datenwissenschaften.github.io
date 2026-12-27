@@ -79,17 +79,17 @@ Feature: Admin dashboard data
     Given a healthy estate with 9 apps and fresh evidence
     And the scans found 202 critical and 4799 high findings, the critical ones in 12 images and 2 hosts
     And the most affected targets are "image-a:1, host-b, image-c:2, image-d:3"
-    When the company summary is written
-    Then it reads "202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. Evidence fresh."
-    And the company status is "1 warning" and "warn"
+    When the servers summary is written
+    Then it reads "202 critical findings in 12 images and 2 hosts; most in image-a:1, host-b and image-c:2. No host statistics yet."
+    And the servers status is "1 warning" and "warn"
     And "Critical findings" reads "202" and is "warn"
     And "High findings" reads "4,799" and is "warn"
 
   Scenario Outline: High findings warn above the threshold
     Given a healthy estate with 9 apps and fresh evidence
     And the scans found 0 critical and <high> high findings, the high ones in <high> images
-    When the company summary is written
-    Then the company status is "<label>" and "<status>"
+    When the servers summary is written
+    Then the servers status is "<label>" and "<status>"
 
     Examples:
       | high | label     | status |
@@ -101,7 +101,29 @@ Feature: Admin dashboard data
     Given a healthy estate with 9 apps and fresh evidence
     And Wazuh counted 1 alert at level 12 and 2 at level 7 in 24 hours, all from "laptop"
     And the Wazuh agent "laptop" is "disconnected"
-    When the company summary is written
+    When the servers summary is written
     Then it starts with "1 issue: Wazuh agent laptop disconnected."
     And the Wazuh line reads "3 alerts at level 7 and above in 24 h: 1 at level 12, 2 at level 7. By agent: laptop 3."
     And "Wazuh alerts (24 h)" reads "3"
+
+  Scenario: The ISO summary shows only certification scope C, never server findings or other agents
+    Given a healthy estate with 9 apps and fresh evidence
+    And the scans found 202 critical and 4799 high findings, the critical ones in 12 images and 2 hosts
+    And the Wazuh agent "mado" is "disconnected"
+    When the company summary is written
+    Then it reads "Evidence fresh. ISMS tooling OK. Next ISMS deadline: Internal audit in 78 days."
+    And the company attention lists "MacBook Air not enrolled in Wazuh; Vaultwarden's image not scanned"
+    And "Critical in scope" reads "0" and is "ok"
+
+  Scenario: Vaultwarden, its host and the PC are ISO issues
+    Given a healthy estate with 9 apps and fresh evidence
+    And Vaultwarden's backup is 3 days old and its host "mado" has 2 security updates pending
+    And the Wazuh agent of "Martin's PC" is "disconnected"
+    When the company summary is written
+    Then it reads "2 issues: Wazuh agent zenbook (Martin's PC) disconnected; mado, Vaultwarden's host: 2 security updates pending. Evidence fresh except backup-vaultwarden (3 days). ISMS tooling OK. Next ISMS deadline: Internal audit in 78 days."
+
+  Scenario: ISMS tooling is one line
+    Given a healthy estate with 9 apps and fresh evidence
+    And ISMS tooling has the problem "ISMS not answering"
+    When the company summary is written
+    Then it starts with "1 issue: ISMS tooling not OK: ISMS not answering."
