@@ -108,160 +108,85 @@ jobs:
 
   deploy:
     needs: check
+    # Pushes to main only, never pull requests: kamado's runner reaches mado over WireGuard (README "Deployment").
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kamado]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      # The app's remote is the site's remote with its own app name. The masks keep the server's address out of
-      # the log, where the Dokku action prints it on the host-key scan and the push.
-      - name: Derive the remote of datenwissenschaften
-        id: remote
-        env:
-          SITE_REMOTE: ${{ secrets.DOKKU_GIT_REMOTE_URL }}
-        run: |
-          address="${SITE_REMOTE#*@}"
-          address="${address%%/*}"
-          echo "::add-mask::${address%:*}"
-          remote="${SITE_REMOTE%/*}/datenwissenschaften"
-          echo "::add-mask::${remote}"
-          echo "url=${remote}" >> "$GITHUB_OUTPUT"
 
       # Dokku builds the Dockerfile (prerendered site served by nginx) on the server.
       - name: Push to Dokku
-        uses: dokku/github-action@v1.7.0
-        with:
-          git_remote_url: ${{ steps.remote.outputs.url }}
-          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
-          branch: main
+        env:
+          DOKKU_SSH_PRIVATE_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+        run: scripts/dokku-push.sh datenwissenschaften
 
   deploy-docs:
     needs: check
+    # Pushes to main only, never pull requests: kamado's runner reaches mado over WireGuard (README "Deployment").
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kamado]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      # The app's remote is the site's remote with its own app name. The masks keep the server's address out of
-      # the log, where the Dokku action prints it on the host-key scan and the push.
-      - name: Derive the remote of datenwissenschaften-docs
-        id: remote
-        env:
-          SITE_REMOTE: ${{ secrets.DOKKU_GIT_REMOTE_URL }}
-        run: |
-          address="${SITE_REMOTE#*@}"
-          address="${address%%/*}"
-          echo "::add-mask::${address%:*}"
-          remote="${SITE_REMOTE%/*}/datenwissenschaften-docs"
-          echo "::add-mask::${remote}"
-          echo "url=${remote}" >> "$GITHUB_OUTPUT"
 
       # docs.datenwissenschaften.com: Caddy serves each open-source repository's gh-pages branch (docs-host/).
       - name: Push to Dokku
-        uses: dokku/github-action@v1.7.0
-        with:
-          git_remote_url: ${{ steps.remote.outputs.url }}
-          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
-          branch: main
+        env:
+          DOKKU_SSH_PRIVATE_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+        run: scripts/dokku-push.sh datenwissenschaften-docs
 
   deploy-ask:
     needs: [check, check-ask]
+    # Pushes to main only, never pull requests: kamado's runner reaches mado over WireGuard (README "Deployment").
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kamado]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      # The app's remote is the site's remote with its own app name. The masks keep the server's address out of
-      # the log, where the Dokku action prints it on the host-key scan and the push.
-      - name: Derive the remote of datenwissenschaften-ask
-        id: remote
-        env:
-          SITE_REMOTE: ${{ secrets.DOKKU_GIT_REMOTE_URL }}
-        run: |
-          address="${SITE_REMOTE#*@}"
-          address="${address%%/*}"
-          echo "::add-mask::${address%:*}"
-          remote="${SITE_REMOTE%/*}/datenwissenschaften-ask"
-          echo "::add-mask::${remote}"
-          echo "url=${remote}" >> "$GITHUB_OUTPUT"
 
       # ask.datenwissenschaften.com: Dokku builds chat/Dockerfile, which indexes the site's own build (chat/).
       - name: Push to Dokku
-        uses: dokku/github-action@v1.7.0
-        with:
-          git_remote_url: ${{ steps.remote.outputs.url }}
-          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
-          branch: main
+        env:
+          DOKKU_SSH_PRIVATE_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+        run: scripts/dokku-push.sh datenwissenschaften-ask
 
   deploy-book:
     needs: [check, check-book]
+    # Pushes to main only, never pull requests: kamado's runner reaches mado over WireGuard (README "Deployment").
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kamado]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      # The app's remote is the site's remote with its own app name. The masks keep the server's address out of
-      # the log, where the Dokku action prints it on the host-key scan and the push.
-      - name: Derive the remote of datenwissenschaften-book
-        id: remote
-        env:
-          SITE_REMOTE: ${{ secrets.DOKKU_GIT_REMOTE_URL }}
-        run: |
-          address="${SITE_REMOTE#*@}"
-          address="${address%%/*}"
-          echo "::add-mask::${address%:*}"
-          remote="${SITE_REMOTE%/*}/datenwissenschaften-book"
-          echo "::add-mask::${remote}"
-          echo "url=${remote}" >> "$GITHUB_OUTPUT"
 
       # book.datenwissenschaften.com: Dokku builds booking/Dockerfile, the slot picker's API (booking/).
       - name: Push to Dokku
-        uses: dokku/github-action@v1.7.0
-        with:
-          git_remote_url: ${{ steps.remote.outputs.url }}
-          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
-          branch: main
+        env:
+          DOKKU_SSH_PRIVATE_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+        run: scripts/dokku-push.sh datenwissenschaften-book
 
   deploy-community:
     needs: [check, check-community]
+    # Pushes to main only, never pull requests: kamado's runner reaches mado over WireGuard (README "Deployment").
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kamado]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # The app's remote is the site's remote with its own app name. The masks keep the server's address out of
-      # the log, where the Dokku action prints it on the host-key scan and the push.
-      - name: Derive the remote of datenwissenschaften-community
-        id: remote
-        env:
-          SITE_REMOTE: ${{ secrets.DOKKU_GIT_REMOTE_URL }}
-        run: |
-          address="${SITE_REMOTE#*@}"
-          address="${address%%/*}"
-          echo "::add-mask::${address%:*}"
-          remote="${SITE_REMOTE%/*}/datenwissenschaften-community"
-          echo "::add-mask::${remote}"
-          echo "url=${remote}" >> "$GITHUB_OUTPUT"
-
       # The Discord bot (community/): it makes the server match community/layout.toml on start and posts the news.
       - name: Push to Dokku
-        uses: dokku/github-action@v1.7.0
-        with:
-          git_remote_url: ${{ steps.remote.outputs.url }}
-          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
-          branch: main
+        env:
+          DOKKU_SSH_PRIVATE_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+        run: scripts/dokku-push.sh datenwissenschaften-community
