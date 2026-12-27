@@ -154,6 +154,14 @@ in-memory Discord.
 ## Deployment
 
 Pushes to `main` build in GitHub Actions and deploy to the Dokku app `datenwissenschaften`.
+The checks run on GitHub's runners. The five deploy jobs (`datenwissenschaften`, `-docs`, `-ask`, `-book`,
+`-community`) run on kamado's self-hosted runner (`runs-on: [self-hosted, kamado]`), because mado's SSH is reachable
+only over WireGuard: `scripts/dokku-push.sh <app>` pushes the commit to `dokku@10.100.0.1` with the Dokku key
+`github-actions-website` (secret `DOKKU_SSH_PRIVATE_KEY`) and mado's pinned host key, never a key scan. The repo is
+public, so the deploy jobs run only on a push to `main`, never for a pull request: keep their
+`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`, and keep pull-request jobs on `ubuntu-latest`.
+kamado runs them in a throwaway container that reaches only the internet, its LAN caches and mado's SSH
+(Infrastructure `kamado-runner/README.md`, "Job network" and "Public repos").
 Dokku builds the `Dockerfile`, which serves `dist/` with nginx and loads the generated map
 from the nginx configuration directory. Canonical pages return 200. Known duplicate and legacy
 URLs redirect permanently, and missing pages return a localized 404. The root chooses the
