@@ -466,5 +466,123 @@
   "stopped_on_purpose": [
    "sitari-legacy"
   ]
+ },
+ "iso": {
+  "devices": {
+   "rows": [
+    {
+     "device": "Work laptop",
+     "agent": "laptop-1",
+     "status": "active",
+     "alerts": 12,
+     "by_level": {
+      "7": 12
+     },
+     "sca": {
+      "name": "CIS benchmark",
+      "score": 61,
+      "pass": 290,
+      "fail": 183,
+      "end_scan": "2026-12-26T06:00:00+00:00"
+     }
+    },
+    {
+     "device": "Spare laptop",
+     "agent": "laptop-2",
+     "status": "not enrolled",
+     "alerts": 0,
+     "by_level": {},
+     "sca": null
+    }
+   ],
+   "error": null
+  },
+  "wazuh": {
+   "rows": [
+    {
+     "id": "19007",
+     "description": "SCA check failed",
+     "level": 7,
+     "count": 12,
+     "agents": {
+      "laptop-1": 12
+     }
+    }
+   ],
+   "error": null,
+   "total": 12,
+   "by_level": {
+    "7": 12
+   },
+   "since": "2026-12-25T09:00:00+00:00",
+   "received_at": "2026-12-26T08:00:00+00:00"
+  },
+  "vaultwarden": {
+   "uptime": {
+    "name": "vault",
+    "domain": "vault.example.org",
+    "status": "up",
+    "day_percent": 100.0,
+    "month_percent": 99.95
+   },
+   "backup": {
+    "category": "backup-vaultwarden",
+    "status": "fresh",
+    "date": "2026-12-25",
+    "received_at": "2026-12-26T01:00:00+00:00",
+    "counts": {
+     "last_run_failed": 0,
+     "restore_test_ok": 1
+    },
+    "summary": "",
+    "history": []
+   },
+   "image": {
+    "rows": [],
+    "error": "not scanned"
+   },
+   "host": {
+    "host": "alpha",
+    "received_at": "2026-12-26T08:00:00+00:00",
+    "pending_updates": 0,
+    "security_updates": 0,
+    "reboot_required": false,
+    "last_boot": "2026-12-22T03:30:00+00:00",
+    "ufw": "active",
+    "fail2ban": "active",
+    "crowdsec": "active",
+    "mamori_version": "2.2.0"
+   }
+  },
+  "findings": {
+   "critical": 0,
+   "high": 0
+  },
+  "evidence": [
+   {
+    "category": "backup-vaultwarden",
+    "status": "fresh",
+    "date": "2026-12-25",
+    "received_at": "2026-12-26T01:00:00+00:00",
+    "counts": {},
+    "summary": "",
+    "history": []
+   }
+  ],
+  "deadlines": {
+   "rows": [
+    {
+     "subject": "Internal audit",
+     "date": "2027-03-15",
+     "days": 79,
+     "status": "ok"
+    }
+   ],
+   "error": null
+  },
+  "tooling": {
+   "ok": true,
+   "problems": []
+  }
  }
 }

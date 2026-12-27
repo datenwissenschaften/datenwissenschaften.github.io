@@ -48,7 +48,7 @@ const deviceColumns: Column<IsoDevice & { key: string; state: string }>[] = [
   { key: 'state', label: 'Status' },
   { key: 'device', label: 'Device', nowrap: true, hint: (row) => `Wazuh agent ${row.agent}` },
   { key: 'status', label: 'Agent', width: 'short', nowrap: true, format: (row) => row.status.replace('_', ' ') },
-  { key: 'alerts', label: 'Alerts 24 h', numeric: true, format: (row) => (row.alerts === null ? '–' : whole(row.alerts)) },
+  { key: 'alerts', label: 'Alerts', numeric: true, format: (row) => (row.alerts === null ? '–' : whole(row.alerts)) },
   { key: 'sca', label: 'SCA', numeric: true, format: (row) => (row.sca ? `${row.sca.score} %` : '–'), hint: (row) => (row.sca ? `${row.sca.name}: ${row.sca.pass} passed, ${row.sca.fail} failed` : '') },
 ]
 const vault = computed(() => iso.value?.vaultwarden)
