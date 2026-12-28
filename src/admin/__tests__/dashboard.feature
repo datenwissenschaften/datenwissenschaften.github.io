@@ -112,7 +112,7 @@ Feature: Admin dashboard data
     And the Wazuh agent "mado" is "disconnected"
     When the company summary is written
     Then it reads "Evidence fresh. ISMS tooling OK. Next ISMS deadline: Internal audit in 78 days."
-    And the company attention lists "MacBook Air not enrolled in Wazuh; Vaultwarden's image not scanned"
+    And the company attention lists "ROG Ally not enrolled in Wazuh; Vaultwarden's image not scanned"
     And "Critical in scope" reads "0" and is "ok"
 
   Scenario: Vaultwarden, its host and the PC are ISO issues

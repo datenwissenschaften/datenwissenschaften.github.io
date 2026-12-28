@@ -32,7 +32,7 @@ const overview = (): Overview => ({
   iso: {
     devices: { rows: [
       { device: "Martin's PC", agent: 'zenbook', status: 'active', alerts: 0, by_level: {}, sca: null },
-      { device: 'MacBook Air', agent: 'macbook-air', status: 'not enrolled', alerts: 0, by_level: {}, sca: null },
+      { device: 'ROG Ally', agent: 'rog-ally', status: 'not enrolled', alerts: 0, by_level: {}, sca: null },
     ], error: null },
     wazuh: { rows: [], error: null, total: 0, by_level: {} },
     vaultwarden: {
@@ -307,8 +307,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
       text = companySummary(facts)
     })
     Then(`it reads "${ISO_LINE}"`, () => expect(text).toBe(ISO_LINE))
-    And('the company attention lists "MacBook Air not enrolled in Wazuh; Vaultwarden\'s image not scanned"', () =>
-      expect(pageIssues(facts, 'company').map((issue) => issue.text).join('; ')).toBe("MacBook Air not enrolled in Wazuh; Vaultwarden's image not scanned"),
+    And('the company attention lists "ROG Ally not enrolled in Wazuh; Vaultwarden\'s image not scanned"', () =>
+      expect(pageIssues(facts, 'company').map((issue) => issue.text).join('; ')).toBe("ROG Ally not enrolled in Wazuh; Vaultwarden's image not scanned"),
     )
     And('"Critical in scope" reads "0" and is "ok"', () => expect(number('Critical in scope')).toMatchObject({ value: '0', status: 'ok' }))
   })
