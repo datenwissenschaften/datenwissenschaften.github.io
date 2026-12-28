@@ -328,14 +328,6 @@ def _hidden(fake: FakeDiscord, a: str, b: str) -> None:
         assert permissions(fake, name, [], BOT) & VIEW, name
 
 
-@then(parsers.parse('members and the team cannot see "{name}", only the owner and the bot can'))
-def _private(fake: FakeDiscord, name: str) -> None:
-    # Discord shows the owner every channel, so the overwrites only need to let the bot in.
-    assert not permissions(fake, name, []) & VIEW
-    assert not permissions(fake, name, [role_id(fake, "Team")]) & VIEW
-    assert permissions(fake, name, [], BOT) & VIEW
-
-
 @then(parsers.parse('the server has the Community feature with "{rules}" as rules and "{updates}" for updates'))
 def _community(fake: FakeDiscord, rules: str, updates: str) -> None:
     assert "COMMUNITY" in fake.guild["features"]
