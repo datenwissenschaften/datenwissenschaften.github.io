@@ -2,9 +2,9 @@ Feature: Building blocks of the admin dashboard
   A dense, calm ops view: sortable tables where problems come first, keyboard tabs, and one status strip.
 
   Scenario: Problems sort before healthy rows by default
-    Given rows "alpha" ok, "bravo" failed, "charlie" unknown, "delta" off and "echo" warn
+    Given rows "alpha" ok, "bravo" failed, "charlie" unknown and "delta" off
     When they are sorted by status
-    Then the order is "bravo, echo, charlie, alpha, delta"
+    Then the order is "bravo, charlie, alpha, delta"
 
   Scenario: Numbers sort numerically and missing values go last either way
     Given rows with CPU 12.5, 3, none and 100
@@ -52,9 +52,3 @@ Feature: Building blocks of the admin dashboard
     Then the strip says "1 issue" and is "failed"
     Given 3 attention items
     Then the strip says "3 issues" and is "failed"
-
-  Scenario: The status strip counts warnings apart from issues
-    Given 2 warnings
-    Then the strip says "2 warnings" and is "warn"
-    Given 1 attention item and 1 warning
-    Then the strip says "1 issue, 1 warning" and is "failed"

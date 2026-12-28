@@ -15,8 +15,8 @@ const MONITOR_STATUS: Record<Monitor['status'], Status> = {
   paused: 'unknown',
 }
 
-// off: stopped on purpose, so it needs no attention; warn: needs attention, but nothing is broken
-export type Status = 'ok' | 'failed' | 'warn' | 'unknown' | 'off'
+// off: stopped on purpose, so it needs no attention
+export type Status = 'ok' | 'failed' | 'unknown' | 'off'
 
 export interface App {
   name: string
@@ -25,6 +25,8 @@ export interface App {
   cpu_percent: number
   memory_bytes: number
   domains: string[]
+  // shown greyed, not as an issue; missing until the inventory API reports it
+  stopped_on_purpose?: boolean
 }
 
 export interface Service {
@@ -94,6 +96,7 @@ export interface Gpu {
 }
 
 export interface HostMetrics {
+  cpus: number
   cpu_percent: number
   memory_percent: number
   disks: Record<string, Disk>
@@ -191,7 +194,7 @@ export function serviceStatus(service: Service, apps: App[]): Status {
   return apps.some((app) => app.running && service.links.includes(app.name)) ? 'failed' : OFF
 }
 
-const SERVICE_STATE: Record<Status, string> = { ok: 'running', failed: 'stopped', warn: 'running', off: OFF, unknown: 'unknown' }
+const SERVICE_STATE: Record<Status, string> = { ok: 'running', failed: 'stopped', off: OFF, unknown: 'unknown' }
 
 export const serviceState = (service: Service, apps: App[]) => SERVICE_STATE[serviceStatus(service, apps)]
 

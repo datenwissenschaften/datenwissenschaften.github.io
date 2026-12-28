@@ -3,14 +3,12 @@
   --ops-ok: #3ccf7f;
   --ops-unknown: #9da2a4;
   --ops-failed: var(--accent-soft);
-  --ops-warn: #f0b341;
   --ops-row-problem: rgba(255, 90, 110, 0.08);
 }
 
 :root[data-theme='light'] {
   --ops-ok: #1f7a47;
   --ops-unknown: #656a6c;
-  --ops-warn: #8a5700;
   --ops-row-problem: rgba(138, 15, 46, 0.07);
 }
 
@@ -89,10 +87,6 @@ html.ops-page body::before {
   box-shadow: 0 0 0 3px var(--ops-row-problem);
 }
 
-.ops-dot[data-status='warn'] {
-  background: var(--ops-warn);
-}
-
 .ops-dot[data-status='unknown'] {
   background: transparent;
   border: 1.5px solid var(--ops-unknown);
@@ -125,10 +119,6 @@ html.ops-page body::before {
   color: var(--ops-failed);
 }
 
-.ops-state[data-status='warn'] strong {
-  color: var(--ops-warn);
-}
-
 .ops-numbers {
   display: flex;
   flex-wrap: wrap;
@@ -153,10 +143,6 @@ html.ops-page body::before {
 
 .ops-numbers [data-status='failed'] dd {
   color: var(--ops-failed);
-}
-
-.ops-numbers [data-status='warn'] dd {
-  color: var(--ops-warn);
 }
 
 .ops-attention {
@@ -404,10 +390,6 @@ html.ops-page body::before {
   font-size: 0.8125rem;
 }
 
-.ops-stale {
-  color: var(--ops-failed);
-}
-
 .ops-summary {
   max-width: 70ch;
   margin: 0 0 12px;
@@ -435,34 +417,8 @@ html.ops-page body::before {
   margin: 0;
 }
 
-.ops-slot {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin: 10px 0 0;
-  color: var(--muted);
-}
-
-.ops-figures {
-  margin: 4px 0 8px;
-}
-
-.ops-figures dd {
-  font-size: 1rem;
-}
-
-.ops-more {
-  margin-top: 8px;
-}
-
-.ops-more > summary,
 .ops-project > summary {
   cursor: pointer;
-}
-
-.ops-more > summary {
-  color: var(--muted);
-  font-size: 0.8125rem;
 }
 
 .ops-project {
