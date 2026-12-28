@@ -53,7 +53,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
   let text = ''
 
   const healthy = () => {
-    const names = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'sitari-app']
+    const names = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'sumika-app']
     const inventory: Inventory = {
       servers: [server('alpha', names.map((name) => app(name)))],
       uptime: { reported_at: AT, stale: false, others: [] },
@@ -89,8 +89,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
     And('the timer "certbot.timer" on "alpha" failed at "2026-12-26T02:00:00Z"', () => {
       alpha().system!.timers.push({ name: 'certbot.timer', last_run: '2026-12-26T02:00:00Z', result: 'failed' })
     })
-    And('the app "sitari-app" on "alpha" is stopped', () => {
-      alpha().apps.find((a) => a.name === 'sitari-app')!.running = false
+    And('the app "sumika-app" on "alpha" is stopped', () => {
+      alpha().apps.find((a) => a.name === 'sumika-app')!.running = false
     })
     And('the check "api.example.com" is down', () => {
       alpha().monitors.push({ name: 'api.example.com', domain: 'api.example.com', status: 'down', day_percent: 96, month_percent: 99 })
@@ -106,8 +106,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline }) => {
       text = overviewSummary(facts)
     })
     Then('it starts with "3 issues: "', () => expect(text.startsWith('3 issues: ')).toBe(true))
-    And('it names "alpha · Certificate renewal failed at 26 Dec, 03:00" and "sitari-app stopped" and "and 1 more"', () => {
-      expect(text).toContain('3 issues: alpha · Certificate renewal failed at 26 Dec, 03:00; sitari-app stopped; and 1 more.')
+    And('it names "alpha · Certificate renewal failed at 26 Dec, 03:00" and "sumika-app stopped" and "and 1 more"', () => {
+      expect(text).toContain('3 issues: alpha · Certificate renewal failed at 26 Dec, 03:00; sumika-app stopped; and 1 more.')
       expect(issues(facts).filter((issue) => issue.status !== 'warn')).toHaveLength(3)
     })
     And('it reads on "8 of 9 apps running. Evidence fresh except greenbone (31 days). 15 updates pending on bravo."', () =>

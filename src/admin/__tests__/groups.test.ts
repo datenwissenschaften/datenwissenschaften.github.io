@@ -51,7 +51,7 @@ describe('the admin groups', () => {
     expect(projectOf('retro-speedlab-experiments-postgres')).toBe('RetroSpeedLab')
     expect(projectOf('datenwissenschaften')).toBe('Datenwissenschaften')
     expect(projectOf('datenwissenschaften-ask')).toBe('Datenwissenschaften')
-    expect(projectOf('sitari-api')).toBe('sitari')
+    expect(projectOf('sumika-api')).toBe('Sumika')
     expect(projectOf('remote-kompass')).toBe('Remote Kompass')
     expect(projectOf('helderbergremote')).toBe('Helderberg Remote')
     expect(projectOf('pricebuddy')).toBe('teeam.me')
@@ -62,22 +62,22 @@ describe('the admin groups', () => {
   })
 
   it('groups the apps of every server by project, in project order, and leaves out empty projects', () => {
-    const mado = server('mado', [app('sitari', true, []), app('retro-speedlab-backend', true, [])], [], null)
+    const mado = server('mado', [app('sumika', true, []), app('retro-speedlab-backend', true, [])], [], null)
     const kura = server('kura', [app('retro-speedlab-lake', false, []), app('investment', true, [])], [], null)
     const groups = projectGroups([mado, kura])
-    expect(groups.map((group) => group.project)).toEqual(['RetroSpeedLab', 'sitari', 'Other'])
+    expect(groups.map((group) => group.project)).toEqual(['RetroSpeedLab', 'Sumika', 'Other'])
     const [speedlab] = groups
     expect(speedlab.running.map(({ app, host }) => `${host}/${app.name}`)).toEqual(['mado/retro-speedlab-backend'])
     expect(speedlab.stopped.map(({ app, host }) => `${host}/${app.name}`)).toEqual(['kura/retro-speedlab-lake'])
   })
 
   it('gives each app the monitors of its domains and sums up its group', () => {
-    const monitors = [monitor('sitari.life', 'down', 97.5), monitor('api.sitari.life', 'up', 99.9)]
-    const apps = [app('sitari', true, ['sitari.life']), app('sitari-api', true, ['api.sitari.life'])]
-    const [sitari] = projectGroups([server('kura', [...apps, app('sitari-old', false, [])], monitors, null)])
-    expect(sitari.running[0].monitors).toEqual([monitors[0]])
-    expect(sitari).toMatchObject({ down: 1, worstUptime: 97.5 })
-    expect(groupSummary(sitari)).toBe('2/3 running · 1 down · worst 97.50 % 30 days')
+    const monitors = [monitor('sumika.datenwissenschaften.com', 'down', 97.5), monitor('api.sumika.datenwissenschaften.com', 'up', 99.9)]
+    const apps = [app('sumika', true, ['sumika.datenwissenschaften.com']), app('sumika-api', true, ['api.sumika.datenwissenschaften.com'])]
+    const [sumika] = projectGroups([server('kura', [...apps, app('sumika-old', false, [])], monitors, null)])
+    expect(sumika.running[0].monitors).toEqual([monitors[0]])
+    expect(sumika).toMatchObject({ down: 1, worstUptime: 97.5 })
+    expect(groupSummary(sumika)).toBe('2/3 running · 1 down · worst 97.50 % 30 days')
   })
 
   it('sums up a group without monitors', () => {
@@ -99,7 +99,7 @@ describe('the admin groups', () => {
   it('gathers everything failing or down, but not what is off on purpose', () => {
     const system: System = {
       services: [
-        { name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['sitari'] },
+        { name: 'shop-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['sumika'] },
         { name: 'pricebuddy-db', plugin: 'mysql', running: false, data_bytes: 0, links: ['pricebuddy'] },
       ],
       units: [
@@ -116,8 +116,8 @@ describe('the admin groups', () => {
       servers: [
         server(
           'mado',
-          [app('sitari', true, ['sitari.life']), app('pricebuddy', false, [])],
-          [monitor('sitari.life', 'down', 98)],
+          [app('sumika', true, ['sumika.datenwissenschaften.com']), app('pricebuddy', false, [])],
+          [monitor('sumika.datenwissenschaften.com', 'down', 98)],
           system,
         ),
       ],
@@ -129,7 +129,7 @@ describe('the admin groups', () => {
       external: [external('Twitch', 'failed'), external('GitHub', 'ok')],
     }
     expect(needsAttention(inventory)).toEqual([
-      'Mado · sitari.life down',
+      'Mado · sumika.datenwissenschaften.com down',
       'Mado · database shop-db stopped',
       'Mado · service fail2ban failed',
       'Mado · timer wildcard-certs exit-code',
