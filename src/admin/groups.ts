@@ -12,7 +12,7 @@ import {
 const PROJECTS = [
   'RetroSpeedLab',
   'Datenwissenschaften',
-  'sitari',
+  'Sumika',
   'Remote Kompass',
   'Helderberg Remote',
   'teeam.me',
@@ -35,7 +35,7 @@ const APP_PROJECTS: [string, Project][] = [
   ['retro-speedlab-tools', 'Owner tools'],
   ['retro-speedlab', 'RetroSpeedLab'],
   ['datenwissenschaften', 'Datenwissenschaften'],
-  ['sitari', 'sitari'],
+  ['sumika', 'Sumika'],
   ['remote-kompass', 'Remote Kompass'],
   ['helderbergremote', 'Helderberg Remote'],
   ['books', 'teeam.me'],

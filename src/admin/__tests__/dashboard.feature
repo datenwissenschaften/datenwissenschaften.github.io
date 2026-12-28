@@ -16,13 +16,13 @@ Feature: Admin dashboard data
   Scenario: Several problems are counted and the first two named
     Given a healthy estate with 9 apps and fresh evidence
     And the timer "certbot.timer" on "alpha" failed at "2026-12-26T02:00:00Z"
-    And the app "sitari-app" on "alpha" is stopped
+    And the app "sumika-app" on "alpha" is stopped
     And the check "api.example.com" is down
     And "greenbone" evidence is 31 days old
     And "bravo" has 15 updates pending, none for security
     When the overview summary is written
     Then it starts with "3 issues: "
-    And it names "alpha · Certificate renewal failed at 26 Dec, 03:00" and "sitari-app stopped" and "and 1 more"
+    And it names "alpha · Certificate renewal failed at 26 Dec, 03:00" and "sumika-app stopped" and "and 1 more"
     And it reads on "8 of 9 apps running. Evidence fresh except greenbone (31 days). 15 updates pending on bravo."
 
   Scenario: Pending security updates and a needed reboot are issues
