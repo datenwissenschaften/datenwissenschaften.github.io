@@ -8,7 +8,7 @@ import OpsTable from '../components/ops/OpsTable.vue'
 import { ageInDays, companyNumbers, companySummary, pageIssues, wazuhText } from '../admin/dashboard'
 import { ago, localDate, localTime, whole } from '../admin/format'
 import type { Column } from '../admin/ops'
-import { evidenceStatus, type IsoDevice, type WazuhRule } from '../admin/security'
+import { evidenceStatus, fixSplit, fixText, type IsoDevice, type WazuhRule } from '../admin/security'
 import { useAdmin } from '../admin/useAdmin'
 
 const { facts, failures } = useAdmin()
@@ -52,6 +52,11 @@ const deviceColumns: Column<IsoDevice & { key: string; state: string }>[] = [
   { key: 'sca', label: 'SCA', numeric: true, format: (row) => (row.sca ? `${row.sca.score} %` : '–'), hint: (row) => (row.sca ? `${row.sca.name}: ${row.sca.pass} passed, ${row.sca.fail} failed` : '') },
 ]
 const vault = computed(() => iso.value?.vaultwarden)
+const imageFix = computed(() => {
+  const rows = vault.value?.image.rows ?? []
+  const split = fixSplit(rows.map((row) => ({ critical: row.counts.critical ?? 0, high: row.counts.high ?? 0, fixable: row.fixable })))
+  return split ? `; ${fixText(split)}` : ''
+})
 const restore = computed(() => {
   const ok = vault.value?.backup?.counts?.restore_test_ok
   return ok === undefined ? '–' : ok ? 'Passed' : 'Failed'
@@ -127,7 +132,7 @@ const euros = (value: number) => new Intl.NumberFormat('en-GB', { style: 'curren
           <div><dt>Security updates on {{ vault.host?.host ?? 'its host' }}</dt><dd>{{ vault.host ? vault.host.security_updates : '–' }}</dd></div>
         </dl>
         <OpsSlot v-if="vault?.image.error" label="Image findings" :reason="vault.image.error" />
-        <p v-else>Image findings: {{ whole(iso.findings.critical) }} critical, {{ whole(iso.findings.high) }} high.</p>
+        <p v-else>Image findings: {{ whole(iso.findings.critical) }} critical, {{ whole(iso.findings.high) }} high{{ imageFix }}.</p>
       </OpsSection>
 
       <OpsSection id="wazuh" title="Wazuh alerts" :as-of="wazuh?.received_at ? localTime(wazuh.received_at, facts.timeZone) : undefined">

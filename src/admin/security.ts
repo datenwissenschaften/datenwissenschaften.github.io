@@ -1,3 +1,4 @@
+import { whole } from './format'
 import type { Status } from './inventory'
 
 // The site's own nginx checks the owner's sign-in, then reads the evidence service server-side with its read token.
@@ -107,6 +108,8 @@ export interface Target {
   category: string
   critical: number
   high: number
+  // of those, the findings with a fix available; null when the scan does not say (hosts, uploads before the split)
+  fixable?: { critical: number; high: number } | null
   scanned: string
 }
 
@@ -151,7 +154,7 @@ export interface Iso {
   vaultwarden: {
     uptime: { name: string; domain: string | null; status: string; day_percent: number; month_percent: number } | null
     backup: Evidence | null
-    image: Section<{ name: string; counts: Record<string, number>; date: string }>
+    image: Section<{ name: string; counts: Record<string, number>; fixable?: Record<string, number> | null; date: string }>
     host: Mamori | null
   }
   findings: { critical: number; high: number }
@@ -196,3 +199,22 @@ export async function fetchSecurity(): Promise<Overview> {
 }
 
 export const evidenceStatus = (freshness: Freshness): Status => FRESHNESS[freshness]
+
+export interface FixSplit {
+  withFix: number
+  withoutFix: number
+}
+
+/** Critical and high findings with a fix available and without one yet, added up over the rows; null unless every
+ * row says which of its findings have a fix. */
+export function fixSplit(
+  rows: { critical: number; high: number; fixable?: { critical?: number; high?: number } | null }[],
+): FixSplit | null {
+  if (!rows.length || rows.some((row) => !row.fixable)) return null
+  const sum = (count: (row: (typeof rows)[number]) => number) => rows.reduce((total, row) => total + count(row), 0)
+  const withFix = sum((row) => (row.fixable?.critical ?? 0) + (row.fixable?.high ?? 0))
+  return { withFix, withoutFix: sum((row) => row.critical + row.high) - withFix }
+}
+
+/** "4 with a fix, 5 without a fix yet": in words, never in colour alone. */
+export const fixText = ({ withFix, withoutFix }: FixSplit) => `${whole(withFix)} with a fix, ${whole(withoutFix)} without a fix yet`

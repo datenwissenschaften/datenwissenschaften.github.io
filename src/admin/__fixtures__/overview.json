@@ -191,6 +191,10 @@
      "category": "trivy",
      "critical": 7,
      "high": 60,
+     "fixable": {
+      "critical": 5,
+      "high": 52
+     },
      "scanned": "2026-12-26"
     },
     {
@@ -199,6 +203,10 @@
      "category": "trivy",
      "critical": 3,
      "high": 41,
+     "fixable": {
+      "critical": 0,
+      "high": 12
+     },
      "scanned": "2026-12-26"
     },
     {
@@ -215,6 +223,10 @@
      "category": "trivy",
      "critical": 2,
      "high": 30,
+     "fixable": {
+      "critical": 2,
+      "high": 30
+     },
      "scanned": "2026-12-26"
     },
     {

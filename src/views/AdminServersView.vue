@@ -7,7 +7,7 @@ import OpsTable from '../components/ops/OpsTable.vue'
 import { ageInDays, checkRows, jobRows, pageIssues, serverNumbers, serversSummary, wazuhText, type CheckRow, type JobRow } from '../admin/dashboard'
 import { ago, bytes, duration, localDate, localTime, minutesSince, percent, ruleHosts, UPTIME_TARGET, whole } from '../admin/format'
 import type { Column } from '../admin/ops'
-import { evidenceStatus, type Target, type WazuhRule } from '../admin/security'
+import { evidenceStatus, fixSplit, type Target, type WazuhRule } from '../admin/security'
 import { useAdmin } from '../admin/useAdmin'
 
 const { facts, failures } = useAdmin()
@@ -145,10 +145,23 @@ const historyColumns: Column<(typeof history.value)[number]>[] = [
   ...severityColumns,
 ]
 const targets = computed(() => facts.value?.overview.company.targets)
-const targetColumns: Column<Target>[] = [
+type TargetRow = Target & { with_fix: number | null; without_fix: number | null }
+const targetRows = computed<TargetRow[]>(() =>
+  (targets.value?.rows ?? []).map((row) => {
+    const split = fixSplit([row])
+    return { ...row, with_fix: split?.withFix ?? null, without_fix: split?.withoutFix ?? null }
+  }),
+)
+// critical and high together; "–" (read out as "unknown") when the scan does not say, and hidden while no row does
+const fixCell = (count: number | null) => (count === null ? '–' : whole(count))
+const fixHint = (row: TargetRow) =>
+  row.with_fix === null ? 'This scan does not say which findings have a fix' : 'Critical and high findings'
+const targetColumns: Column<TargetRow>[] = [
   { key: 'target', label: 'Image or host', nowrap: true, hint: (row) => `${row.target} · ${row.category}` },
   { key: 'critical', label: 'Critical', numeric: true, format: (row) => whole(row.critical) },
   { key: 'high', label: 'High', numeric: true, format: (row) => whole(row.high) },
+  { key: 'with_fix', label: 'With fix', numeric: true, format: (row) => fixCell(row.with_fix), hint: fixHint },
+  { key: 'without_fix', label: 'No fix yet', numeric: true, format: (row) => fixCell(row.without_fix), hint: fixHint },
   // a scan date, not a moment: shown as the day it names
   { key: 'scanned', label: 'Last scan', width: 'time', nowrap: true, format: (row) => localDate(row.scanned, 'UTC') },
 ]
@@ -221,10 +234,15 @@ const agentColumns: Column<(typeof agents.value)[number]>[] = [
           v-else
           caption="Most affected images and hosts, worst first"
           :columns="targetColumns"
-          :rows="targets?.rows ?? []"
+          :rows="targetRows"
           :row-key="(row) => `${row.category}-${row.target}`"
           :initial-sort="{ key: 'critical', direction: 'desc' }"
-        />
+        >
+          <template v-for="key in ['with_fix', 'without_fix'] as const" #[`cell-${key}`]="{ row }" :key="key">
+            <template v-if="row[key] === null"><span aria-hidden="true">–</span><span class="ops-sr">unknown</span></template>
+            <template v-else>{{ whole(row[key]) }}</template>
+          </template>
+        </OpsTable>
         <details class="ops-more">
           <summary>History</summary>
           <OpsTable caption="Evidence history" :columns="historyColumns" :rows="history" :row-key="(row) => row.key" :initial-sort="{ key: 'date', direction: 'desc' }" />
