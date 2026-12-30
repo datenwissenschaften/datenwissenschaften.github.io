@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import AdminFrame from '../components/ops/AdminFrame.vue'
 import OpsDot from '../components/ops/OpsDot.vue'
 import OpsSection from '../components/ops/OpsSection.vue'
-import OpsSlot from '../components/ops/OpsSlot.vue'
 import OpsTable from '../components/ops/OpsTable.vue'
 import { pageIssues, projectNumbers, projectRows, projectsSummary, type AppRow } from '../admin/dashboard'
 import { bytes, UPTIME_TARGET } from '../admin/format'
@@ -62,7 +61,6 @@ const line = (project: (typeof projects.value)[number]) => {
           </template>
         </OpsTable>
       </details>
-      <OpsSlot label="Repositories, CI and releases" :reason="facts.overview.projects.github.error ?? 'none'" />
     </OpsSection>
   </AdminFrame>
 </template>

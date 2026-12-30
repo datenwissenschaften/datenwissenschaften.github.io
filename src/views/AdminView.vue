@@ -8,9 +8,9 @@ import { useAdmin } from '../admin/useAdmin'
 
 const { facts, failures } = useAdmin()
 const PAGES: { page: Page; label: string; about: string }[] = [
-  { page: 'company', label: 'Company', about: 'Security evidence, business totals, company tools, deadlines' },
+  { page: 'company', label: 'Company', about: 'Outside services' },
   { page: 'projects', label: 'Projects', about: 'Apps by project, uptime, links' },
-  { page: 'servers', label: 'Servers', about: 'Hosts, updates, jobs, checks, network' },
+  { page: 'servers', label: 'Servers', about: 'Hosts, jobs, checks' },
 ]
 const pages = computed(() =>
   PAGES.map((item) => ({ ...item, issues: facts.value ? pageIssues(facts.value, item.page).length : 0 })),

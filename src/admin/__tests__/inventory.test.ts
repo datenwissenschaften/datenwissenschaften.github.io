@@ -157,10 +157,10 @@ describe('the admin inventory', () => {
 
   it('shows CPU, memory, the fullest disk and each GPU of a server', () => {
     const disks = { root: { percent: 41.2 }, data: { percent: 77.6 } }
-    expect(metricsLine({ cpu_percent: 12.5, memory_percent: 40, disks, gpus: [] })).toBe(
+    expect(metricsLine({ cpus: 4, cpu_percent: 12.5, memory_percent: 40, disks, gpus: [] })).toBe(
       'CPU 13 % · memory 40 % · disk 78 % (data)',
     )
-    expect(metricsLine({ cpu_percent: 3, memory_percent: 20, disks, gpus: [{ utilization_percent: 6 }] })).toBe(
+    expect(metricsLine({ cpus: 4, cpu_percent: 3, memory_percent: 20, disks, gpus: [{ utilization_percent: 6 }] })).toBe(
       'CPU 3 % · memory 20 % · disk 78 % (data) · GPU 6 %',
     )
   })

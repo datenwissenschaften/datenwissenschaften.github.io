@@ -11,7 +11,7 @@ export interface Sort {
 export type Cell = string | number | null
 
 // Problems first: ascending by status puts failures on top and things stopped on purpose last.
-export const STATUS_RANK: Record<Status, number> = { failed: 0, warn: 1, unknown: 2, ok: 3, off: 4 }
+export const STATUS_RANK: Record<Status, number> = { failed: 0, unknown: 1, ok: 2, off: 3 }
 const STATUS_KEY = 'status'
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
 
@@ -53,21 +53,14 @@ export function tabFromHash(hash: string, ids: string[]): number {
   return index === -1 ? 0 : index
 }
 
-const counted = (count: number, word: string) => (count ? [`${count} ${word}${count === 1 ? '' : 's'}`] : [])
-
-/** Issues first, then warnings: "1 issue, 2 warnings" is failed, "2 warnings" alone is warn. */
 export function overall(attention: Attention[]): { label: string; status: Status } {
-  if (attention.length === 0) return { label: 'OK', status: 'ok' }
-  const warnings = attention.filter((item) => item.status === 'warn').length
-  const failed = attention.length - warnings
-  return { label: [...counted(failed, 'issue'), ...counted(warnings, 'warning')].join(', '), status: failed ? 'failed' : 'warn' }
+  const count = attention.length
+  return count ? { label: `${count} issue${count === 1 ? '' : 's'}`, status: 'failed' } : { label: 'OK', status: 'ok' }
 }
 
 export interface Attention {
   text: string
   href?: string
-  // an issue unless it says warn
-  status?: 'warn'
 }
 
 export interface KeyNumber {

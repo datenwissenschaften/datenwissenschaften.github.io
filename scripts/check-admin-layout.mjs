@@ -13,7 +13,7 @@ const WIDTHS = [1440, 390]
 const SCHEMES = ['light', 'dark']
 const NOW = new Date('2026-12-26T09:00:00Z')
 const fixture = (name) => readFileSync(new URL(`../src/admin/__fixtures__/${name}.json`, import.meta.url), 'utf8')
-const API = { '/admin/api/inventory': fixture('inventory'), '/admin/api/security': fixture('overview') }
+const API = { '/admin/api/inventory': fixture('inventory') }
 const at = process.argv.indexOf('--screenshots')
 const shots = at === -1 ? null : process.argv[at + 1]
 const layoutChecks = !process.argv.includes('--no-checks')

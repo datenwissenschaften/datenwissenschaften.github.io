@@ -6,6 +6,7 @@
    "online": true,
    "reported_at": "2026-12-26T08:55:00Z",
    "metrics": {
+    "cpus": 4,
     "cpu_percent": 31,
     "memory_percent": 48,
     "disks": {
@@ -179,6 +180,7 @@
    "online": true,
    "reported_at": "2026-12-26T08:55:00Z",
    "metrics": {
+    "cpus": 12,
     "cpu_percent": 70,
     "memory_percent": 43,
     "disks": {
@@ -219,7 +221,8 @@
      "processes": 0,
      "cpu_percent": 0,
      "memory_bytes": 0,
-     "domains": []
+     "domains": [],
+     "stopped_on_purpose": true
     }
    ],
    "system": {
